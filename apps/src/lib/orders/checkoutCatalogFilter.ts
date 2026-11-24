@@ -6,7 +6,7 @@
 import type { ProductWithStock } from '../inventory/stockLedger'
 import type { ServiceCatalogItem } from '../../store/serviceCatalogStore'
 import type { WorkOrderItem } from '../../store/workOrderStore'
-import { remainingStock } from './orderLifecycle'
+import { remainingStock } from './orderStock'
 import { productMatch } from '../inventory/productFilter'
 import { filterMatches, searchMatch, searchTokens, type MatchKind } from '../format/searchText'
 import { rankServicesByUsage } from '../schedule/serviceSuggestions'

@@ -9,12 +9,8 @@
 // call site unchanged.
 import { WorkOrder, WorkOrderItem } from '../../store/workOrderStore'
 import { Vehicle } from '../../store/vehicleStore'
-import { StockMovement } from '../../store/stockMovementStore'
-import { drawFifo, LotBalance } from '../inventory/inventoryCosting'
-import { roundQty } from '../inventory/quantity'
-import { hydrateLots, qtyOnHand } from '../inventory/stockLedger'
-import { allocateCost, recordedStockForOrder } from '../orders/orderLedger'
-import { applyCompletion, applyPayment, applyVoid, firstInsufficientStockProduct, type StockAdjustment } from '../orders/orderLifecycle'
+import { applyCompletion, applyPayment, applyVoid } from '../orders/orderLifecycle'
+import { planCompletionDraw, planRestore, restoreMovement, restoreReceivedAt, type MovementStamp } from '../orders/orderStock'
 import { buildServiceEventFromOrder } from '../schedule/serviceEventLifecycle'
 import { bayHoldingOrder, estimatedEnd } from '../orders/bayAssignment'
 import { createScheduleOps, type ScheduleOpsDeps } from './scheduleOps'
@@ -68,111 +64,14 @@ export function createOrderOps(deps: OrderOpsDeps) {
     if (bay) bayStore.clearBay(bay.id)
   }
 
-  /** Defense-in-depth: the reason completion must be refused, or null when
-   *  every product-linked line's merged demand fits current stock. Checked
-   *  before any mutation so a rejected completion leaves order status and
-   *  stock untouched. */
-  function insufficientStockReason(stockAdjustments: StockAdjustment[], movements: StockMovement[]): string | null {
-    const insufficientProductId = firstInsufficientStockProduct(stockAdjustments, (productId) => qtyOnHand(movements, productId))
-    if (!insufficientProductId) return null
-    const productName = deps.inventory.getState().getProduct(insufficientProductId)?.name ?? translate('workOrders.genericItemLabel')
-    return translate('workOrders.orderInsufficientStockError', { product: productName })
+  /** Who this device's ledger writes are attributed to. */
+  function stamp(): MovementStamp {
+    return { deviceId: deps.deviceId(), mode: deps.mode() }
   }
 
-  /**
-   * Draw every product-linked line out of its FIFO lots and freeze what it
-   * actually cost onto the line — the moment the parts leave the shelf, so
-   * editing a product's cost price later can never move this order's P&L.
-   * `movements` must be the same snapshot the caller already checked
-   * insufficientStockReason against, not re-read here — the working-lot map
-   * below is scoped to this one call so two lines of the same product can't
-   * both draw from the same opening lots.
-   */
-  function drawStockForOrder(
-    order: WorkOrder,
-    movements: StockMovement[],
-    occurredAt: string
-  ): { costedItems: WorkOrderItem[]; movementsToAdd: Omit<StockMovement, 'id' | 'createdAt'>[] } {
-    const inventoryStore = deps.inventory.getState()
-    const lotStore = deps.stockLots.getState()
-    // One movement per FIFO draw (plus one for whatever no lot could cover) —
-    // together they always sum to exactly this line's quantity, so the ledger
-    // needs no separate "adjust stock" step the way the old stored counter did.
-    const movementsToAdd: Omit<StockMovement, 'id' | 'createdAt'>[] = []
-    const workingLots = new Map<string, LotBalance[]>()
-
-    /** Draw `qty` of one product from its FIFO lots, appending the movements;
-     *  returns what it cost, in whole Rupiah. */
-    function drawProduct(productId: string, qty: number): number {
-      if (!workingLots.has(productId)) {
-        workingLots.set(productId, hydrateLots(lotStore.getLotsByProduct(productId), movements))
-      }
-      const lots = workingLots.get(productId)!
-      const draw = drawFifo(lots, qty)
-      for (const c of draw.consumptions) {
-        const lot = lots.find(l => l.id === c.lotId)
-        if (lot) lot.qtyRemaining = roundQty(lot.qtyRemaining - c.quantity)
-        movementsToAdd.push({
-          productId,
-          delta: -c.quantity,
-          reason: 'sale',
-          lotId: c.lotId,
-          unitCost: c.unitCost,
-          refType: 'workOrder',
-          refId: order.id,
-          occurredAt,
-          deviceId: deps.deviceId(),
-          mode: deps.mode(),
-        })
-      }
-      // Stock with no lot behind it (rows predating lot costing, or an addition
-      // with no purchase recorded) is priced at the product's current cost
-      // rather than costed at zero — and still gets its own movement so the
-      // ledger accounts for the full quantity sold, not just the lot-covered part.
-      const fallbackCostPrice = inventoryStore.getProduct(productId)?.costPrice ?? 0
-      if (draw.shortfallQty > 0) {
-        movementsToAdd.push({
-          productId,
-          delta: -draw.shortfallQty,
-          reason: 'sale',
-          lotId: null,
-          unitCost: fallbackCostPrice,
-          refType: 'workOrder',
-          refId: order.id,
-          occurredAt,
-          deviceId: deps.deviceId(),
-          mode: deps.mode(),
-        })
-      }
-      return draw.cost + Math.round(draw.shortfallQty * fallbackCostPrice)
-    }
-
-    // Stock the ledger already shows out for THIS order — completed on another
-    // device whose status hasn't reached us, or an earlier attempt that wrote
-    // the ledger but not the status — is not taken a second time. Only what is
-    // still uncovered is drawn, and the part already out keeps the cost it was
-    // booked at (orderLedger.ts).
-    const recorded = recordedStockForOrder(movements, order.id)
-    const costByItemId = new Map<string, number>()
-    for (const [productId, rec] of recorded) {
-      if (rec.netOut <= 0) continue
-      const lines = order.items.filter(item => item.productId === productId)
-      if (lines.length === 0) continue
-      const required = roundQty(lines.reduce((sum, item) => sum + item.quantity, 0))
-      const covered = Math.min(required, rec.netOut)
-      const coveredCost = rec.soldQty > 0 ? Math.round((rec.soldCost * covered) / rec.soldQty) : 0
-      const totalCost = coveredCost + drawProduct(productId, roundQty(required - covered))
-      const shares = allocateCost(totalCost, lines.map(item => item.quantity))
-      lines.forEach((item, i) => costByItemId.set(item.id, shares[i]))
-    }
-
-    const costedItems = order.items.map(item => {
-      if (!item.productId) return item
-      const alreadyCosted = costByItemId.get(item.id)
-      if (alreadyCosted !== undefined) return { ...item, costOfGoods: alreadyCosted }
-      return { ...item, costOfGoods: drawProduct(item.productId, item.quantity) }
-    })
-    return { costedItems, movementsToAdd }
+  /** A product's own cost price, for stock no lot covers. */
+  function costPriceOf(productId: string): number {
+    return deps.inventory.getState().getProduct(productId)?.costPrice ?? 0
   }
 
   /** The odometer reading this completion happened at — the service reading
@@ -243,30 +142,28 @@ export function createOrderOps(deps: OrderOpsDeps) {
     const result = applyCompletion(order, paymentMethod, paymentDueDate ?? null, deps.now())
     if (!result.ok) return result
 
-    // Snapshot taken once, before any mutation — passed down rather than
-    // re-read, so a rejected completion is checked against exactly the state
-    // it will (or won't) change.
-    const movements = deps.movements.getState().movements
-    // Only what the ledger doesn't already show out for this order has to be
-    // on the shelf — see drawStockForOrder.
-    const alreadyOut = recordedStockForOrder(movements, orderId)
-    const stillNeeded = result.stockAdjustments.map(adj => {
-      const out = alreadyOut.get(adj.productId)?.netOut ?? 0
-      return out > 0 ? { ...adj, delta: Math.min(0, roundQty(adj.delta + out)) } : adj
+    // The ledger is read once, before any mutation, and the whole stock side
+    // is planned from that one snapshot (src/lib/orders/orderStock.ts): a
+    // refused completion is checked against exactly the state it leaves alone.
+    const draw = planCompletionDraw({
+      order: result.order,
+      movements: deps.movements.getState().movements,
+      lotsOf: (productId) => deps.stockLots.getState().getLotsByProduct(productId),
+      costPriceOf,
+      occurredAt: result.order.completedAt ?? result.order.createdAt,
+      stamp: stamp(),
     })
-    const stockReason = insufficientStockReason(stillNeeded, movements)
-    if (stockReason) return { ok: false, reason: stockReason }
-
-    // Cost the sale before anything is written — see drawStockForOrder.
-    const occurredAt = result.order.completedAt ?? result.order.createdAt
-    const { costedItems, movementsToAdd } = drawStockForOrder(result.order, movements, occurredAt)
-    const costedOrder = { ...result.order, items: costedItems, amountReceived: amountReceived ?? null }
+    if (!draw.ok) {
+      const productName = deps.inventory.getState().getProduct(draw.insufficientProductId)?.name ?? translate('workOrders.genericItemLabel')
+      return { ok: false, reason: translate('workOrders.orderInsufficientStockError', { product: productName }) }
+    }
+    const costedOrder = { ...result.order, items: draw.items, amountReceived: amountReceived ?? null }
 
     // Ledger first, in ONE write, then the status. If storage gives out
     // between the two, the order is left open with its stock already booked —
     // which a retry completes without taking the stock twice — instead of
     // "completed" with nothing deducted, which nothing would ever notice.
-    deps.movements.getState().addMovements(movementsToAdd)
+    deps.movements.getState().addMovements(draw.movements)
     workOrderStore.updateWorkOrder(orderId, costedOrder)
 
     const vehicleForOdometer = deps.vehicles.getState().getVehicle(costedOrder.vehicleId)
@@ -317,63 +214,20 @@ export function createOrderOps(deps: OrderOpsDeps) {
     return { ok: true, order: result.order }
   }
 
-  /** Reopen one lot per product line at its frozen cost, dated when the order
-   *  consumed it, plus a 'sale-reversal' movement — shared by deleteOrder and
-   *  voidOrder. Lots are permanent history, never resurrected: this is a new
-   *  lot re-entering the FIFO queue at the point it left, not behind
-   *  everything bought since. One movement fully accounts for the quantity, so
-   *  no separate "restore stock" step is needed. */
+  /** Put a completed order's stock back (shared by deleteOrder and voidOrder):
+   *  one new lot per product, re-entering FIFO at the moment the order consumed
+   *  it, plus its 'sale-reversal' movement, all in one ledger write. What to put
+   *  back comes from the ledger (planRestore), so a restore never repeats.
+   *  Lots are permanent history, never resurrected. */
   function restoreCompletedOrderStock(order: WorkOrder): void {
     const lotStore = deps.stockLots.getState()
-    const movementStore = deps.movements.getState()
-    const receivedAt = order.completedAt ?? order.createdAt
-
-    function putBack(productId: string, quantity: number, unitCost: number): Omit<StockMovement, 'id' | 'createdAt'> {
-      const lot = lotStore.addLot({ productId, unitCost, qtyReceived: quantity, receivedAt, expenseId: null })
-      return {
-        productId,
-        delta: quantity,
-        reason: 'sale-reversal',
-        lotId: lot.id,
-        unitCost,
-        refType: 'workOrder',
-        refId: order.id,
-        occurredAt: receivedAt,
-        deviceId: deps.deviceId(),
-        mode: deps.mode(),
-      }
-    }
-
-    // Put back exactly what the ledger says this order took out, and nothing
-    // that is already back. Reading the order's current lines instead would
-    // restore the wrong quantities if the row was changed by a sync, and a
-    // second device voiding the same order would put the stock back twice.
-    const recorded = recordedStockForOrder(movementStore.movements, order.id)
-    if (recorded.size > 0) {
-      const reversals: Omit<StockMovement, 'id' | 'createdAt'>[] = []
-      for (const [productId, rec] of recorded) {
-        if (rec.netOut <= 0) continue
-        const unitCost =
-          rec.soldQty > 0 ? Math.round(rec.soldCost / rec.soldQty) : deps.inventory.getState().getProduct(productId)?.costPrice ?? 0
-        reversals.push(putBack(productId, rec.netOut, unitCost))
-      }
-      movementStore.addMovements(reversals)
-      return
-    }
-
-    // No ledger record at all: an order completed before the stock ledger
-    // existed. Its stock left through the old stored counter, so the lines are
-    // all there is to go on.
-    const reversals: Omit<StockMovement, 'id' | 'createdAt'>[] = []
-    for (const item of order.items) {
-      if (!item.productId || item.quantity <= 0) continue
-      const unitCost =
-        item.costOfGoods != null
-          ? Math.round(item.costOfGoods / item.quantity)
-          : deps.inventory.getState().getProduct(item.productId)?.costPrice ?? 0
-      reversals.push(putBack(item.productId, item.quantity, unitCost))
-    }
-    movementStore.addMovements(reversals)
+    const receivedAt = restoreReceivedAt(order)
+    const entries = planRestore(order, deps.movements.getState().movements, costPriceOf)
+    const reversals = entries.map((entry) => {
+      const lot = lotStore.addLot({ productId: entry.productId, unitCost: entry.unitCost, qtyReceived: entry.quantity, receivedAt, expenseId: null })
+      return restoreMovement(entry, lot.id, order, stamp())
+    })
+    deps.movements.getState().addMovements(reversals)
   }
 
   /**

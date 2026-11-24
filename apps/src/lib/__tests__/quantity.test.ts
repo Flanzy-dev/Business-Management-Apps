@@ -4,7 +4,6 @@ import { describe, expect, it } from 'vitest'
 import { parseQty, roundQty } from '../inventory/quantity'
 import { drawFifo, type LotBalance } from '../inventory/inventoryCosting'
 import { hydrateLots, qtyByProduct, qtyOnHand } from '../inventory/stockLedger'
-import { firstInsufficientStockProduct } from '../orders/orderLifecycle'
 import type { StockLot } from '../../store/stockLotStore'
 import type { StockMovement } from '../../store/stockMovementStore'
 
@@ -56,11 +55,6 @@ describe('stock sums', () => {
     const ledger = [movement(3), movement(-2.2)]
     expect(qtyOnHand(ledger, 'oil')).toBe(0.8)
     expect(qtyByProduct(ledger).get('oil')).toBe(0.8)
-  })
-
-  it('lets the last 0.8 L be sold', () => {
-    const available = qtyOnHand([movement(3), movement(-2.2)], 'oil')
-    expect(firstInsufficientStockProduct([{ productId: 'oil', delta: -0.8 }], () => available)).toBeNull()
   })
 
   it('reads fully drained stock as 0, not an oversold 1e-16', () => {

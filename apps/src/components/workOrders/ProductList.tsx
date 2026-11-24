@@ -1,6 +1,6 @@
 import type { ProductWithStock } from '../../lib/inventory/stockLedger'
 import type { WorkOrderItem } from '../../store/workOrderStore'
-import { remainingStock } from '../../lib/orders/orderLifecycle'
+import { remainingStock } from '../../lib/orders/orderStock'
 import { onTicketCountFor } from '../../lib/orders/checkoutCatalogFilter'
 import { useTranslation } from '../../lib/i18n'
 import { ProductRow } from './ProductRow'

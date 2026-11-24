@@ -19,7 +19,7 @@
 // now.
 import type { WorkOrderItem } from '../../store/workOrderStore'
 import type { ServiceCatalogItem } from '../../store/serviceCatalogStore'
-import { remainingStock } from '../orders/orderLifecycle'
+import { remainingStock } from '../orders/orderStock'
 import { withStock, type ProductWithStock } from '../inventory/stockLedger'
 import { buildProductLine, findMatchingProductLine, findMatchingServiceLine } from '../orders/workOrderLines'
 import { serviceCatalogLine } from '../schedule/serviceCatalog'
