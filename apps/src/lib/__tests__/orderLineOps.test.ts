@@ -50,6 +50,13 @@ describe('addProductToOrder', () => {
     expect(lines()[0]).toMatchObject({ productId: 'p-1', quantity: 2, lineTotal: 76_000 })
   })
 
+  it('keeps the order total in step with its lines (the store recomputes on every line write)', () => {
+    const { world, ops } = shop(5)
+    ops.addProductToOrder('o-1', 'p-1')
+    ops.addProductToOrder('o-1', 'p-1')
+    expect(world.workOrders.workOrders[0]).toMatchObject({ subtotal: 76_000, total: 76_000 })
+  })
+
   it('refuses once this order already holds everything on the shelf', () => {
     const { ops, lines } = shop(1)
     expect(ops.addProductToOrder('o-1', 'p-1')).toEqual({ ok: true })

@@ -1,4 +1,4 @@
-import { create } from 'zustand'
+import { create, type StateCreator } from 'zustand'
 import { createJSONStorage, persist } from 'zustand/middleware'
 import { newEntity, updateById, removeById, findById } from './entityHelpers'
 import { getStorageAdapter } from '../lib/storage/storageAdapter'
@@ -104,7 +104,7 @@ export interface WorkOrder {
 
 // Lifecycle transitions (complete, delete) live in src/lib/ops/orderOps.ts —
 // they carry inventory side effects that must never be applied separately.
-interface WorkOrderStore {
+export interface WorkOrderStore {
   workOrders: WorkOrder[]
   nextOrderNumber: number
   addWorkOrder: (data: Omit<WorkOrder, 'id' | 'orderNumber' | 'createdAt' | 'completedAt'>) => WorkOrder
@@ -143,170 +143,175 @@ function withItems(wo: WorkOrder, items: WorkOrderItem[]): WorkOrder {
   return { ...wo, items, ...computeOrderTotals(items, wo.discountAmount, wo.taxPercent) }
 }
 
+/**
+ * The store's state and actions as a plain zustand creator, apart from
+ * persistence. The app wraps it in persist() below; the ops tests build an
+ * in-memory store from this same creator (src/lib/__tests__/helpers/fakeOpsDeps.ts),
+ * so they exercise the real rules instead of a hand-kept copy.
+ */
+export const createWorkOrderState: StateCreator<WorkOrderStore> = (set, get) => ({
+  workOrders: [],
+  nextOrderNumber: 1001,
+
+  addWorkOrder: (data) => {
+    // nextOrderNumber is per-device state — src/lib/sync/syncFields.ts syncs
+    // only the workOrders list, not this counter, so two devices' counters
+    // drift apart and can hand out the same SB-#### in one shift. Derive
+    // from the highest number actually on hand (local + anything synced in
+    // from other devices) so it self-heals the moment another device's
+    // orders arrive; keep max() with the stored counter so deleting the
+    // newest order can't reuse its number.
+    const highestExisting = get().workOrders.reduce((m, wo) => Math.max(m, wo.orderNumber), 0)
+    const orderNumber = Math.max(get().nextOrderNumber, highestExisting + 1)
+    const entity = newEntity(data)
+    const workOrder: WorkOrder = {
+      ...entity,
+      orderNumber,
+      orderNumberSuffix: data.orderNumberSuffix ?? orderReferenceSuffix(entity.id),
+      completedAt: null,
+    }
+    set((state) => ({
+      workOrders: [...state.workOrders, workOrder],
+      nextOrderNumber: orderNumber + 1,
+    }))
+    return workOrder
+  },
+
+  addWorkOrders: (list) => {
+    // Same numbering rule as addWorkOrder, applied once for the batch.
+    const highestExisting = get().workOrders.reduce((m, wo) => Math.max(m, wo.orderNumber), 0)
+    const first = Math.max(get().nextOrderNumber, highestExisting + 1)
+    const created: WorkOrder[] = list.map((data, i) => {
+      const entity = newEntity(data)
+      return {
+        ...entity,
+        orderNumber: first + i,
+        orderNumberSuffix: data.orderNumberSuffix ?? orderReferenceSuffix(entity.id),
+      }
+    })
+    set((state) => ({
+      workOrders: [...state.workOrders, ...created],
+      nextOrderNumber: first + created.length,
+    }))
+    return created
+  },
+
+  updateWorkOrder: (id, data) => {
+    set((state) => ({ workOrders: updateById(state.workOrders, id, data) }))
+  },
+
+  reassignVehicle: (fromIds, toId) => {
+    const from = new Set(fromIds)
+    set((state) => ({
+      workOrders: state.workOrders.map((wo) => (from.has(wo.vehicleId) ? { ...wo, vehicleId: toId } : wo)),
+    }))
+  },
+
+  deleteWorkOrder: (id) => {
+    set((state) => ({ workOrders: removeById(state.workOrders, id) }))
+  },
+
+  getWorkOrder: (id) => {
+    return findById(get().workOrders, id)
+  },
+
+  getWorkOrdersByVehicle: (vehicleId) => {
+    return get().workOrders.filter((wo) => wo.vehicleId === vehicleId)
+  },
+
+  addItem: (workOrderId, itemData) => {
+    const item: WorkOrderItem = {
+      ...itemData,
+      id: newId(),
+      lineTotal: lineTotal(itemData.quantity, itemData.unitPrice),
+    }
+    // Items and totals land in ONE set: each set is a full serialize + IPC
+    // round-trip + SQLite flush of the whole order list, and this runs on
+    // every tap at the till.
+    set((state) => ({
+      workOrders: state.workOrders.map((wo) => (wo.id === workOrderId ? withItems(wo, [...wo.items, item]) : wo)),
+    }))
+  },
+
+  updateItem: (workOrderId, itemId, data) => {
+    set((state) => ({
+      workOrders: state.workOrders.map((wo) => {
+        if (wo.id !== workOrderId) return wo
+        const updatedItems = wo.items.map((item) => {
+          if (item.id !== itemId) return item
+          const updated = { ...item, ...data }
+          updated.lineTotal = lineTotal(updated.quantity, updated.unitPrice)
+          return updated
+        })
+        return withItems(wo, updatedItems)
+      }),
+    }))
+  },
+
+  removeItem: (workOrderId, itemId) => {
+    set((state) => ({
+      workOrders: state.workOrders.map((wo) =>
+        wo.id === workOrderId ? withItems(wo, wo.items.filter((item) => item.id !== itemId)) : wo
+      ),
+    }))
+  },
+
+  recalculateTotals: (workOrderId) => {
+    const wo = get().workOrders.find((w) => w.id === workOrderId)
+    if (!wo) return
+    const totals = computeOrderTotals(wo.items, wo.discountAmount, wo.taxPercent)
+    set((state) => ({
+      workOrders: state.workOrders.map((w) =>
+        w.id === workOrderId ? { ...w, ...totals } : w
+      ),
+    }))
+  },
+
+  setDiscount: (workOrderId, discountAmount) => {
+    const wo = get().workOrders.find((w) => w.id === workOrderId)
+    if (!wo) return
+    const totals = computeOrderTotals(wo.items, discountAmount, wo.taxPercent)
+    set((state) => ({
+      workOrders: state.workOrders.map((w) =>
+        w.id === workOrderId ? { ...w, ...totals } : w
+      ),
+    }))
+  },
+
+  setTaxPercent: (workOrderId, taxPercent) => {
+    const wo = get().workOrders.find((w) => w.id === workOrderId)
+    if (!wo) return
+    // A rate above 100% (or below 0) is always a typo — clamp at the one
+    // choke point every writer of taxPercent passes through.
+    const clamped = Math.min(100, Math.max(0, taxPercent))
+    const totals = computeOrderTotals(wo.items, wo.discountAmount, clamped)
+    set((state) => ({
+      workOrders: state.workOrders.map((w) =>
+        w.id === workOrderId ? { ...w, taxPercent: clamped, ...totals } : w
+      ),
+    }))
+  },
+})
+
 export const useWorkOrderStore = create<WorkOrderStore>()(
-  persist(
-    (set, get) => ({
-      workOrders: [],
-      nextOrderNumber: 1001,
-
-      addWorkOrder: (data) => {
-        // nextOrderNumber is per-device state — src/lib/sync/syncFields.ts syncs
-        // only the workOrders list, not this counter, so two devices' counters
-        // drift apart and can hand out the same SB-#### in one shift. Derive
-        // from the highest number actually on hand (local + anything synced in
-        // from other devices) so it self-heals the moment another device's
-        // orders arrive; keep max() with the stored counter so deleting the
-        // newest order can't reuse its number.
-        const highestExisting = get().workOrders.reduce((m, wo) => Math.max(m, wo.orderNumber), 0)
-        const orderNumber = Math.max(get().nextOrderNumber, highestExisting + 1)
-        const entity = newEntity(data)
-        const workOrder: WorkOrder = {
-          ...entity,
-          orderNumber,
-          orderNumberSuffix: data.orderNumberSuffix ?? orderReferenceSuffix(entity.id),
-          completedAt: null,
-        }
-        set((state) => ({
-          workOrders: [...state.workOrders, workOrder],
-          nextOrderNumber: orderNumber + 1,
-        }))
-        return workOrder
-      },
-
-      addWorkOrders: (list) => {
-        // Same numbering rule as addWorkOrder, applied once for the batch.
-        const highestExisting = get().workOrders.reduce((m, wo) => Math.max(m, wo.orderNumber), 0)
-        const first = Math.max(get().nextOrderNumber, highestExisting + 1)
-        const created: WorkOrder[] = list.map((data, i) => {
-          const entity = newEntity(data)
+  persist(createWorkOrderState, {
+    name: 'work-order-store',
+    storage: createJSONStorage(getStorageAdapter),
+    version: 2,
+    // v1 -> v2: mileageIn split into odometerAtArrival (same value) and
+    // odometerAtService (unset — nothing dishonestly backfilled).
+    migrate: (persisted: any, version) => {
+      if (version < 2) {
+        persisted.workOrders = (persisted.workOrders ?? []).map((wo: any) => {
+          const { mileageIn, ...rest } = wo
           return {
-            ...entity,
-            orderNumber: first + i,
-            orderNumberSuffix: data.orderNumberSuffix ?? orderReferenceSuffix(entity.id),
+            ...rest,
+            odometerAtArrival: mileageIn ?? null,
+            odometerAtService: null,
           }
         })
-        set((state) => ({
-          workOrders: [...state.workOrders, ...created],
-          nextOrderNumber: first + created.length,
-        }))
-        return created
-      },
-
-      updateWorkOrder: (id, data) => {
-        set((state) => ({ workOrders: updateById(state.workOrders, id, data) }))
-      },
-
-      reassignVehicle: (fromIds, toId) => {
-        const from = new Set(fromIds)
-        set((state) => ({
-          workOrders: state.workOrders.map((wo) => (from.has(wo.vehicleId) ? { ...wo, vehicleId: toId } : wo)),
-        }))
-      },
-
-      deleteWorkOrder: (id) => {
-        set((state) => ({ workOrders: removeById(state.workOrders, id) }))
-      },
-
-      getWorkOrder: (id) => {
-        return findById(get().workOrders, id)
-      },
-
-      getWorkOrdersByVehicle: (vehicleId) => {
-        return get().workOrders.filter((wo) => wo.vehicleId === vehicleId)
-      },
-
-      addItem: (workOrderId, itemData) => {
-        const item: WorkOrderItem = {
-          ...itemData,
-          id: newId(),
-          lineTotal: lineTotal(itemData.quantity, itemData.unitPrice),
-        }
-        // Items and totals land in ONE set: each set is a full serialize + IPC
-        // round-trip + SQLite flush of the whole order list, and this runs on
-        // every tap at the till.
-        set((state) => ({
-          workOrders: state.workOrders.map((wo) => (wo.id === workOrderId ? withItems(wo, [...wo.items, item]) : wo)),
-        }))
-      },
-
-      updateItem: (workOrderId, itemId, data) => {
-        set((state) => ({
-          workOrders: state.workOrders.map((wo) => {
-            if (wo.id !== workOrderId) return wo
-            const updatedItems = wo.items.map((item) => {
-              if (item.id !== itemId) return item
-              const updated = { ...item, ...data }
-              updated.lineTotal = lineTotal(updated.quantity, updated.unitPrice)
-              return updated
-            })
-            return withItems(wo, updatedItems)
-          }),
-        }))
-      },
-
-      removeItem: (workOrderId, itemId) => {
-        set((state) => ({
-          workOrders: state.workOrders.map((wo) =>
-            wo.id === workOrderId ? withItems(wo, wo.items.filter((item) => item.id !== itemId)) : wo
-          ),
-        }))
-      },
-
-      recalculateTotals: (workOrderId) => {
-        const wo = get().workOrders.find((w) => w.id === workOrderId)
-        if (!wo) return
-        const totals = computeOrderTotals(wo.items, wo.discountAmount, wo.taxPercent)
-        set((state) => ({
-          workOrders: state.workOrders.map((w) =>
-            w.id === workOrderId ? { ...w, ...totals } : w
-          ),
-        }))
-      },
-
-      setDiscount: (workOrderId, discountAmount) => {
-        const wo = get().workOrders.find((w) => w.id === workOrderId)
-        if (!wo) return
-        const totals = computeOrderTotals(wo.items, discountAmount, wo.taxPercent)
-        set((state) => ({
-          workOrders: state.workOrders.map((w) =>
-            w.id === workOrderId ? { ...w, ...totals } : w
-          ),
-        }))
-      },
-
-      setTaxPercent: (workOrderId, taxPercent) => {
-        const wo = get().workOrders.find((w) => w.id === workOrderId)
-        if (!wo) return
-        // A rate above 100% (or below 0) is always a typo — clamp at the one
-        // choke point every writer of taxPercent passes through.
-        const clamped = Math.min(100, Math.max(0, taxPercent))
-        const totals = computeOrderTotals(wo.items, wo.discountAmount, clamped)
-        set((state) => ({
-          workOrders: state.workOrders.map((w) =>
-            w.id === workOrderId ? { ...w, taxPercent: clamped, ...totals } : w
-          ),
-        }))
-      },
-    }),
-    {
-      name: 'work-order-store',
-      storage: createJSONStorage(getStorageAdapter),
-      version: 2,
-      // v1 -> v2: mileageIn split into odometerAtArrival (same value) and
-      // odometerAtService (unset — nothing dishonestly backfilled).
-      migrate: (persisted: any, version) => {
-        if (version < 2) {
-          persisted.workOrders = (persisted.workOrders ?? []).map((wo: any) => {
-            const { mileageIn, ...rest } = wo
-            return {
-              ...rest,
-              odometerAtArrival: mileageIn ?? null,
-              odometerAtService: null,
-            }
-          })
-        }
-        return persisted
-      },
-    }
-  )
+      }
+      return persisted
+    },
+  })
 )

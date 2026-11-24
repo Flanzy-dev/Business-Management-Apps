@@ -1,4 +1,4 @@
-import { create } from 'zustand'
+import { create, type StateCreator } from 'zustand'
 import { createJSONStorage, persist } from 'zustand/middleware'
 import { newEntity, updateById, removeById, findById } from './entityHelpers'
 import { getStorageAdapter } from '../lib/storage/storageAdapter'
@@ -38,7 +38,7 @@ export interface Product {
   createdAt: string
 }
 
-interface InventoryStore {
+export interface InventoryStore {
   products: Product[]
   addProduct: (product: Omit<Product, 'id' | 'createdAt'>) => Product
   addProducts: (products: Omit<Product, 'id' | 'createdAt'>[]) => Product[]
@@ -52,74 +52,79 @@ interface InventoryStore {
   getProductsBySupplier: (supplierId: string) => Product[]
 }
 
+/**
+ * The store's state and actions as a plain zustand creator, apart from
+ * persistence. The app wraps it in persist() below; the ops tests build an
+ * in-memory store from this same creator (src/lib/__tests__/helpers/fakeOpsDeps.ts),
+ * so they exercise the real rules instead of a hand-kept copy.
+ */
+export const createInventoryState: StateCreator<InventoryStore> = (set, get) => ({
+  products: [],
+
+  addProduct: (data) => {
+    const product = newEntity(data)
+    set((state) => ({ products: [...state.products, product] }))
+    return product
+  },
+
+  // Bulk insert in one set() — a price-list import (src/lib/inventory/productImport.ts)
+  // adds hundreds of products at once, and calling addProduct in a loop
+  // would re-serialize the whole persisted blob once per product. One write
+  // also means the sync tracker (src/lib/sync/tracker.ts) sees a single
+  // diff carrying every new row instead of one op per set().
+  addProducts: (list) => {
+    const created = list.map((data) => newEntity(data))
+    set((state) => ({ products: [...state.products, ...created] }))
+    return created
+  },
+
+  updateProduct: (id, data) => {
+    set((state) => ({ products: updateById(state.products, id, data) }))
+  },
+
+  renameCategory: (from, to) => {
+    const moved = get().products.filter((p) => p.category === from).length
+    if (moved === 0) return 0
+    set((state) => ({
+      products: state.products.map((p) => (p.category === from ? { ...p, category: to } : p)),
+    }))
+    return moved
+  },
+
+  deleteProduct: (id) => {
+    set((state) => ({ products: removeById(state.products, id) }))
+  },
+
+  getProduct: (id) => {
+    return findById(get().products, id)
+  },
+
+  getProductsByCategory: (category) => {
+    return get().products.filter((p) => p.category === category)
+  },
+
+  getProductsBySupplier: (supplierId) => {
+    return get().products.filter((p) => p.supplierId === supplierId)
+  },
+})
+
 export const useInventoryStore = create<InventoryStore>()(
-  persist(
-    (set, get) => ({
-      products: [],
-
-      addProduct: (data) => {
-        const product = newEntity(data)
-        set((state) => ({ products: [...state.products, product] }))
-        return product
-      },
-
-      // Bulk insert in one set() — a price-list import (src/lib/inventory/productImport.ts)
-      // adds hundreds of products at once, and calling addProduct in a loop
-      // would re-serialize the whole persisted blob once per product. One write
-      // also means the sync tracker (src/lib/sync/tracker.ts) sees a single
-      // diff carrying every new row instead of one op per set().
-      addProducts: (list) => {
-        const created = list.map((data) => newEntity(data))
-        set((state) => ({ products: [...state.products, ...created] }))
-        return created
-      },
-
-      updateProduct: (id, data) => {
-        set((state) => ({ products: updateById(state.products, id, data) }))
-      },
-
-      renameCategory: (from, to) => {
-        const moved = get().products.filter((p) => p.category === from).length
-        if (moved === 0) return 0
-        set((state) => ({
-          products: state.products.map((p) => (p.category === from ? { ...p, category: to } : p)),
+  persist(createInventoryState, {
+    name: 'inventory-store',
+    storage: createJSONStorage(getStorageAdapter),
+    version: 1,
+    // v0 -> v1: supplierCode added. Filled in as '' rather than left
+    // undefined because the field is compared for uniqueness, sorted, and
+    // written to CSV — every one of those sites would otherwise have to
+    // defend against a missing key.
+    migrate: (persisted: any, version) => {
+      if (version < 1) {
+        persisted.products = (persisted.products ?? []).map((p: any) => ({
+          supplierCode: '',
+          ...p,
         }))
-        return moved
-      },
-
-      deleteProduct: (id) => {
-        set((state) => ({ products: removeById(state.products, id) }))
-      },
-
-      getProduct: (id) => {
-        return findById(get().products, id)
-      },
-
-      getProductsByCategory: (category) => {
-        return get().products.filter((p) => p.category === category)
-      },
-
-      getProductsBySupplier: (supplierId) => {
-        return get().products.filter((p) => p.supplierId === supplierId)
-      },
-    }),
-    {
-      name: 'inventory-store',
-      storage: createJSONStorage(getStorageAdapter),
-      version: 1,
-      // v0 -> v1: supplierCode added. Filled in as '' rather than left
-      // undefined because the field is compared for uniqueness, sorted, and
-      // written to CSV — every one of those sites would otherwise have to
-      // defend against a missing key.
-      migrate: (persisted: any, version) => {
-        if (version < 1) {
-          persisted.products = (persisted.products ?? []).map((p: any) => ({
-            supplierCode: '',
-            ...p,
-          }))
-        }
-        return persisted
-      },
-    }
-  )
+      }
+      return persisted
+    },
+  })
 )

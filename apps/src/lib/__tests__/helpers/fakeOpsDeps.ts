@@ -3,9 +3,14 @@
 // Not a .test.ts file, so vitest's include glob (src/**/*.test.ts) treats it as
 // a plain module rather than an empty suite.
 //
-// Each fake reimplements only the actions ops actually call, using the same
-// entityHelpers the real stores use so ids, createdAt stamps and by-id updates
-// behave identically.
+// Stores with real rules (work orders: numbering, line totals; inventory;
+// product categories) are NOT reimplemented: they are in-memory zustand stores
+// built from the store's own exported state creator (see liveStore below), so
+// the ops tests run the production logic. A hand-kept copy drifted twice — it
+// skipped the totals recompute on line edits and ignored the order-number
+// rules. The remaining fakes are lists with no rule worth copying, and each
+// reimplements only the actions ops actually call, using the same entityHelpers
+// the real stores use so ids, createdAt stamps and by-id updates behave identically.
 //
 // `buildFakeOpsDeps` ends in `satisfies OpsDeps`, NOT a cast. It used to end in
 // `as unknown as OpsDeps`, because OpsDeps demanded whole store interfaces
@@ -19,14 +24,17 @@
 //
 // So: if a fake stops satisfying OpsDeps, that is the seam working. Add the
 // member; don't reach for a cast.
+import { createStore, type StateCreator } from 'zustand/vanilla'
 import { newEntity, removeById, updateById } from '../../../store/entityHelpers'
-import type { ProductCategory } from '../../../store/productCategoryStore'
+import { createInventoryState, type InventoryStore } from '../../../store/inventoryStore'
+import { createWorkOrderState, type WorkOrderStore } from '../../../store/workOrderStore'
+import { createProductCategoryState, type ProductCategoryStore } from '../../../store/productCategoryStore'
 import type { OpsDeps, StoreHandle } from '../../ops/deps'
 import type { Product } from '../../../store/inventoryStore'
 import type { Expense } from '../../../store/expenseStore'
 import type { StockLot } from '../../../store/stockLotStore'
 import type { StockMovement } from '../../../store/stockMovementStore'
-import type { WorkOrder, WorkOrderItem } from '../../../store/workOrderStore'
+import type { WorkOrder } from '../../../store/workOrderStore'
 import type { Vehicle } from '../../../store/vehicleStore'
 import type { ServiceCatalogItem } from '../../../store/serviceCatalogStore'
 import { newestRule, type ScheduleRule } from '../../../store/scheduleRuleStore'
@@ -42,40 +50,30 @@ import type { ServiceEvent } from '../../../store/serviceEventStore'
 import type { Supplier } from '../../../store/supplierStore'
 import type { Worker } from '../../../store/workerStore'
 import type { Mode } from '../../auth/permissions'
-import { lineTotal } from '../../orders/orderTotals'
 
 /** Wraps a mutable state object as something with getState(). */
 function handle<T>(state: T): StoreHandle<T> {
   return { getState: () => state }
 }
 
-function createFakeInventory(products: Product[] = []) {
-  const state = {
-    products,
-    getProduct: (id: string) => state.products.find((p) => p.id === id),
-    addProduct: (data: Omit<Product, 'id' | 'createdAt'>) => {
-      const product = newEntity(data)
-      state.products = [...state.products, product]
-      return product
+/**
+ * An in-memory store running the real store's creator (no persist, no storage),
+ * seeded with `seed`. `store` goes into deps exactly as the real hook would;
+ * `view` is what tests read: a live proxy over the current state, so
+ * `world.workOrders.workOrders` always reflects the latest write, and assigning
+ * a field (`world.productCategories.categories = [...]`) writes through.
+ */
+function liveStore<T extends object>(creator: StateCreator<T>, seed: Partial<T>) {
+  const store = createStore<T>()(creator)
+  store.setState(seed)
+  const view = new Proxy({} as T, {
+    get: (_target, key) => store.getState()[key as keyof T],
+    set: (_target, key, value) => {
+      store.setState({ [key]: value } as Partial<T>)
+      return true
     },
-    addProducts: (list: Omit<Product, 'id' | 'createdAt'>[]) => {
-      const created = list.map((d) => newEntity(d))
-      state.products = [...state.products, ...created]
-      return created
-    },
-    updateProduct: (id: string, data: Partial<Product>) => {
-      state.products = updateById(state.products, id, data)
-    },
-    renameCategory: (from: string, to: string) => {
-      const moved = state.products.filter((p) => p.category === from).length
-      state.products = state.products.map((p) => (p.category === from ? { ...p, category: to } : p))
-      return moved
-    },
-    deleteProduct: (id: string) => {
-      state.products = removeById(state.products, id)
-    },
-  }
-  return state
+  })
+  return { store, view }
 }
 
 function createFakeExpenses(expenses: Expense[] = []) {
@@ -141,47 +139,6 @@ function createFakeMovements(movements: StockMovement[] = [], ledgerBackfilledAt
     bulkWrites: 0,
     markLedgerBackfilled: (at: string) => {
       state.ledgerBackfilledAt = at
-    },
-  }
-  return state
-}
-
-function createFakeWorkOrders(workOrders: WorkOrder[] = []) {
-  let lineSeq = 0
-  const state = {
-    workOrders,
-    // Numbered from the highest on hand, same rule as the real store.
-    addWorkOrders: (list: Omit<WorkOrder, 'id' | 'orderNumber' | 'createdAt'>[]) => {
-      const first = state.workOrders.reduce((m, w) => Math.max(m, w.orderNumber), 1000) + 1
-      const created: WorkOrder[] = list.map((d, i) => ({ ...newEntity(d), orderNumber: first + i }))
-      state.workOrders = [...state.workOrders, ...created]
-      return created
-    },
-    getWorkOrder: (id: string) => state.workOrders.find((w) => w.id === id),
-    updateWorkOrder: (id: string, data: Partial<WorkOrder>) => {
-      state.workOrders = updateById(state.workOrders, id, data)
-    },
-    deleteWorkOrder: (id: string) => {
-      state.workOrders = removeById(state.workOrders, id)
-    },
-    reassignVehicle: (fromIds: string[], toId: string) => {
-      state.workOrders = state.workOrders.map((w) => (fromIds.includes(w.vehicleId) ? { ...w, vehicleId: toId } : w))
-    },
-    // Line edits, with the store's own lineTotal rule (orderOps tests don't
-    // read totals; orderLineOps tests read lines).
-    addItem: (workOrderId: string, item: Omit<WorkOrderItem, 'id' | 'lineTotal'>) => {
-      const line: WorkOrderItem = { ...item, id: `line-${++lineSeq}`, lineTotal: lineTotal(item.quantity, item.unitPrice) }
-      state.workOrders = state.workOrders.map((w) => (w.id === workOrderId ? { ...w, items: [...w.items, line] } : w))
-    },
-    updateItem: (workOrderId: string, itemId: string, data: Partial<WorkOrderItem>) => {
-      state.workOrders = state.workOrders.map((w) =>
-        w.id === workOrderId
-          ? { ...w, items: w.items.map((i) => (i.id === itemId ? { ...i, ...data, lineTotal: lineTotal(data.quantity ?? i.quantity, data.unitPrice ?? i.unitPrice) } : i)) }
-          : w
-      )
-    },
-    removeItem: (workOrderId: string, itemId: string) => {
-      state.workOrders = state.workOrders.map((w) => (w.id === workOrderId ? { ...w, items: w.items.filter((i) => i.id !== itemId) } : w))
     },
   }
   return state
@@ -336,29 +293,10 @@ function createFakeAppointments(appointments: Appointment[] = []) {
   return state
 }
 
-function createFakeProductCategories(names: string[] = []) {
-  const state = {
-    categories: names.map((name) => newEntity({ name })) as ProductCategory[],
-    addProductCategory: (data: { name: string }) => {
-      const category = newEntity(data)
-      state.categories = [...state.categories, category]
-      return category
-    },
-    getProductCategory: (id: string) => state.categories.find((c) => c.id === id),
-    updateProductCategory: (id: string, data: Partial<ProductCategory>) => {
-      state.categories = updateById(state.categories, id, data)
-    },
-    deleteProductCategory: (id: string) => {
-      state.categories = removeById(state.categories, id)
-    },
-  }
-  return state
-}
-
 /** Unlike the delete-only createFakeList below, this one also supports
  *  creation — src/lib/ops/serviceCatalogOps.ts's applyServiceImport
  *  auto-creates a schedule tag the file names but the shop doesn't have
- *  yet, same as createFakeProductCategories does for product categories. */
+ *  yet, same as the product-category store does for product categories. */
 function createFakeServiceItemTypes(items: ServiceItemType[] = []) {
   const state = {
     serviceItemTypes: items,
@@ -537,15 +475,15 @@ export interface FakeOpsWorld {
   activityLog: ReturnType<typeof createFakeActivityLog>
   appointments: ReturnType<typeof createFakeAppointments>
   bays: ReturnType<typeof createFakeBays>
-  inventory: ReturnType<typeof createFakeInventory>
+  inventory: InventoryStore
   expenses: ReturnType<typeof createFakeExpenses>
   stockLots: ReturnType<typeof createFakeStockLots>
   movements: ReturnType<typeof createFakeMovements>
-  workOrders: ReturnType<typeof createFakeWorkOrders>
+  workOrders: WorkOrderStore
   vehicles: ReturnType<typeof createFakeVehicles>
   scheduleRules: ReturnType<typeof createFakeScheduleRules>
   serviceEvents: ReturnType<typeof createFakeServiceEvents>
-  productCategories: ReturnType<typeof createFakeProductCategories>
+  productCategories: ProductCategoryStore
   customers: ReturnType<typeof createFakeCustomers>
   companies: ReturnType<typeof createFakeCompanies>
   workers: ReturnType<typeof createFakeWorkers>
@@ -604,16 +542,18 @@ export function buildFakeOpsDeps(seed: FakeWorldSeed = {}): FakeOpsWorld {
   const fixedDeviceId = seed.deviceId ?? 'test-device'
 
   const bays = createFakeBays(seed.bays ?? [])
-  const inventory = createFakeInventory(seed.products ?? [])
+  const inventory = liveStore(createInventoryState, { products: seed.products ?? [] })
   const expenses = createFakeExpenses(seed.expenses ?? [])
   const stockLots = createFakeStockLots(seed.stockLots ?? [], seed.backfilledAt ?? null)
   const movements = createFakeMovements(seed.movements ?? [], seed.ledgerBackfilledAt ?? null)
-  const workOrders = createFakeWorkOrders(seed.workOrders ?? [])
+  const workOrders = liveStore(createWorkOrderState, { workOrders: seed.workOrders ?? [] })
   const vehicles = createFakeVehicles(seed.vehicles ?? [])
   const scheduleRules = createFakeScheduleRules(seed.scheduleRules ?? [], () => fixedNow, seed.orphanRepairedAt ?? null)
   const serviceEvents = createFakeServiceEvents(seed.serviceEvents ?? [])
   const appointments = createFakeAppointments(seed.appointments ?? [])
-  const productCategories = createFakeProductCategories(seed.categories ?? [])
+  const productCategories = liveStore(createProductCategoryState, {
+    categories: (seed.categories ?? []).map((name) => newEntity({ name })),
+  })
 
   // Seed items may be partial (existing tests pass just { id }), same as
   // every other fake here — addCustomer only needs the array shape to line up
@@ -635,15 +575,15 @@ export function buildFakeOpsDeps(seed: FakeWorldSeed = {}): FakeOpsWorld {
     activityLog: handle(activityLog),
     appointments: handle(appointments),
     bays: handle(bays),
-    inventory: handle(inventory),
+    inventory: inventory.store,
     expenses: handle(expenses),
     stockLots: handle(stockLots),
     movements: handle(movements),
-    workOrders: handle(workOrders),
+    workOrders: workOrders.store,
     vehicles: handle(vehicles),
     scheduleRules: handle(scheduleRules),
     serviceEvents: handle(serviceEvents),
-    productCategories: handle(productCategories),
+    productCategories: productCategories.store,
     customers: handle(customers),
     companies: handle(companies),
     workers: handle(workers),
@@ -662,15 +602,15 @@ export function buildFakeOpsDeps(seed: FakeWorldSeed = {}): FakeOpsWorld {
     activityLog,
     appointments,
     bays,
-    inventory,
+    inventory: inventory.view,
     expenses,
     stockLots,
     movements,
-    workOrders,
+    workOrders: workOrders.view,
     vehicles,
     scheduleRules,
     serviceEvents,
-    productCategories,
+    productCategories: productCategories.view,
     customers,
     companies,
     workers,
