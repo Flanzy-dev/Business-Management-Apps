@@ -43,6 +43,9 @@ interface InventoryStore {
   addProduct: (product: Omit<Product, 'id' | 'createdAt'>) => Product
   addProducts: (products: Omit<Product, 'id' | 'createdAt'>[]) => Product[]
   updateProduct: (id: string, data: Partial<Product>) => void
+  /** Moves every product filed under `from` to `to` in one write; returns how many moved.
+   *  Products link to their category by name, so a category rename must carry them along. */
+  renameCategory: (from: string, to: string) => number
   deleteProduct: (id: string) => void
   getProduct: (id: string) => Product | undefined
   getProductsByCategory: (category: string) => Product[]
@@ -73,6 +76,15 @@ export const useInventoryStore = create<InventoryStore>()(
 
       updateProduct: (id, data) => {
         set((state) => ({ products: updateById(state.products, id, data) }))
+      },
+
+      renameCategory: (from, to) => {
+        const moved = get().products.filter((p) => p.category === from).length
+        if (moved === 0) return 0
+        set((state) => ({
+          products: state.products.map((p) => (p.category === from ? { ...p, category: to } : p)),
+        }))
+        return moved
       },
 
       deleteProduct: (id) => {

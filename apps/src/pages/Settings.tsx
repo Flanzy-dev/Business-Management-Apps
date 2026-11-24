@@ -2,7 +2,7 @@ import { useTranslation } from '../lib/i18n'
 import { useServiceItemTypeStore } from '../store/serviceItemTypeStore'
 import { useProductCategoryStore } from '../store/productCategoryStore'
 import { clearAllShopData } from '../lib/ops/backupOps'
-import { deleteServiceItemTypeChecked, deleteProductCategoryChecked } from '../lib/ops/entityOps'
+import { deleteServiceItemTypeChecked, deleteProductCategoryChecked, renameProductCategory } from '../lib/ops/entityOps'
 import { deleteOutcomeToast } from '../lib/ops/deletion'
 import { useToastStore, useConfirmStore } from '../store/uiStores'
 import { requireAdminPassword } from '../lib/auth/requireAdminPassword'
@@ -131,7 +131,7 @@ function AccountSettings() {
 function CatalogSettings() {
   const { t } = useTranslation()
   const { serviceItemTypes, addServiceItemType, updateServiceItemType } = useServiceItemTypeStore()
-  const { categories, addProductCategory, updateProductCategory } = useProductCategoryStore()
+  const { categories, addProductCategory } = useProductCategoryStore()
   const showToast = useToastStore((s) => s.show)
   const requestConfirm = useConfirmStore((s) => s.request)
 
@@ -174,7 +174,13 @@ function CatalogSettings() {
             entries={serviceItemTypes}
             label={serviceItemTypeLabel}
             isBuiltin={isBuiltinServiceItemType}
-            onRename={(id, name) => updateServiceItemType(id, { name })}
+            onRename={(id, name) => {
+              // Item types are linked by id, so a rename needs no cascade.
+              const trimmed = name.trim()
+              if (!trimmed) return t('settings.nameRequiredError')
+              updateServiceItemType(id, { name: trimmed })
+              return null
+            }}
             onDelete={handleDeleteItemType}
             onAdd={(name) => addServiceItemType({ name })}
             addPlaceholder={t('settings.newItemTypePlaceholder')}
@@ -197,7 +203,10 @@ function CatalogSettings() {
             entries={categories}
             label={productCategoryLabel}
             isBuiltin={isBuiltinProductCategory}
-            onRename={(id, name) => updateProductCategory(id, { name })}
+            onRename={(id, name) => {
+              const result = renameProductCategory(id, name)
+              return result.ok ? null : result.reason
+            }}
             onDelete={handleDeleteCategory}
             onAdd={(name) => addProductCategory({ name })}
             addPlaceholder={t('settings.newCategoryPlaceholder')}

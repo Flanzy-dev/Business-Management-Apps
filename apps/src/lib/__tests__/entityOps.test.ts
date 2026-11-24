@@ -7,6 +7,7 @@
 import { describe, it, expect } from 'vitest'
 import { createEntityOps } from '../ops/entityOps'
 import { buildFakeOpsDeps } from './helpers/fakeOpsDeps'
+import { resolveProductScheduleTag } from '../schedule/scheduleTagging'
 import type { Vehicle } from '../../store/vehicleStore'
 import type { WorkOrder } from '../../store/workOrderStore'
 import type { Product } from '../../store/inventoryStore'
@@ -606,3 +607,62 @@ function appointmentFor(vehicleId: string) {
     createdAt: '2026-10-01T00:00:00.000Z', updatedAt: '2026-10-01T00:00:00.000Z',
   }
 }
+
+describe('renameProductCategory — products follow their category (they link by name)', () => {
+  function world() {
+    const w = buildFakeOpsDeps({
+      categories: ['Oli Kapal', 'Aki Kering'],
+      products: [
+        product({ id: 'p-1', category: 'Oli Kapal' }),
+        product({ id: 'p-2', category: 'Oli Kapal' }),
+        product({ id: 'p-3', category: 'Aki Kering' }),
+      ],
+    })
+    const [kapal, aki] = w.productCategories.categories
+    // The category's schedule mapping is looked up through the product's category name.
+    w.productCategories.categories = [{ ...kapal, serviceItemTypeId: 'oli-mesin' }, aki]
+    return { w, kapalId: kapal.id, akiId: aki.id }
+  }
+
+  it('moves every product filed under the old name, and the schedule mapping still resolves', () => {
+    const { w, kapalId } = world()
+    const result = createEntityOps(w.deps).renameProductCategory(kapalId, '  Oli Marine ')
+
+    expect(result).toEqual({ ok: true, productsMoved: 2 })
+    expect(w.productCategories.categories.find((c) => c.id === kapalId)?.name).toBe('Oli Marine')
+    expect(w.inventory.products.map((p) => p.category)).toEqual(['Oli Marine', 'Oli Marine', 'Aki Kering'])
+    const p1 = w.inventory.products[0]
+    expect(resolveProductScheduleTag(p1, w.productCategories.categories, [])).toBe('oli-mesin')
+  })
+
+  it('refuses a name another category already has (case-insensitive), changing nothing', () => {
+    const { w, kapalId } = world()
+    const result = createEntityOps(w.deps).renameProductCategory(kapalId, 'aki kering')
+
+    expect(result.ok).toBe(false)
+    expect(w.inventory.products.filter((p) => p.category === 'Oli Kapal')).toHaveLength(2)
+    expect(w.productCategories.categories.find((c) => c.id === kapalId)?.name).toBe('Oli Kapal')
+  })
+
+  it('refuses an empty name and a built-in category name', () => {
+    const { w, kapalId } = world()
+    const ops = createEntityOps(w.deps)
+    expect(ops.renameProductCategory(kapalId, '   ').ok).toBe(false)
+    expect(ops.renameProductCategory(kapalId, 'Oli Mesin Bensin').ok).toBe(false)
+    expect(w.inventory.products.filter((p) => p.category === 'Oli Kapal')).toHaveLength(2)
+  })
+
+  it('refuses to rename a built-in category', () => {
+    const w = buildFakeOpsDeps({ categories: ['Oli Mesin Bensin'], products: [product()] })
+    const id = w.productCategories.categories[0].id
+    expect(createEntityOps(w.deps).renameProductCategory(id, 'Engine Oil').ok).toBe(false)
+    expect(w.inventory.products[0].category).toBe('Oli Mesin Bensin')
+  })
+
+  it('writes nothing when the name is unchanged', () => {
+    const { w, kapalId } = world()
+    const before = w.inventory.products
+    expect(createEntityOps(w.deps).renameProductCategory(kapalId, 'Oli Kapal')).toEqual({ ok: true, productsMoved: 0 })
+    expect(w.inventory.products).toBe(before)
+  })
+})

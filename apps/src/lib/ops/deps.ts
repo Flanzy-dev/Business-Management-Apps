@@ -75,9 +75,9 @@ export interface OpsDeps {
   companies: Store<typeof useCompanyStore, 'companies' | 'addCompany' | 'addCompanies' | 'updateCompany' | 'deleteCompany' | 'deleteDriver'>
   customers: Store<typeof useCustomerStore, 'customers' | 'addCustomer' | 'addCustomers' | 'updateCustomer' | 'deleteCustomer'>
   expenses: Store<typeof useExpenseStore, 'expenses' | 'getExpense' | 'addExpense' | 'updateExpense' | 'deleteExpense'>
-  inventory: Store<typeof useInventoryStore, 'products' | 'getProduct' | 'addProduct' | 'addProducts' | 'updateProduct' | 'deleteProduct'>
+  inventory: Store<typeof useInventoryStore, 'products' | 'getProduct' | 'addProduct' | 'addProducts' | 'updateProduct' | 'deleteProduct' | 'renameCategory'>
   movements: Store<typeof useStockMovementStore, 'addMovement' | 'addMovements' | 'ledgerBackfilledAt' | 'markLedgerBackfilled' | 'movements'>
-  productCategories: Store<typeof useProductCategoryStore, 'addProductCategory' | 'categories' | 'deleteProductCategory' | 'getProductCategory'>
+  productCategories: Store<typeof useProductCategoryStore, 'addProductCategory' | 'categories' | 'deleteProductCategory' | 'getProductCategory' | 'updateProductCategory'>
   reminderFollowUps: Store<typeof useReminderFollowUpStore, 'clear' | 'followUps' | 'replaceForVehicles'>
   scheduleRules: Store<typeof useScheduleRuleStore, 'addRule' | 'getActiveRule' | 'getActiveRules' | 'getRule' | 'markOrphanRepaired' | 'orphanRepairedAt' | 'reassignVehicle' | 'reviveRule' | 'scheduleRules' | 'supersedeRule' | 'supersedeRules'>
   serviceCatalog: Store<typeof useServiceCatalogStore, 'services' | 'addServices' | 'updateService'>

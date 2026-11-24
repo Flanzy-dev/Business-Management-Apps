@@ -43,7 +43,8 @@ import {
 } from './deletion'
 import { createActivityOps } from './activityOps'
 import { createScheduleOps, type ScheduleOpsDeps } from './scheduleOps'
-import { findEngineOilItemType, vehicleLabelWithPlate } from '../format/entities'
+import { findEngineOilItemType, isBuiltinProductCategory, vehicleLabelWithPlate } from '../format/entities'
+import { translate } from '../i18n'
 import { formatPlate } from '../vehicles/vehicleIdentity'
 import type { Customer } from '../../store/customerStore'
 import type { Company } from '../../store/companyStore'
@@ -53,6 +54,7 @@ import type { ScheduleChoice } from '../vehicles/vehicleForm'
 import { realOpsDeps, type OpsDeps } from './deps'
 
 export type DeleteResult = { ok: true } | { ok: false; reason: string }
+export type RenameResult = { ok: true; productsMoved: number } | { ok: false; reason: string }
 
 export type EntityOpsDeps = Pick<
   OpsDeps,
@@ -282,6 +284,38 @@ export function createEntityOps(deps: EntityOpsDeps) {
     )
   }
 
+  /**
+   * Renames a shop-added product category and carries its products along.
+   * Products link to a category by *name* (Product.category), and so does the
+   * category's schedule mapping lookup (resolveProductScheduleTag), so renaming
+   * the row alone would orphan every product filed under it.
+   *
+   * Products are moved first: if the app dies between the two writes, the
+   * category still has its old name and retrying the rename finishes the job.
+   * The other order would leave the products pointing at a name nothing has.
+   */
+  function renameProductCategory(id: string, rawName: string): RenameResult {
+    const categoryStore = deps.productCategories.getState()
+    const category = categoryStore.getProductCategory(id)
+    const name = rawName.trim()
+    // Gone already (deleted on another device): nothing left to rename.
+    if (!category) return { ok: true, productsMoved: 0 }
+    if (!name) return { ok: false, reason: translate('settings.nameRequiredError') }
+    if (name === category.name) return { ok: true, productsMoved: 0 }
+    // A built-in's name is its translation key, and taking a built-in's name
+    // (even one the shop deleted) would silently turn this row into that one.
+    const taken =
+      isBuiltinProductCategory(category.name) ||
+      isBuiltinProductCategory(name) ||
+      categoryStore.categories.some(
+        (c) => c.id !== id && c.name.trim().toLowerCase() === name.toLowerCase()
+      )
+    if (taken) return { ok: false, reason: translate('settings.categoryNameTakenError') }
+    const productsMoved = deps.inventory.getState().renameCategory(category.name, name)
+    categoryStore.updateProductCategory(id, { name })
+    return { ok: true, productsMoved }
+  }
+
   function deleteWorkerChecked(id: string): DeleteResult {
     const { workOrders } = deps.workOrders.getState()
     return guarded(workerDeletionBlocker(id, workOrders), () =>
@@ -315,6 +349,7 @@ export function createEntityOps(deps: EntityOpsDeps) {
     deleteServiceItemTypeChecked,
     deleteProductChecked,
     deleteProductCategoryChecked,
+    renameProductCategory,
     deleteWorkerChecked,
     deleteSupplierDetaching,
   }
@@ -336,5 +371,6 @@ export const deleteVehicleChecked = defaultOps.deleteVehicleChecked
 export const deleteServiceItemTypeChecked = defaultOps.deleteServiceItemTypeChecked
 export const deleteProductChecked = defaultOps.deleteProductChecked
 export const deleteProductCategoryChecked = defaultOps.deleteProductCategoryChecked
+export const renameProductCategory = defaultOps.renameProductCategory
 export const deleteWorkerChecked = defaultOps.deleteWorkerChecked
 export const deleteSupplierDetaching = defaultOps.deleteSupplierDetaching

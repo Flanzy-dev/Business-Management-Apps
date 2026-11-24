@@ -491,6 +491,8 @@ export const en = {
     categoryScheduleItemBuiltinOption: 'Built-in default ({{item}})',
     categoryScheduleItemNoneOption: 'None',
     newCategoryPlaceholder: 'New category name…',
+    nameRequiredError: 'A name is required.',
+    categoryNameTakenError: 'Another category already has this name.',
     deleteCategoryConfirmTitle: 'Delete product category',
     deleteCategoryConfirmMessage: 'Delete "{{name}}"? This can\'t be undone.',
     categoryDeletedToast: 'Category deleted',

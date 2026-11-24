@@ -35,7 +35,9 @@ export function TaxonomyList({
   entries: TaxonomyEntry[]
   label: (name: string) => string
   isBuiltin: (name: string) => boolean
-  onRename: (id: string, name: string) => void
+  /** Called once per finished edit (blur or Enter), never per keystroke.
+   *  Returns an error to show under the field, or null when it was applied. */
+  onRename: (id: string, name: string) => string | null
   /** Receives the translated label so confirm copy reads in the current language. */
   onDelete: (id: string, label: string) => void
   onAdd: (name: string) => void
@@ -64,11 +66,7 @@ export function TaxonomyList({
                   <Badge>{t('settings.builtinBadge')}</Badge>
                 </div>
               ) : (
-                <Input
-                  value={entry.name}
-                  onChange={(e) => onRename(entry.id, e.target.value)}
-                  className="flex-1"
-                />
+                <RenameField entry={entry} onRename={onRename} />
               )}
               <IconButton label={t('common.delete')} onClick={() => onDelete(entry.id, displayName)}>
                 <Trash2 size={16} />
@@ -91,5 +89,52 @@ export function TaxonomyList({
         </Button>
       </div>
     </>
+  )
+}
+
+/**
+ * A custom row's name field. It edits a local draft and commits once, on blur
+ * or Enter (Escape reverts), because a rename is not free: a product category
+ * rename moves every product filed under the old name. Committing per keystroke
+ * also meant every half-typed name was written and synced to other devices.
+ *
+ * `draft` is null while the row isn't being edited, so the field shows the
+ * stored name and a rename arriving from another device appears as it lands.
+ */
+function RenameField({
+  entry,
+  onRename,
+}: {
+  entry: TaxonomyEntry
+  onRename: (id: string, name: string) => string | null
+}) {
+  const [draft, setDraft] = useState<string | null>(null)
+  const [error, setError] = useState<string | null>(null)
+
+  const commit = () => {
+    if (draft === null) return
+    const result = onRename(entry.id, draft)
+    setError(result)
+    // On error keep the draft so the shop can fix it; on success show the stored name.
+    if (result === null) setDraft(null)
+  }
+
+  const revert = () => {
+    setDraft(null)
+    setError(null)
+  }
+
+  return (
+    <Input
+      value={draft ?? entry.name}
+      onChange={(e) => setDraft(e.target.value)}
+      onBlur={commit}
+      onKeyDown={(e) => {
+        if (e.key === 'Enter') e.currentTarget.blur()
+        else if (e.key === 'Escape') revert()
+      }}
+      error={error ?? undefined}
+      className="flex-1"
+    />
   )
 }

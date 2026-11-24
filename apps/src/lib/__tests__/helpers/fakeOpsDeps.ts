@@ -20,6 +20,7 @@
 // So: if a fake stops satisfying OpsDeps, that is the seam working. Add the
 // member; don't reach for a cast.
 import { newEntity, removeById, updateById } from '../../../store/entityHelpers'
+import type { ProductCategory } from '../../../store/productCategoryStore'
 import type { OpsDeps, StoreHandle } from '../../ops/deps'
 import type { Product } from '../../../store/inventoryStore'
 import type { Expense } from '../../../store/expenseStore'
@@ -64,6 +65,11 @@ function createFakeInventory(products: Product[] = []) {
     },
     updateProduct: (id: string, data: Partial<Product>) => {
       state.products = updateById(state.products, id, data)
+    },
+    renameCategory: (from: string, to: string) => {
+      const moved = state.products.filter((p) => p.category === from).length
+      state.products = state.products.map((p) => (p.category === from ? { ...p, category: to } : p))
+      return moved
     },
     deleteProduct: (id: string) => {
       state.products = removeById(state.products, id)
@@ -332,13 +338,16 @@ function createFakeAppointments(appointments: Appointment[] = []) {
 
 function createFakeProductCategories(names: string[] = []) {
   const state = {
-    categories: names.map((name) => newEntity({ name })),
+    categories: names.map((name) => newEntity({ name })) as ProductCategory[],
     addProductCategory: (data: { name: string }) => {
       const category = newEntity(data)
       state.categories = [...state.categories, category]
       return category
     },
     getProductCategory: (id: string) => state.categories.find((c) => c.id === id),
+    updateProductCategory: (id: string, data: Partial<ProductCategory>) => {
+      state.categories = updateById(state.categories, id, data)
+    },
     deleteProductCategory: (id: string) => {
       state.categories = removeById(state.categories, id)
     },

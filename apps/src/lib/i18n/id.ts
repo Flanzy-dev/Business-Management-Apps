@@ -488,6 +488,8 @@ export const id: typeof en = {
     categoryScheduleItemBuiltinOption: 'Bawaan aplikasi ({{item}})',
     categoryScheduleItemNoneOption: 'Tidak ada',
     newCategoryPlaceholder: 'Nama kategori baru…',
+    nameRequiredError: 'Nama wajib diisi.',
+    categoryNameTakenError: 'Nama ini sudah dipakai kategori lain.',
     deleteCategoryConfirmTitle: 'Hapus kategori produk',
     deleteCategoryConfirmMessage: 'Hapus "{{name}}"? Tindakan ini tidak dapat dibatalkan.',
     categoryDeletedToast: 'Kategori dihapus',
