@@ -1,7 +1,6 @@
 import { create } from 'zustand'
-import { createJSONStorage, persist } from 'zustand/middleware'
+import { persisted } from './persisted'
 import { newEntity } from './entityHelpers'
-import { getStorageAdapter } from '../lib/storage/storageAdapter'
 
 /**
  * One batch of stock as it was actually bought. Inventory is costed FIFO —
@@ -44,7 +43,8 @@ interface StockLotStore {
 }
 
 export const useStockLotStore = create<StockLotStore>()(
-  persist(
+  persisted(
+    'stock-lot-store',
     (set, get) => ({
       stockLots: [],
       backfilledAt: null,
@@ -62,7 +62,6 @@ export const useStockLotStore = create<StockLotStore>()(
       },
 
       markBackfilled: (at) => set({ backfilledAt: at }),
-    }),
-    { name: 'stock-lot-store', storage: createJSONStorage(getStorageAdapter) }
+    })
   )
 )

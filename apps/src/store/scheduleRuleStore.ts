@@ -1,7 +1,6 @@
 import { create } from 'zustand'
-import { createJSONStorage, persist } from 'zustand/middleware'
+import { persisted } from './persisted'
 import { newEntity, updateById, findById } from './entityHelpers'
-import { getStorageAdapter } from '../lib/storage/storageAdapter'
 
 export interface ScheduleRule {
   id: string
@@ -122,7 +121,8 @@ export function collapseDuplicateLiveRules(rules: ScheduleRule[]): ScheduleRule[
 }
 
 export const useScheduleRuleStore = create<ScheduleRuleStore>()(
-  persist(
+  persisted(
+    'schedule-rule-store',
     (set, get) => ({
       scheduleRules: [],
       orphanRepairedAt: null,
@@ -181,8 +181,6 @@ export const useScheduleRuleStore = create<ScheduleRuleStore>()(
       },
     }),
     {
-      name: 'schedule-rule-store',
-      storage: createJSONStorage(getStorageAdapter),
       version: 1,
       // v0 -> v1: sync's per-row-id merge has no notion of the "one live rule
       // per vehicle+item type" invariant (see the interface doc comment

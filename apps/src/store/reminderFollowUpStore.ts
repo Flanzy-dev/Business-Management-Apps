@@ -1,7 +1,6 @@
 import { create } from 'zustand'
-import { createJSONStorage, persist } from 'zustand/middleware'
+import { persisted } from './persisted'
 import { updateById } from './entityHelpers'
-import { getStorageAdapter } from '../lib/storage/storageAdapter'
 
 /**
  * Live per-vehicle state for the Reminders page: "I called them" and/or
@@ -40,7 +39,8 @@ interface ReminderFollowUpStore {
 }
 
 export const useReminderFollowUpStore = create<ReminderFollowUpStore>()(
-  persist(
+  persisted(
+    'reminder-follow-up-store',
     (set, get) => ({
       followUps: [],
 
@@ -59,8 +59,7 @@ export const useReminderFollowUpStore = create<ReminderFollowUpStore>()(
           followUps: [...state.followUps.filter((f) => !gone.has(f.vehicleId)), ...(keep ? [keep] : [])],
         }))
       },
-    }),
-    { name: 'reminder-follow-up-store', storage: createJSONStorage(getStorageAdapter) }
+    })
   )
 )
 

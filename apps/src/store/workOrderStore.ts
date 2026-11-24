@@ -1,7 +1,6 @@
 import { create, type StateCreator } from 'zustand'
-import { createJSONStorage, persist } from 'zustand/middleware'
+import { persisted } from './persisted'
 import { newEntity, updateById, removeById, findById } from './entityHelpers'
-import { getStorageAdapter } from '../lib/storage/storageAdapter'
 import { newId } from '../lib/format/id'
 import { computeOrderTotals, lineTotal } from '../lib/orders/orderTotals'
 import type { ContainerType } from './serviceEventStore'
@@ -294,9 +293,7 @@ export const createWorkOrderState: StateCreator<WorkOrderStore> = (set, get) => 
 })
 
 export const useWorkOrderStore = create<WorkOrderStore>()(
-  persist(createWorkOrderState, {
-    name: 'work-order-store',
-    storage: createJSONStorage(getStorageAdapter),
+  persisted('work-order-store', createWorkOrderState, {
     version: 2,
     // v1 -> v2: mileageIn split into odometerAtArrival (same value) and
     // odometerAtService (unset — nothing dishonestly backfilled).

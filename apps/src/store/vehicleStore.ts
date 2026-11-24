@@ -1,7 +1,6 @@
 import { create } from 'zustand'
-import { createJSONStorage, persist } from 'zustand/middleware'
+import { persisted } from './persisted'
 import { newEntity, updateById, removeById, findById, withExclusiveFlag } from './entityHelpers'
-import { getStorageAdapter } from '../lib/storage/storageAdapter'
 import { ownerOf, ownerRefKey } from '../lib/vehicles/vehicleOwner'
 
 export interface Vehicle {
@@ -66,7 +65,8 @@ interface VehicleStore {
 }
 
 export const useVehicleStore = create<VehicleStore>()(
-  persist(
+  persisted(
+    'vehicle-store',
     (set, get) => ({
       vehicles: [],
 
@@ -122,7 +122,6 @@ export const useVehicleStore = create<VehicleStore>()(
           ),
         }))
       },
-    }),
-    { name: 'vehicle-store', storage: createJSONStorage(getStorageAdapter) }
+    })
   )
 )

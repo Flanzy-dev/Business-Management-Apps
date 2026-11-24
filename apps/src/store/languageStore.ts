@@ -1,6 +1,5 @@
 import { create } from 'zustand'
-import { createJSONStorage, persist } from 'zustand/middleware'
-import { getStorageAdapter } from '../lib/storage/storageAdapter'
+import { persisted } from './persisted'
 
 export type Language = 'en' | 'id'
 
@@ -10,11 +9,11 @@ interface LanguageStore {
 }
 
 export const useLanguageStore = create<LanguageStore>()(
-  persist(
+  persisted(
+    'language-store',
     (set) => ({
       language: 'en',
       setLanguage: (language) => set({ language }),
-    }),
-    { name: 'language-store', storage: createJSONStorage(getStorageAdapter) }
+    })
   )
 )

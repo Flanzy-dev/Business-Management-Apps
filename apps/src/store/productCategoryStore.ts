@@ -1,8 +1,7 @@
 import { create, type StateCreator } from 'zustand'
-import { createJSONStorage, persist } from 'zustand/middleware'
+import { persisted } from './persisted'
 import { newEntity, updateById, removeById, findById } from './entityHelpers'
 import { seededId } from '../lib/format/id'
-import { getStorageAdapter } from '../lib/storage/storageAdapter'
 
 export interface ProductCategory {
   id: string
@@ -98,9 +97,7 @@ export const createProductCategoryState: StateCreator<ProductCategoryStore> = (s
 })
 
 export const useProductCategoryStore = create<ProductCategoryStore>()(
-  persist(createProductCategoryState, {
-    name: 'product-category-store',
-    storage: createJSONStorage(getStorageAdapter),
+  persisted('product-category-store', createProductCategoryState, {
     version: 5,
     // v0 -> v1: the six generic English defaults were replaced by the
     // shop's own seven. v1 -> v2: those seven were reworded (e.g. "Oli

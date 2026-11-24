@@ -1,8 +1,7 @@
 import { create } from 'zustand'
-import { createJSONStorage, persist } from 'zustand/middleware'
+import { persisted } from './persisted'
 import { newEntity, updateById, removeById, findById } from './entityHelpers'
 import { seededId } from '../lib/format/id'
-import { getStorageAdapter } from '../lib/storage/storageAdapter'
 
 /**
  * A job the shop charges for (labor), as opposed to a part it sells — the
@@ -93,7 +92,8 @@ const DEFAULT_SERVICES: ServiceCatalogItem[] = (
 // price and tag at the moment it's added and never references this entry
 // afterwards, so removing one can't orphan an existing order.
 export const useServiceCatalogStore = create<ServiceCatalogStore>()(
-  persist(
+  persisted(
+    'service-catalog-store',
     (set, get) => ({
       services: DEFAULT_SERVICES,
 
@@ -120,7 +120,6 @@ export const useServiceCatalogStore = create<ServiceCatalogStore>()(
       getService: (id) => {
         return findById(get().services, id)
       },
-    }),
-    { name: 'service-catalog-store', storage: createJSONStorage(getStorageAdapter) }
+    })
   )
 )

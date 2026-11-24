@@ -1,7 +1,6 @@
 import { create } from 'zustand'
-import { createJSONStorage, persist } from 'zustand/middleware'
+import { persisted } from './persisted'
 import { newEntity, updateById, removeById, findById } from './entityHelpers'
-import { getStorageAdapter } from '../lib/storage/storageAdapter'
 
 export interface Worker {
   id: string
@@ -24,7 +23,8 @@ interface WorkerStore {
 }
 
 export const useWorkerStore = create<WorkerStore>()(
-  persist(
+  persisted(
+    'worker-store',
     (set, get) => ({
       workers: [],
 
@@ -49,7 +49,6 @@ export const useWorkerStore = create<WorkerStore>()(
       getActiveWorkers: () => {
         return get().workers.filter((w) => w.isActive)
       },
-    }),
-    { name: 'worker-store', storage: createJSONStorage(getStorageAdapter) }
+    })
   )
 )

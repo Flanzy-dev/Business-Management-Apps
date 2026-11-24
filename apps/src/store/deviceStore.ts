@@ -1,6 +1,5 @@
 import { create } from 'zustand'
-import { createJSONStorage, persist } from 'zustand/middleware'
-import { getStorageAdapter } from '../lib/storage/storageAdapter'
+import { persisted } from './persisted'
 import { getDeviceId } from '../lib/app/environment'
 import { defaultDeviceLabel } from '../lib/app/environment'
 
@@ -45,7 +44,8 @@ interface DeviceStore {
 }
 
 export const useDeviceStore = create<DeviceStore>()(
-  persist(
+  persisted(
+    'device-store',
     (set, get) => ({
       devices: [],
 
@@ -70,7 +70,6 @@ export const useDeviceStore = create<DeviceStore>()(
       },
 
       getDevice: (id) => get().devices.find((d) => d.id === id),
-    }),
-    { name: 'device-store', storage: createJSONStorage(getStorageAdapter) }
+    })
   )
 )

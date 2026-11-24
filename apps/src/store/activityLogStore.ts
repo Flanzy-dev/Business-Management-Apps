@@ -1,7 +1,6 @@
 import { create } from 'zustand'
-import { createJSONStorage, persist } from 'zustand/middleware'
+import { persisted } from './persisted'
 import { newEntity } from './entityHelpers'
-import { getStorageAdapter } from '../lib/storage/storageAdapter'
 import { getDeviceId } from '../lib/app/environment'
 
 /**
@@ -44,14 +43,14 @@ interface ActivityLogStore {
 }
 
 export const useActivityLogStore = create<ActivityLogStore>()(
-  persist(
+  persisted(
+    'activity-log-store',
     (set) => ({
       entries: [],
       record: (data) => {
         const entry = newEntity({ ...data, deviceId: getDeviceId() })
         set((state) => ({ entries: [...state.entries, entry] }))
       },
-    }),
-    { name: 'activity-log-store', storage: createJSONStorage(getStorageAdapter) }
+    })
   )
 )

@@ -1,6 +1,5 @@
 import { create } from 'zustand'
-import { createJSONStorage, persist } from 'zustand/middleware'
-import { getStorageAdapter } from '../lib/storage/storageAdapter'
+import { persisted } from './persisted'
 
 export interface Settings {
   shopName: string
@@ -71,7 +70,8 @@ export const defaultSettings: Settings = {
 }
 
 export const useSettingsStore = create<SettingsStore>()(
-  persist(
+  persisted(
+    'settings-store',
     (set) => ({
       settings: defaultSettings,
 
@@ -80,7 +80,6 @@ export const useSettingsStore = create<SettingsStore>()(
           settings: { ...state.settings, ...data },
         }))
       },
-    }),
-    { name: 'settings-store', storage: createJSONStorage(getStorageAdapter) }
+    })
   )
 )

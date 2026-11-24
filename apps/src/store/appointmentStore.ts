@@ -1,6 +1,5 @@
 import { create } from 'zustand'
-import { createJSONStorage, persist } from 'zustand/middleware'
-import { getStorageAdapter } from '../lib/storage/storageAdapter'
+import { persisted } from './persisted'
 import { newId } from '../lib/format/id'
 import { touchById, removeById } from './entityHelpers'
 
@@ -33,7 +32,8 @@ interface AppointmentStore {
 }
 
 export const useAppointmentStore = create<AppointmentStore>()(
-  persist(
+  persisted(
+    'appointment-storage',
     (set, get) => ({
       appointments: [],
 
@@ -88,10 +88,6 @@ export const useAppointmentStore = create<AppointmentStore>()(
           (a) => !a.isWalkIn && !['completed', 'cancelled', 'no-show'].includes(a.status)
         )
       },
-    }),
-    {
-      name: 'appointment-storage',
-      storage: createJSONStorage(getStorageAdapter),
-    }
+    })
   )
 )

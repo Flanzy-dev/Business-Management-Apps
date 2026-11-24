@@ -1,7 +1,6 @@
 import { create } from 'zustand'
-import { createJSONStorage, persist } from 'zustand/middleware'
+import { persisted } from './persisted'
 import { newEntity, updateById, removeById, findById } from './entityHelpers'
-import { getStorageAdapter } from '../lib/storage/storageAdapter'
 
 export interface Supplier {
   id: string
@@ -22,7 +21,8 @@ interface SupplierStore {
 }
 
 export const useSupplierStore = create<SupplierStore>()(
-  persist(
+  persisted(
+    'supplier-store',
     (set, get) => ({
       suppliers: [],
 
@@ -43,7 +43,6 @@ export const useSupplierStore = create<SupplierStore>()(
       getSupplier: (id) => {
         return findById(get().suppliers, id)
       },
-    }),
-    { name: 'supplier-store', storage: createJSONStorage(getStorageAdapter) }
+    })
   )
 )

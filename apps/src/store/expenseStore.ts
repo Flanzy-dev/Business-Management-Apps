@@ -1,7 +1,6 @@
 import { create } from 'zustand'
-import { createJSONStorage, persist } from 'zustand/middleware'
+import { persisted } from './persisted'
 import { newEntity, updateById, removeById, findById } from './entityHelpers'
-import { getStorageAdapter } from '../lib/storage/storageAdapter'
 import { INVENTORY_PURCHASE_CATEGORY } from '../lib/reports/expenseCategories'
 
 export interface Expense {
@@ -46,7 +45,8 @@ interface ExpenseStore {
 }
 
 export const useExpenseStore = create<ExpenseStore>()(
-  persist(
+  persisted(
+    'expense-store',
     (set, get) => ({
       expenses: [],
       categories: EXPENSE_CATEGORIES,
@@ -69,8 +69,7 @@ export const useExpenseStore = create<ExpenseStore>()(
         return findById(get().expenses, id)
       },
 
-    }),
-    { name: 'expense-store', storage: createJSONStorage(getStorageAdapter) }
+    })
   )
 )
 

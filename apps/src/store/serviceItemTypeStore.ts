@@ -1,8 +1,7 @@
 import { create } from 'zustand'
-import { createJSONStorage, persist } from 'zustand/middleware'
+import { persisted } from './persisted'
 import { newEntity, updateById, removeById, findById } from './entityHelpers'
 import { seededId } from '../lib/format/id'
-import { getStorageAdapter } from '../lib/storage/storageAdapter'
 
 export interface ServiceItemType {
   id: string
@@ -42,7 +41,8 @@ interface ServiceItemTypeStore {
 }
 
 export const useServiceItemTypeStore = create<ServiceItemTypeStore>()(
-  persist(
+  persisted(
+    'service-item-type-store',
     (set, get) => ({
       serviceItemTypes: DEFAULT_SERVICE_ITEM_TYPES,
 
@@ -63,7 +63,6 @@ export const useServiceItemTypeStore = create<ServiceItemTypeStore>()(
       getServiceItemType: (id) => {
         return findById(get().serviceItemTypes, id)
       },
-    }),
-    { name: 'service-item-type-store', storage: createJSONStorage(getStorageAdapter) }
+    })
   )
 )

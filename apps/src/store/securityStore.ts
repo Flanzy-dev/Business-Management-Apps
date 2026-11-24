@@ -33,8 +33,7 @@
 // "unclaimed" — which is the safe direction for a small shop on a trusted
 // LAN, not a hostile one.
 import { create } from 'zustand'
-import { createJSONStorage, persist } from 'zustand/middleware'
-import { getStorageAdapter } from '../lib/storage/storageAdapter'
+import { persisted } from './persisted'
 
 interface Security {
   /** PBKDF2 hash (src/lib/auth/password.ts); null = no admin password has
@@ -145,7 +144,8 @@ const defaultSecurity: Security = {
 }
 
 export const useSecurityStore = create<SecurityStore>()(
-  persist(
+  persisted(
+    'security-store',
     (set) => ({
       security: defaultSecurity,
       setAdminPasswordHash: (hash) => set((s) => ({ security: { ...s.security, adminPasswordHash: hash } })),
@@ -157,7 +157,6 @@ export const useSecurityStore = create<SecurityStore>()(
       setWorkerLanToken: (token) => set((s) => ({ security: { ...s.security, workerLanToken: token } })),
       setLanTokenRequired: (required) => set((s) => ({ security: { ...s.security, lanTokenRequired: required } })),
       setAdminRecoveryCodeHash: (hash) => set((s) => ({ security: { ...s.security, adminRecoveryCodeHash: hash } })),
-    }),
-    { name: 'security-store', storage: createJSONStorage(getStorageAdapter) }
+    })
   )
 )

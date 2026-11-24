@@ -1,6 +1,5 @@
 import { create } from 'zustand'
-import { createJSONStorage, persist } from 'zustand/middleware'
-import { getStorageAdapter } from '../lib/storage/storageAdapter'
+import { persisted } from './persisted'
 import { newId } from '../lib/format/id'
 import { touchById, removeById } from './entityHelpers'
 
@@ -30,7 +29,8 @@ interface BayStore {
 }
 
 export const useBayStore = create<BayStore>()(
-  persist(
+  persisted(
+    'bay-storage',
     (set) => ({
       bays: [
         { id: '1', name: 'Bay 1', status: 'available', currentWorkOrderId: null, assignedWorkerId: null, estimatedEndTime: null, createdAt: new Date().toISOString(), updatedAt: new Date().toISOString() },
@@ -95,10 +95,6 @@ export const useBayStore = create<BayStore>()(
       setStatus: (bayId, status) => {
         set((state) => ({ bays: touchById(state.bays, bayId, { status }) }))
       },
-    }),
-    {
-      name: 'bay-storage',
-      storage: createJSONStorage(getStorageAdapter),
-    }
+    })
   )
 )

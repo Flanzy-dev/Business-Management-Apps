@@ -1,7 +1,6 @@
 import { create, type StateCreator } from 'zustand'
-import { createJSONStorage, persist } from 'zustand/middleware'
+import { persisted } from './persisted'
 import { newEntity, updateById, removeById, findById } from './entityHelpers'
-import { getStorageAdapter } from '../lib/storage/storageAdapter'
 
 // Quantity on hand is deliberately not a field here — it's derived from the
 // stock ledger (src/store/stockMovementStore.ts, src/lib/inventory/stockLedger.ts), never
@@ -109,9 +108,7 @@ export const createInventoryState: StateCreator<InventoryStore> = (set, get) => 
 })
 
 export const useInventoryStore = create<InventoryStore>()(
-  persist(createInventoryState, {
-    name: 'inventory-store',
-    storage: createJSONStorage(getStorageAdapter),
+  persisted('inventory-store', createInventoryState, {
     version: 1,
     // v0 -> v1: supplierCode added. Filled in as '' rather than left
     // undefined because the field is compared for uniqueness, sorted, and

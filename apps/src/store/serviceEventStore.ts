@@ -1,7 +1,6 @@
 import { create } from 'zustand'
-import { createJSONStorage, persist } from 'zustand/middleware'
+import { persisted } from './persisted'
 import { newEntity, removeById, findById } from './entityHelpers'
-import { getStorageAdapter } from '../lib/storage/storageAdapter'
 
 export type ContainerType = 'bottle' | 'drum' | 'gallon' // Botol / Drum / Galon
 
@@ -38,7 +37,8 @@ interface ServiceEventStore {
 }
 
 export const useServiceEventStore = create<ServiceEventStore>()(
-  persist(
+  persisted(
+    'service-event-store',
     (set, get) => ({
       serviceEvents: [],
 
@@ -72,7 +72,6 @@ export const useServiceEventStore = create<ServiceEventStore>()(
       getServiceEventsByVehicle: (vehicleId) => {
         return get().serviceEvents.filter((e) => e.vehicleId === vehicleId)
       },
-    }),
-    { name: 'service-event-store', storage: createJSONStorage(getStorageAdapter) }
+    })
   )
 )

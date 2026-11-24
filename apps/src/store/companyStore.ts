@@ -1,7 +1,6 @@
 import { create } from 'zustand'
-import { createJSONStorage, persist } from 'zustand/middleware'
+import { persisted } from './persisted'
 import { newEntity, updateById, removeById } from './entityHelpers'
-import { getStorageAdapter } from '../lib/storage/storageAdapter'
 import { newId } from '../lib/format/id'
 
 export interface Driver {
@@ -38,7 +37,8 @@ interface CompanyStore {
 }
 
 export const useCompanyStore = create<CompanyStore>()(
-  persist(
+  persisted(
+    'company-store',
     (set, get) => ({
       companies: [],
 
@@ -102,7 +102,6 @@ export const useCompanyStore = create<CompanyStore>()(
           ),
         }))
       },
-    }),
-    { name: 'company-store', storage: createJSONStorage(getStorageAdapter) }
+    })
   )
 )

@@ -1,7 +1,6 @@
 import { create } from 'zustand'
-import { createJSONStorage, persist } from 'zustand/middleware'
+import { persisted } from './persisted'
 import { newEntity } from './entityHelpers'
-import { getStorageAdapter } from '../lib/storage/storageAdapter'
 
 /**
  * One append-only entry in the stock ledger. Every change to how much of a
@@ -75,7 +74,8 @@ interface StockMovementStore {
 }
 
 export const useStockMovementStore = create<StockMovementStore>()(
-  persist(
+  persisted(
+    'stock-movement-store',
     (set) => ({
       movements: [],
       ledgerBackfilledAt: null,
@@ -94,7 +94,6 @@ export const useStockMovementStore = create<StockMovementStore>()(
       },
 
       markLedgerBackfilled: (at) => set({ ledgerBackfilledAt: at }),
-    }),
-    { name: 'stock-movement-store', storage: createJSONStorage(getStorageAdapter) }
+    })
   )
 )
