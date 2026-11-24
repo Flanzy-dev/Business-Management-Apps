@@ -34,7 +34,7 @@ export function LanOpenBanner() {
       </div>
       <button
         onClick={() => navigate('/settings')}
-        className="shrink-0 rounded-radius-sm border border-danger px-3 py-1.5 font-medium text-danger hover:bg-danger/10 focus-ring"
+        className="shrink-0 rounded-radius-sm border border-danger px-3 py-1.5 font-medium text-danger hover:bg-danger/10 focus-ring coarse:min-h-[44px]"
       >
         {t('security.lanOpenAction')}
       </button>

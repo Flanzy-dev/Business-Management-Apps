@@ -107,6 +107,15 @@ export default function Layout() {
       {/* Main Content Area — min-w-0 lets this column shrink below its content's
           intrinsic width instead of forcing the whole shell wide on a tablet. */}
       <div className="flex-1 min-w-0 flex flex-col overflow-hidden">
+        {/* Persistent banners — in the column's flow, above the topbar, so one
+            pushes the page down instead of covering the title, search and
+            New order, and never sits over a dialog. Storage-error is the more
+            urgent message and comes first (on top). */}
+        <div className="shrink-0 flex flex-col">
+          <StorageErrorBanner />
+          <LanOpenBanner />
+          <UpdateReadyBanner />
+        </div>
         <Topbar pageTitle={pageTitle} onSearch={openSearch} onNewOrder={() => navigate('/work-orders?new=1')} />
 
         {/* Page Content — padding centralized here (pages no longer wrap in p-6) */}
@@ -125,16 +134,6 @@ export default function Layout() {
 
       {/* Toasts (DESIGN_SYSTEM.md §7) */}
       <ToastHost />
-
-      {/* Persistent top banners — stacked in one fixed container so two
-          independently `fixed`-positioned banners can't render on top of
-          each other. Storage-error is the more urgent message and sits
-          first (i.e. on top). */}
-      <div className="fixed inset-x-0 top-0 z-[60] flex flex-col">
-        <StorageErrorBanner />
-        <LanOpenBanner />
-        <UpdateReadyBanner />
-      </div>
 
       {/* Keyboard-shortcut cheatsheet ("?" or the profile menu) */}
       <ShortcutsHelp />

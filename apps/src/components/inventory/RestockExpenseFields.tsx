@@ -4,6 +4,7 @@ import { purchaseAmount, newAverageCostAfterPurchase } from '../../lib/inventory
 import { formatCurrency, formatNumber } from '../../lib/format/numbers'
 import { useTranslation } from '../../lib/i18n'
 import { Input, Select } from '../ui/Input'
+import { MoneyInput } from '../ui/MoneyInput'
 
 const OTHER_VENDOR_VALUE = '__other__'
 
@@ -56,12 +57,10 @@ export function RestockExpenseFields({
         </Select>
       )}
       <div>
-        <Input
+        <MoneyInput
           label={t('inventory.costPerItemLabel')}
-          type="number"
-          mono
           value={costEdited ? expenseCost : String(product.costPrice)}
-          onChange={e => onCostChange(e.target.value)}
+          onValueChange={onCostChange}
         />
         {qty > 0 && (
           <>

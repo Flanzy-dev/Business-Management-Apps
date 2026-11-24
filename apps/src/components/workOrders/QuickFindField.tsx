@@ -6,6 +6,7 @@ import type { Company } from '../../store/companyStore'
 import { quickFindVehicles, type QuickFindResult } from '../../lib/orders/newOrderForm'
 import { useTranslation } from '../../lib/i18n'
 import { Input } from '../ui/Input'
+import { Button } from '../ui/Button'
 
 /**
  * Returning customers already know their plate, not which owner record it's
@@ -132,9 +133,9 @@ export function QuickFindField({
         <p className="mt-1.5 text-xs text-fg-3">
           {t('workOrders.quickFindNoResults')}
           {canAddNew && (
-            <button type="button" onClick={addNew} className="ml-2 text-accent hover:underline rounded-radius-xs focus-ring">
+            <Button variant="link" size="inline" className="ml-2" onClick={addNew}>
               {t('workOrders.quickFindAddNew', { query: query.trim() })}
-            </button>
+            </Button>
           )}
         </p>
       )}

@@ -1,6 +1,7 @@
 import type { Vehicle } from '../../store/vehicleStore'
 import { useTranslation } from '../../lib/i18n'
 import { Select } from '../ui/Input'
+import { Button } from '../ui/Button'
 
 const ADD_NEW = '__add_new__'
 
@@ -32,9 +33,9 @@ export function OwnerVehiclePicker({
           <p className="text-text-secondary text-sm">
             {ownerType === 'customer' ? t('workOrders.noVehiclesForCustomer') : t('workOrders.noVehiclesForCompany')}
           </p>
-          <button type="button" onClick={onAddNew} className="text-accent text-sm hover:underline rounded-radius-xs focus-ring">
+          <Button variant="link" size="inline" onClick={onAddNew}>
             {t('workOrders.addNewVehicle')}
-          </button>
+          </Button>
         </div>
       ) : (
         <Select

@@ -48,7 +48,7 @@ export function UpdateReadyBanner() {
       </div>
       <button
         onClick={handleInstall}
-        className="shrink-0 rounded-radius-sm border border-accent px-3 py-1.5 font-medium text-accent hover:bg-accent/10 focus-ring"
+        className="shrink-0 rounded-radius-sm border border-accent px-3 py-1.5 font-medium text-accent hover:bg-accent/10 focus-ring coarse:min-h-[44px]"
       >
         {t('update.restartButton')}
       </button>

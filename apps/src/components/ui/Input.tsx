@@ -74,7 +74,7 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(
         className={`
           ${fieldBase}
           ${mono ? 'font-mono' : ''}
-          ${revealToggle || trailing ? 'pr-9' : ''}
+          ${revealToggle || trailing ? 'pr-9 coarse:pr-12' : ''}
           ${LeadingIcon ? 'pl-9' : ''}
           ${error ? 'border-danger' : 'border-border-2'}
           ${className}
@@ -108,7 +108,7 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(
               // wants, and it is what ordinary applications do.
               aria-label={t(revealed ? 'common.hidePassword' : 'common.showPassword')}
               title={t(revealed ? 'common.hidePassword' : 'common.showPassword')}
-              className="absolute right-2 top-1/2 -translate-y-1/2 text-fg-3 hover:text-fg-2 transition-colors duration-fast ease-out focus-ring rounded-radius-xs"
+              className="absolute right-2 coarse:right-0 top-1/2 -translate-y-1/2 flex items-center justify-center coarse:w-11 coarse:h-11 text-fg-3 hover:text-fg-2 transition-colors duration-fast ease-out focus-ring rounded-radius-xs"
             >
               {revealed ? <EyeOff size={16} /> : <Eye size={16} />}
             </button>}

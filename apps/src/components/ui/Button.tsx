@@ -2,7 +2,7 @@ import { ButtonHTMLAttributes, forwardRef } from 'react'
 import { Loader2, type LucideIcon } from 'lucide-react'
 
 type ButtonVariant = 'primary' | 'secondary' | 'danger' | 'ghost' | 'link'
-type ButtonSize = 'sm' | 'md' | 'lg' | 'touch'
+type ButtonSize = 'inline' | 'sm' | 'md' | 'lg' | 'touch'
 
 interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   variant?: ButtonVariant
@@ -28,6 +28,12 @@ const variantStyles: Record<ButtonVariant, string> = {
 // `touch` is not part of DESIGN_SYSTEM.md's size scale — kept as an addition for
 // shop-floor tablet use (44px min touch target), not a spec deviation.
 const sizeStyles: Record<ButtonSize, { button: string; icon: number }> = {
+  // A text action inside a sentence or under a field ("+ Add new vehicle"):
+  // no fixed height, so it never changes the line it sits on. On a touch
+  // screen an invisible ::after grows the tap area to 44px without moving
+  // anything. Pair with variant="link". No font size on purpose: it reads at
+  // the size of the sentence around it.
+  inline: { button: 'relative px-0.5 gap-1 coarse:after:absolute coarse:after:inset-x-0 coarse:after:-inset-y-3', icon: 14 },
   // `coarse:h-[44px]` lifts every size to the touch minimum on touch screens
   // only (see the `coarse` variant in config/tailwind.config.mjs).
   sm: { button: 'h-[28px] coarse:h-[44px] px-[10px] text-xs gap-1.5', icon: 14 },

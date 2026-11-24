@@ -58,7 +58,7 @@ export function RecoveryCodeSection() {
           {t('auth.security.regenerateRecoveryCodeButton')}
         </Button>
       </div>
-      <p className="mt-1 text-2xs text-fg-3">{t('auth.security.recoveryCodeHint')}</p>
+      <p className="mt-1 text-xs text-fg-3">{t('auth.security.recoveryCodeHint')}</p>
     </div>
   )
 }

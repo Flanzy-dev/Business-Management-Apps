@@ -75,7 +75,7 @@ export function SyncRoleSection({
               {t('sync.roleFollower')}
             </Button>
           </div>
-          <p className="mt-1 text-2xs text-fg-3">{hostRole === 'main' ? t('sync.roleMainHint') : t('sync.roleFollowerHint')}</p>
+          <p className="mt-1 text-xs text-fg-3">{hostRole === 'main' ? t('sync.roleMainHint') : t('sync.roleFollowerHint')}</p>
         </div>
       )}
 
@@ -83,7 +83,7 @@ export function SyncRoleSection({
         <div>
           <p className="text-2xs uppercase font-semibold tracking-wide text-fg-3 mb-1.5">{t('sync.lanUrlLabel')}</p>
           <p className="font-mono text-sm text-text-primary">{lanUrl ?? '—'}</p>
-          <p className="mt-1 text-2xs text-fg-3">{t('sync.lanUrlHint')}</p>
+          <p className="mt-1 text-xs text-fg-3">{t('sync.lanUrlHint')}</p>
         </div>
       )}
 

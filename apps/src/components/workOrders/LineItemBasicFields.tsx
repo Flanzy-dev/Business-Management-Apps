@@ -2,6 +2,7 @@ import { useTranslation } from '../../lib/i18n'
 import { formatCurrency, formatNumber } from '../../lib/format/numbers'
 import type { LineCalcPreview } from '../../lib/orders/lineItemForm'
 import { Input, Select } from '../ui/Input'
+import { MoneyInput } from '../ui/MoneyInput'
 
 /**
  * Description, Product/Service kind, and quantity/price — the non-tagging
@@ -87,14 +88,11 @@ export function LineItemBasicFields({
           />
         </div>
         <div className="flex-1">
-          <Input
-            type="number"
-            min="0"
+          <MoneyInput
             label={t('workOrders.unitPriceLabel')}
-            mono
             className="text-right"
             value={unitPrice}
-            onChange={e => onUnitPriceChange(e.target.value)}
+            onValueChange={onUnitPriceChange}
           />
         </div>
       </div>

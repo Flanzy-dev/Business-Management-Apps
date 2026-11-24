@@ -13,6 +13,7 @@ import { useTranslation } from '../../lib/i18n'
 import { Dialog, DialogActions } from '../ui/Dialog'
 import { Badge } from '../ui/Badge'
 import { Input, Select, Textarea } from '../ui/Input'
+import { MoneyInput } from '../ui/MoneyInput'
 import { useRequiredFields } from '../../hooks/useRequiredFields'
 import { RadioGroup } from '../ui/Checkbox'
 
@@ -96,19 +97,17 @@ export function ServiceFormDialog({
             />
           )}
         </div>
-        <Input
+        <MoneyInput
           label={t('inventory.servicePriceLabel')}
-          type="number"
-          min="0"
-          mono
           value={draft.price}
-          onChange={(e) => set('price', e.target.value)}
+          onValueChange={(digits) => set('price', digits)}
           placeholder="0"
         />
         <div>
           <Select
             label={t('inventory.serviceScheduleTagLabel')}
             value={draft.serviceItemTypeId}
+            hint={t('inventory.serviceScheduleTagHint')}
             onChange={(e) => {
               const serviceItemTypeId = e.target.value
               setDraft((d) => ({ ...d, serviceItemTypeId, intervalAxis: axisOnTagChange(serviceItemTypeId, d.intervalAxis) }))
@@ -121,7 +120,6 @@ export function ServiceFormDialog({
               </option>
             ))}
           </Select>
-          <p className="mt-1 text-2xs text-fg-3">{t('inventory.serviceScheduleTagHint')}</p>
         </div>
         <div className="col-span-2">
           <RadioGroup

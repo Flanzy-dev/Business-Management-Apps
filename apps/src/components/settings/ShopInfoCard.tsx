@@ -68,41 +68,35 @@ export function ShopInfoCard() {
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <div>
-              <Input
-                label={t('settings.defaultServiceIntervalLabel')}
-                type="number"
-                min="0"
-                mono
-                value={draft.serviceInterval}
-                onChange={(e) => set('serviceInterval', e.target.value)}
-              />
-              <p className="mt-1 text-2xs text-fg-3">{t('settings.defaultServiceIntervalHint')}</p>
-            </div>
-            <div>
-              <Input
-                label={t('settings.defaultServiceIntervalMonthsLabel')}
-                type="number"
-                min="0"
-                mono
-                value={draft.serviceIntervalMonths}
-                onChange={(e) => set('serviceIntervalMonths', e.target.value)}
-              />
-              <p className="mt-1 text-2xs text-fg-3">{t('settings.defaultServiceIntervalMonthsHint')}</p>
-            </div>
-          </div>
-
-          <div>
             <Input
-              label={t('settings.defaultPaymentTermDaysLabel')}
+              label={t('settings.defaultServiceIntervalLabel')}
               type="number"
               min="0"
               mono
-              value={draft.paymentTermDays}
-              onChange={(e) => set('paymentTermDays', e.target.value)}
+              value={draft.serviceInterval}
+              onChange={(e) => set('serviceInterval', e.target.value)}
+              hint={t('settings.defaultServiceIntervalHint')}
             />
-            <p className="mt-1 text-2xs text-fg-3">{t('settings.defaultPaymentTermDaysHint')}</p>
+            <Input
+              label={t('settings.defaultServiceIntervalMonthsLabel')}
+              type="number"
+              min="0"
+              mono
+              value={draft.serviceIntervalMonths}
+              onChange={(e) => set('serviceIntervalMonths', e.target.value)}
+              hint={t('settings.defaultServiceIntervalMonthsHint')}
+            />
           </div>
+
+          <Input
+            label={t('settings.defaultPaymentTermDaysLabel')}
+            type="number"
+            min="0"
+            mono
+            value={draft.paymentTermDays}
+            onChange={(e) => set('paymentTermDays', e.target.value)}
+            hint={t('settings.defaultPaymentTermDaysHint')}
+          />
 
           <Textarea
             label={t('settings.receiptFooterLabel')}
@@ -126,7 +120,7 @@ export function ShopInfoCard() {
             <Checkbox className="w-fit" checked={draft.receiptAutoPrint} onChange={(checked) => set('receiptAutoPrint', checked)}>
               {t('settings.receiptAutoPrintLabel')}
             </Checkbox>
-            <p className="mt-1 text-2xs text-fg-3">{t('settings.receiptAutoPrintHint')}</p>
+            <p className="mt-1 text-xs text-fg-3">{t('settings.receiptAutoPrintHint')}</p>
           </div>
 
           <Button variant="primary" icon={saved ? Check : undefined} onClick={handleSave}>

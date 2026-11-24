@@ -19,12 +19,12 @@ import { completeOrder, assignOrderToBay, releaseOrderBay } from '../../lib/ops/
 import { useRecordPayment } from '../../hooks/useRecordPayment'
 import { bayHoldingOrder } from '../../lib/orders/bayAssignment'
 import { defaultPaymentDueDate } from '../../lib/orders/receivables'
+import { completionToastText } from '../../lib/orders/completionToast'
 import { catalogIntervalKmFor } from '../../lib/schedule/serviceCatalog'
 import { activeRulesForVehicle, groupDueLines } from '../../lib/schedule/scheduleEngine'
 import { lastChangeOdometerByItemType, serviceUsageCounts, suggestServices } from '../../lib/schedule/serviceSuggestions'
 import { productUsageCounts } from '../../lib/orders/productUsage'
 import { addProductToOrder, addServiceToOrder, changeLineQuantity, saveLine, removeLine, restoreLine, type OrderLineResult } from '../../lib/ops/orderLineOps'
-import { formatCurrency } from '../../lib/format/numbers'
 import { Button } from '../ui/Button'
 import { AdjustStockDialog } from '../inventory/AdjustStockDialog'
 import { CheckoutCatalog } from './CheckoutCatalog'
@@ -38,7 +38,7 @@ import { useMode } from '../../store/authStore'
 import { canVoidOrder, canExtendPaymentDue } from '../../lib/auth/permissions'
 import { isCounterSale, canRecordUnpaid } from '../../lib/orders/orderOwner'
 import { ExtendDueDateDialog } from './ExtendDueDateDialog'
-import { orderLabel, ownerContact, ownerName, vehicleLabelWithPlate } from '../../lib/format/entities'
+import { ownerContact, ownerName, vehicleLabelWithPlate } from '../../lib/format/entities'
 import { whatsAppUrl } from '../../lib/schedule/reminders'
 import { buildReceiptDueLines } from '../../lib/orders/receiptDueLines'
 import { buildThankYouMessage, formatNextDue } from '../../lib/orders/thankYouMessage'
@@ -247,14 +247,7 @@ export function WorkOrderEditor({ orderId, onBack }: { orderId: string; onBack: 
       return
     }
     printReceipt(result.order, receiptShopInfo)
-    showToast({
-      tone: 'success',
-      title: t('workOrders.orderCompletedTitle'),
-      description: t('workOrders.orderCompletedDescription', {
-        order: orderLabel(result.order.orderNumber, result.order.orderNumberSuffix),
-        amount: formatCurrency(result.order.total),
-      }),
-    })
+    showToast({ tone: 'success', ...completionToastText(result.order) })
     onBack()
   }
 

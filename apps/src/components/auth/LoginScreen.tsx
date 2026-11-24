@@ -26,6 +26,7 @@ import { useSecurityHydrated } from '../../hooks/useSecurityHydrated'
 import { useTranslation } from '../../lib/i18n'
 import { resolveAuthStep } from '../../lib/auth/elevateStep'
 import { loginScreenTitleKey, type LoginScreenStep } from '../../lib/auth/loginScreenStep'
+import { Button } from '../ui/Button'
 import { SignInForm } from './SignInForm'
 import { AdminCreateForm } from './AdminCreateForm'
 import { RestoreRecoveryFlow } from './RestoreRecoveryFlow'
@@ -135,13 +136,9 @@ export default function LoginScreen() {
                   <div className="flex-1 h-px bg-border-1" />
                 </div>
 
-                <button
-                  onClick={enterWorkerMode}
-                  className="w-full flex items-center gap-2 justify-center p-2.5 bg-surface-card border border-border-2 rounded-radius-md hover:border-border-3 transition-colors text-sm text-fg-2 focus-ring"
-                >
-                  <HardHat size={16} />
+                <Button variant="secondary" size="lg" icon={HardHat} className="w-full" onClick={enterWorkerMode}>
                   {t('auth.lockScreen.continueAsWorker')}
-                </button>
+                </Button>
               </>
             )}
 
@@ -156,19 +153,13 @@ export default function LoginScreen() {
                 against, and a dead-end link is worse than no link. */}
             {step === 'signIn' && (
               <div className="mt-6 space-y-1">
-                <button
-                  onClick={() => setOverride('signUp')}
-                  className="w-full text-center text-2xs text-fg-3 hover:text-fg-2 transition-colors py-1 focus-ring rounded-radius-xs"
-                >
+                <Button variant="ghost" size="sm" className="w-full" onClick={() => setOverride('signUp')}>
                   {t('auth.lockScreen.signUpEntryLabel')}
-                </button>
+                </Button>
                 {!!adminRecoveryCodeHash && (
-                  <button
-                    onClick={() => setOverride('forgot')}
-                    className="w-full text-center text-2xs text-fg-3 hover:text-fg-2 transition-colors py-1 focus-ring rounded-radius-xs"
-                  >
+                  <Button variant="ghost" size="sm" className="w-full" onClick={() => setOverride('forgot')}>
                     {t('auth.lockScreen.forgotEntryLabel')}
-                  </button>
+                  </Button>
                 )}
               </div>
             )}
@@ -178,12 +169,9 @@ export default function LoginScreen() {
                 Once an account exists here, Settings' own restore covers it,
                 gated behind an active admin session instead of a backup file. */}
             {!adminPasswordHash && !waitingForFollowerData && step !== 'restore' && (
-              <button
-                onClick={() => setOverride('restore')}
-                className="mt-4 w-full text-center text-xs text-fg-3 hover:text-fg-2 transition-colors py-1 focus-ring rounded-radius-xs"
-              >
+              <Button variant="ghost" size="sm" className="mt-4 w-full" onClick={() => setOverride('restore')}>
                 {t('auth.lockScreen.restoreEntryLabel')}
-              </button>
+              </Button>
             )}
           </>
         )}

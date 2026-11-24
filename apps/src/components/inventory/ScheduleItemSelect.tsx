@@ -24,7 +24,7 @@ export function ScheduleItemSelect({ category, value, onChange }: { category: st
 
   return (
     <div className="col-span-2">
-      <Select label={t('inventory.scheduleItemLabel')} value={value} onChange={(e) => onChange(e.target.value)}>
+      <Select label={t('inventory.scheduleItemLabel')} value={value} onChange={(e) => onChange(e.target.value)} hint={t('inventory.scheduleItemHint')}>
         <option value={INHERIT_SCHEDULE_ITEM}>{t('inventory.scheduleItemInheritOption', { item: inheritedLabel })}</option>
         <option value={NO_SCHEDULE_ITEM}>{t('inventory.scheduleItemNoneOption')}</option>
         {serviceItemTypes.map((it) => (
@@ -33,7 +33,6 @@ export function ScheduleItemSelect({ category, value, onChange }: { category: st
           </option>
         ))}
       </Select>
-      <p className="mt-1 text-2xs text-fg-3">{t('inventory.scheduleItemHint')}</p>
     </div>
   )
 }

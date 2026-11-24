@@ -12,11 +12,9 @@ import { useTranslation } from '../../lib/i18n'
  * must not miss "your last change may not be on disk". Offers the same
  * exportBackup() escape hatch ErrorBoundary does.
  *
- * Root element deliberately does NOT carry `fixed inset-x-0 top-0 z-[60]`
- * itself — Layout.tsx stacks this alongside UpdateReadyBanner inside one
- * shared fixed container, storage-error on top, since two independently
- * `fixed`-positioned top banners would render on top of each other rather
- * than stacking.
+ * Not positioned itself — Layout.tsx stacks this with the other banners in
+ * normal flow above the topbar, storage-error on top, so a banner pushes the
+ * page down rather than covering the title, search and New order.
  */
 export function StorageErrorBanner() {
   const { t } = useTranslation()
@@ -49,7 +47,7 @@ export function StorageErrorBanner() {
       </div>
       <button
         onClick={handleDownload}
-        className="shrink-0 rounded-radius-sm border border-danger px-3 py-1.5 font-medium text-danger hover:bg-danger/10 focus-ring"
+        className="shrink-0 rounded-radius-sm border border-danger px-3 py-1.5 font-medium text-danger hover:bg-danger/10 focus-ring coarse:min-h-[44px]"
       >
         {t('storageError.downloadBackup')}
       </button>

@@ -121,7 +121,7 @@ export function WorkerAccountSection() {
               </Button>
             )}
           </div>
-          <p className="mt-1 text-2xs text-fg-3">{t('auth.security.workerAccountHint')}</p>
+          <p className="mt-1 text-xs text-fg-3">{t('auth.security.workerAccountHint')}</p>
         </>
       ) : (
         <div className="max-w-sm space-y-3">

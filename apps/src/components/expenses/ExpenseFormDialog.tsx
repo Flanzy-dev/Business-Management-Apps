@@ -19,6 +19,7 @@ import { useToastStore } from '../../store/uiStores'
 import { useTranslation } from '../../lib/i18n'
 import { Dialog, DialogActions } from '../ui/Dialog'
 import { Input, Select, Textarea } from '../ui/Input'
+import { MoneyInput } from '../ui/MoneyInput'
 import { useRequiredFields } from '../../hooks/useRequiredFields'
 
 const OTHER_VENDOR_VALUE = '__other__'
@@ -117,14 +118,11 @@ export function ExpenseFormDialog({
       <div className="space-y-4">
         <div className="grid grid-cols-2 gap-4">
           <Input label={t('expenses.dateLabel')} type="date" mono value={draft.date} onChange={(e) => set('date', e.target.value)} />
-          <Input
+          <MoneyInput
             label={t('expenses.amountLabel')}
-            type="number"
-            step="0.01"
-            mono
             value={draft.amount}
-            onChange={(e) => {
-              set('amount', e.target.value)
+            onValueChange={(digits) => {
+              set('amount', digits)
               if (draft.linkedProductId) set('amountEdited', true)
             }}
             placeholder="0"

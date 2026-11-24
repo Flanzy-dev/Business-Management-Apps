@@ -4,7 +4,8 @@ import { NO_FILTERS, activeFilterCount, type ProductFilters, type StockStatus } 
 import { productCategoryLabel } from '../../lib/format/entities'
 import { useTranslation } from '../../lib/i18n'
 import { Dialog, DialogFooter } from '../ui/Dialog'
-import { Input, Select } from '../ui/Input'
+import { Select } from '../ui/Input'
+import { MoneyInput } from '../ui/MoneyInput'
 import { Button } from '../ui/Button'
 import { Checkbox } from '../ui/Checkbox'
 
@@ -65,22 +66,16 @@ export function ProductFilterDialog({
             {t('inventory.priceRangeLabel')}
           </label>
           <div className="flex items-center gap-2">
-            <Input
-              type="number"
-              min="0"
-              mono
+            <MoneyInput
               placeholder={t('inventory.minPricePlaceholder')}
-              value={filters.minPrice ?? ''}
-              onChange={(e) => setFilter('minPrice', e.target.value === '' ? null : Math.max(0, Math.round(Number(e.target.value))))}
+              value={filters.minPrice === null ? '' : String(filters.minPrice)}
+              onValueChange={(digits) => setFilter('minPrice', digits === '' ? null : Number(digits))}
             />
             <span className="text-fg-3">–</span>
-            <Input
-              type="number"
-              min="0"
-              mono
+            <MoneyInput
               placeholder={t('inventory.maxPricePlaceholder')}
-              value={filters.maxPrice ?? ''}
-              onChange={(e) => setFilter('maxPrice', e.target.value === '' ? null : Math.max(0, Math.round(Number(e.target.value))))}
+              value={filters.maxPrice === null ? '' : String(filters.maxPrice)}
+              onValueChange={(digits) => setFilter('maxPrice', digits === '' ? null : Number(digits))}
             />
           </div>
         </div>

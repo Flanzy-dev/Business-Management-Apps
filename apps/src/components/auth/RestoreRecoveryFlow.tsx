@@ -130,9 +130,9 @@ export function RestoreRecoveryFlow({ onBack }: { onBack: () => void }) {
       {success && <p className="text-xs text-success text-center leading-relaxed">{t('auth.lockScreen.restoreDoneMessage')}</p>}
 
       {!success && (
-        <button type="button" onClick={onBack} className="w-full text-center text-xs text-fg-3 hover:text-fg-2 transition-colors py-1 rounded-radius-xs focus-ring">
+        <Button variant="ghost" size="sm" className="w-full" onClick={onBack}>
           {t('common.cancel')}
-        </button>
+        </Button>
       )}
     </div>
   )

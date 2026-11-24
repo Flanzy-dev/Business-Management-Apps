@@ -218,14 +218,14 @@ export function VehicleModal({
                     owner: ownerName(duplicateOf, customers, companies),
                   })}
                   {onOpenExisting && (
-                    <button type="button" onClick={() => onOpenExisting(duplicateOf)} className="ml-2 text-accent hover:underline rounded-radius-xs focus-ring">
+                    <Button variant="link" size="inline" className="ml-2" onClick={() => onOpenExisting(duplicateOf)}>
                       {t('vehicles.duplicatePlateOpen')}
-                    </button>
+                    </Button>
                   )}
                 </p>
               )}
-              <Input label={t('vehicles.makeLabel')} value={draft.make} onChange={(e) => set('make', e.target.value)} placeholder="Toyota" aria-required="true" error={errors.make} />
-              <Input label={t('vehicles.modelLabel')} value={draft.model} onChange={(e) => set('model', e.target.value)} placeholder="Camry" aria-required="true" error={errors.model} />
+              <Input label={t('vehicles.makeLabel')} value={draft.make} onChange={(e) => set('make', e.target.value)} placeholder={t('vehicles.makePlaceholder')} aria-required="true" error={errors.make} />
+              <Input label={t('vehicles.modelLabel')} value={draft.model} onChange={(e) => set('model', e.target.value)} placeholder={t('vehicles.modelPlaceholder')} aria-required="true" error={errors.model} />
               <Input label={t('vehicles.oilTypeRequiredLabel')} value={draft.oilTypeRequired} onChange={(e) => set('oilTypeRequired', e.target.value)} placeholder="5W-30, 0W-20" />
               <Input label={t('vehicles.oilCapacityLabel')} value={draft.oilCapacity} onChange={(e) => set('oilCapacity', e.target.value)} placeholder="4.5 L" />
             </div>
@@ -240,21 +240,22 @@ export function VehicleModal({
               workshop's own intervals. Opens by itself while something inside
               needs attention (a VIN error, a required interval). */}
           <div>
-            <button
-              type="button"
+            <Button
+              variant="ghost"
+              size="sm"
               onClick={() => setShowMore((isOpen) => !isOpen)}
               aria-expanded={moreOpen}
-              className="flex items-center gap-2 text-sm font-semibold text-text-primary rounded-radius-xs focus-ring"
+              className="font-semibold text-text-primary"
             >
               <ChevronDown size={16} className={`transition-transform ${moreOpen ? '' : '-rotate-90'}`} />
               {t('vehicles.moreDetailsToggle')}
-            </button>
+            </Button>
 
             {moreOpen && (
               <div className="space-y-6 mt-4">
                 <div className="grid grid-cols-2 gap-4">
                   <Input label={t('vehicles.yearLabel')} type="number" mono value={draft.year} onChange={(e) => set('year', e.target.value)} placeholder="2020" />
-                  <Input label={t('vehicles.colorLabel')} value={draft.color} onChange={(e) => set('color', e.target.value)} placeholder="Silver" />
+                  <Input label={t('vehicles.colorLabel')} value={draft.color} onChange={(e) => set('color', e.target.value)} placeholder={t('vehicles.colorPlaceholder')} />
                   <div className="col-span-2">
                     <Input
                       label={t('vehicles.vinFieldLabel')}
@@ -271,9 +272,9 @@ export function VehicleModal({
                       <p className="mt-1 text-xs text-fg-3">
                         {vinDecodeSummary(decoded)}
                         {canApplyDecoded && (
-                          <button type="button" onClick={applyDecodedVin} className="ml-2 text-accent hover:underline rounded-radius-xs focus-ring">
+                          <Button variant="link" size="inline" className="ml-2" onClick={applyDecodedVin}>
                             {t('vehicles.vinApplyDecoded')}
-                          </button>
+                          </Button>
                         )}
                       </p>
                     )}

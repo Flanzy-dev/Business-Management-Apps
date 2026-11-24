@@ -278,16 +278,16 @@ export function SyncFollowerSetup({
         </>
       )}
 
-      <button
-        type="button"
+      <Button
+        variant="ghost"
+        size="sm"
         onClick={() => {
           setUseToken((v) => !v)
           setTestState({ status: 'idle' })
         }}
-        className="text-2xs text-fg-3 hover:text-fg-2 transition-colors underline rounded-radius-xs focus-ring"
       >
         {useToken ? t('sync.useAccountInstead') : t('sync.useTokenInstead')}
-      </button>
+      </Button>
     </div>
   )
 }

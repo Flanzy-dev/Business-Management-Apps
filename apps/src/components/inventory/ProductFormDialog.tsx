@@ -20,6 +20,7 @@ import { useToastStore } from '../../store/uiStores'
 import { useTranslation } from '../../lib/i18n'
 import { Dialog, DialogActions } from '../ui/Dialog'
 import { Input, Select, Textarea } from '../ui/Input'
+import { MoneyInput } from '../ui/MoneyInput'
 import { CategoryField } from './CategoryField'
 import { ScheduleItemSelect } from './ScheduleItemSelect'
 import { DuplicateProductDialog } from './DuplicateProductDialog'
@@ -134,7 +135,7 @@ export function ProductFormDialog({
               label={t('inventory.nameLabel')}
               value={draft.name}
               onChange={e => set('name', e.target.value)}
-              placeholder="e.g., Mobil 1 5W-30 Synthetic"
+              placeholder={t('inventory.productNamePlaceholder')}
               aria-required="true"
               error={
                 errors.name ??
@@ -149,25 +150,23 @@ export function ProductFormDialog({
             mono
             value={draft.sku}
             onChange={e => set('sku', e.target.value)}
-            placeholder="e.g., OIL-MOB1-5W30"
+            placeholder={t('inventory.skuPlaceholder')}
             error={
               duplicate?.field === 'sku'
                 ? t('inventory.duplicateSkuError', { product: duplicate.product.name })
                 : undefined
             }
           />
-          <div>
-            <Input
-              label={t('inventory.supplierCodeLabel')}
-              mono
-              value={draft.supplierCode}
-              // Uppercased as it's typed, not on save, so the field shows
-              // exactly what the catalog will store and what the CSV exports.
-              onChange={e => set('supplierCode', e.target.value.toUpperCase())}
-              placeholder="e.g., LDW"
-            />
-            <p className="mt-1 text-2xs text-fg-3">{t('inventory.supplierCodeHint')}</p>
-          </div>
+          <Input
+            label={t('inventory.supplierCodeLabel')}
+            mono
+            value={draft.supplierCode}
+            // Uppercased as it's typed, not on save, so the field shows
+            // exactly what the catalog will store and what the CSV exports.
+            onChange={e => set('supplierCode', e.target.value.toUpperCase())}
+            placeholder={t('inventory.supplierCodePlaceholder')}
+            hint={t('inventory.supplierCodeHint')}
+          />
           <CategoryField category={draft.category} onChange={(category) => set('category', category)} />
           <Select label={t('inventory.unitLabel')} value={draft.unit} onChange={e => set('unit', e.target.value)}>
             {PRODUCT_UNITS.map(u => <option key={u} value={u}>{unitLabel(u)}</option>)}
@@ -186,23 +185,18 @@ export function ProductFormDialog({
               {suppliers.map(s => <option key={s.id} value={s.id}>{s.name}</option>)}
             </Select>
           </div>
-          <div>
-            <Input label={t('inventory.costPriceLabel')} type="number" step="0.01" mono value={draft.costPrice} onChange={e => set('costPrice', e.target.value)} placeholder="0" />
-            <p className="mt-1 text-2xs text-fg-3">{t('inventory.costPriceHint')}</p>
-          </div>
-          <Input label={t('inventory.sellPriceLabel')} type="number" step="0.01" mono value={draft.sellPrice} onChange={e => set('sellPrice', e.target.value)} placeholder="0" aria-required="true" error={errors.sellPrice} />
-          <div>
-            <Input
-              label={t('inventory.qtyOnHandLabel')}
-              type="number"
-              step="any"
-              mono
-              value={product ? product.qtyOnHand : draft.qtyOnHand}
-              onChange={e => set('qtyOnHand', e.target.value)}
-              disabled={!!product}
-            />
-            {product && <p className="mt-1 text-2xs text-fg-3">{t('inventory.qtyOnHandEditHint')}</p>}
-          </div>
+          <MoneyInput label={t('inventory.costPriceLabel')} value={draft.costPrice} onValueChange={v => set('costPrice', v)} placeholder="0" hint={t('inventory.costPriceHint')} />
+          <MoneyInput label={t('inventory.sellPriceLabel')} value={draft.sellPrice} onValueChange={v => set('sellPrice', v)} placeholder="0" aria-required="true" error={errors.sellPrice} />
+          <Input
+            label={t('inventory.qtyOnHandLabel')}
+            type="number"
+            step="any"
+            mono
+            value={product ? product.qtyOnHand : draft.qtyOnHand}
+            onChange={e => set('qtyOnHand', e.target.value)}
+            disabled={!!product}
+            hint={product ? t('inventory.qtyOnHandEditHint') : undefined}
+          />
           <Input label={t('inventory.reorderPointLabel')} type="number" mono value={draft.reorderPoint} onChange={e => set('reorderPoint', e.target.value)} />
           {!product && (parseQty(draft.qtyOnHand)) > 0 && (
             <div className="col-span-2">

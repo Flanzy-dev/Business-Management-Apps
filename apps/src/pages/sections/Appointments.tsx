@@ -195,12 +195,9 @@ export default function Appointments() {
               </div>
             )}
 
-            <button
-              onClick={() => openDialog(true)}
-              className="w-full mt-4 py-2 border border-border-subtle rounded-radius-sm text-text-secondary hover:text-text-primary hover:border-accent transition-colors text-sm focus-ring"
-            >
+            <Button variant="secondary" className="w-full mt-4" onClick={() => openDialog(true)}>
               {t('appointments.addWalkIn')}
-            </button>
+            </Button>
           </div>
         </div>
       </div>

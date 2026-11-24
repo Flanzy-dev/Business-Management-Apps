@@ -1,6 +1,7 @@
 import type { Driver } from '../../store/companyStore'
 import { useTranslation } from '../../lib/i18n'
 import { Select } from '../ui/Input'
+import { Button } from '../ui/Button'
 
 const ADD_NEW = '__add_new__'
 
@@ -27,9 +28,9 @@ export function DriverPicker({
       {drivers.length === 0 ? (
         <div className="flex items-center gap-3">
           <p className="text-text-secondary text-sm">{t('workOrders.noDriversForCompany')}</p>
-          <button type="button" onClick={onAddNew} className="text-accent text-sm hover:underline rounded-radius-xs focus-ring">
+          <Button variant="link" size="inline" onClick={onAddNew}>
             {t('workOrders.addNewDriver')}
-          </button>
+          </Button>
         </div>
       ) : (
         <Select

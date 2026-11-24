@@ -7,6 +7,7 @@ import { formatCurrency, formatNumber } from '../../lib/format/numbers'
 import { serviceItemTypeLabel, serviceCatalogLabel } from '../../lib/format/entities'
 import { useTranslation } from '../../lib/i18n'
 import { Badge } from '../ui/Badge'
+import { Button } from '../ui/Button'
 
 /**
  * The shop's labor price list inside the checkout, as tap-to-add cards —
@@ -63,14 +64,9 @@ export function CheckoutServiceCards({
               {t('workOrders.dueNowHeading')}
             </h3>
             {dueNotOnTicket.length > 1 && (
-              <button
-                type="button"
-                onClick={() => dueNotOnTicket.forEach(s => onAdd(s.service))}
-                className="flex items-center gap-1 text-sm text-accent hover:opacity-80 rounded-radius-xs focus-ring"
-              >
-                <Plus size={14} />
+              <Button variant="link" size="sm" icon={Plus} onClick={() => dueNotOnTicket.forEach(s => onAdd(s.service))}>
                 {t('workOrders.addAllDue', { count: dueNotOnTicket.length })}
-              </button>
+              </Button>
             )}
           </div>
           <div className="grid grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4 gap-3">
@@ -105,13 +101,9 @@ export function CheckoutServiceCards({
             ))}
           </div>
           {hiddenCount > 0 && onShowAll && (
-            <button
-              type="button"
-              onClick={onShowAll}
-              className="mt-2 text-sm text-accent hover:underline underline-offset-2 rounded-radius-xs focus-ring coarse:min-h-[44px]"
-            >
+            <Button variant="link" size="sm" className="mt-2" onClick={onShowAll}>
               {t('workOrders.showAllServices', { count: services.length })}
-            </button>
+            </Button>
           )}
         </div>
       )}

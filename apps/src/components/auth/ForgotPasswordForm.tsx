@@ -148,13 +148,9 @@ export function ForgotPasswordForm({ onBack }: { onBack: () => void }) {
         </form>
       )}
 
-      <button
-        type="button"
-        onClick={onBack}
-        className="w-full text-center text-xs text-fg-3 hover:text-fg-2 transition-colors py-1 focus-ring rounded-radius-xs"
-      >
+      <Button variant="ghost" size="sm" className="w-full" onClick={onBack}>
         {t('auth.lockScreen.backToSignInLabel')}
-      </button>
+      </Button>
     </div>
   )
 }

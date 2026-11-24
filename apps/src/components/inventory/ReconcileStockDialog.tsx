@@ -52,9 +52,9 @@ export function ReconcileStockDialog({
             step="any"
             value={counted}
             onChange={(e) => setCounted(e.target.value)}
+            hint={unitLabel(product.unit)}
             autoFocus
           />
-          <p className="mt-1 text-2xs text-fg-3">{unitLabel(product.unit)}</p>
           <DialogFooter>
             <Button variant="ghost" onClick={onClose}>
               {t('common.cancel')}
