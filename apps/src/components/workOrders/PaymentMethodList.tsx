@@ -1,7 +1,7 @@
 import { useRef, type KeyboardEvent } from 'react'
 import { useTranslation } from '../../lib/i18n'
 import type { PaymentMethod } from '../../lib/orders/paymentForm'
-import { PAID_METHOD_KEYS } from '../../lib/orders/paymentMethods'
+import { PAID_METHOD_KEYS } from '../../lib/orders/orderPayment'
 
 export type { PaymentMethod }
 

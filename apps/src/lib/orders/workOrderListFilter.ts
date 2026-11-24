@@ -2,15 +2,15 @@
 // body — same "real rules belong in a plain .ts, not a component body"
 // reasoning as every other *Form.ts-shaped module in this codebase.
 import type { WorkOrder } from '../../store/workOrderStore'
-import { isUnpaidCompleted } from './receivables'
+import { isUnpaid } from './orderPayment'
 import { plateMatches } from '../vehicles/vehicleIdentity'
 
 export type WorkOrderListTab = 'all' | 'open' | 'pending' | 'completed' | 'voided'
 
 function matchesTab(wo: WorkOrder, tab: WorkOrderListTab): boolean {
   if (tab === 'open') return wo.status === 'open'
-  if (tab === 'pending') return isUnpaidCompleted(wo)
-  if (tab === 'completed') return wo.status === 'completed' && !isUnpaidCompleted(wo)
+  if (tab === 'pending') return isUnpaid(wo)
+  if (tab === 'completed') return wo.status === 'completed' && !isUnpaid(wo)
   if (tab === 'voided') return wo.status === 'cancelled'
   return true
 }
@@ -52,8 +52,8 @@ export function workOrderTabCounts(orders: WorkOrder[]): WorkOrderTabCounts {
   return {
     all: orders.length,
     open: orders.filter((wo) => wo.status === 'open').length,
-    pending: orders.filter(isUnpaidCompleted).length,
-    completed: orders.filter((wo) => wo.status === 'completed' && !isUnpaidCompleted(wo)).length,
+    pending: orders.filter(isUnpaid).length,
+    completed: orders.filter((wo) => wo.status === 'completed' && !isUnpaid(wo)).length,
     voided: orders.filter((wo) => wo.status === 'cancelled').length,
   }
 }

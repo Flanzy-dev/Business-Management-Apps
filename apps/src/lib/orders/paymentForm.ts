@@ -7,6 +7,7 @@
 // they paid the exact total, which is the common case at the counter, so it
 // needs no typing at all.
 import type { WorkOrder } from '../../store/workOrderStore'
+import { changeFromReceived } from './orderPayment'
 
 export type PaymentMethod = WorkOrder['paymentMethod']
 
@@ -32,8 +33,7 @@ export function amountReceived(state: PaymentFormState): number | null {
 
 /** Change to hand back; 0 when paid exactly. Negative means short. */
 export function changeDue(state: PaymentFormState, total: number): number {
-  const received = amountReceived(state)
-  return received === null ? 0 : received - total
+  return changeFromReceived(amountReceived(state), total)
 }
 
 /** Whether Confirm may run: a typed cash amount must cover the total. */

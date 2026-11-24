@@ -59,12 +59,3 @@ export function orderOwnerContact(
 export function orderVehicleLabel(order: Pick<WorkOrder, 'vehicleId'>, vehicle: Vehicle | undefined): string {
   return isCounterSale(order) ? translate('workOrders.counterSaleVehicle') : vehicleLabelWithPlate(vehicle)
 }
-
-/**
- * May this order be left unpaid? An invoice needs somebody to send it to: a
- * counter sale is settled on the spot unless it names a customer or company.
- * An order with a car always could — the car's owner is the debtor.
- */
-export function canRecordUnpaid(order: OrderRef): boolean {
-  return !isCounterSale(order) || ownerOf(order) !== null
-}

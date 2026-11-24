@@ -35,7 +35,7 @@ export function monthLabel(key: string, locale: DateLocale = activeDateLocale())
 
 /** 'YYYY-MM-DD' day key `days` days out from `now` (default today), local
  *  time — Reminders.tsx's snooze picker ("1 week"/"2 weeks"/"1 month" out),
- *  same shape as receivables.ts's defaultPaymentDueDate. */
+ *  same shape as orderPayment.ts's defaultPaymentDueDate. */
 export function daysFromNowKey(days: number, now: Date = new Date()): string {
   const d = new Date(now)
   d.setDate(d.getDate() + days)

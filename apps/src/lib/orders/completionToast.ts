@@ -6,6 +6,7 @@ import { formatCurrency } from '../format/numbers'
 import { formatDate } from '../format/dates'
 import { orderLabel } from '../format/entities'
 import { translate } from '../i18n'
+import { settlesOnCompletion } from './orderPayment'
 
 export interface CompletionToastText {
   title: string
@@ -18,7 +19,7 @@ export function completionToastText(order: CompletedOrder): CompletionToastText 
   const label = orderLabel(order.orderNumber, order.orderNumberSuffix)
   const amount = formatCurrency(order.total)
 
-  if (order.paymentMethod !== 'pending') {
+  if (settlesOnCompletion(order.paymentMethod)) {
     return {
       title: translate('workOrders.orderCompletedTitle'),
       description: translate('workOrders.orderCompletedDescription', { order: label, amount }),

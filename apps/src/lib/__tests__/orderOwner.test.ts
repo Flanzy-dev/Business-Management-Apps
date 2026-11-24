@@ -7,7 +7,8 @@ import type { WorkOrder } from '../../store/workOrderStore'
 import type { Vehicle } from '../../store/vehicleStore'
 import type { Customer } from '../../store/customerStore'
 import type { Company } from '../../store/companyStore'
-import { isCounterSale, orderOwnerRef, orderOwnerName, orderOwnerContact, orderVehicleLabel, canRecordUnpaid } from '../orders/orderOwner'
+import { isCounterSale, orderOwnerRef, orderOwnerName, orderOwnerContact, orderVehicleLabel } from '../orders/orderOwner'
+import { canRecordUnpaid } from '../orders/orderPayment'
 
 type OrderRef = Pick<WorkOrder, 'vehicleId' | 'customerId' | 'companyId'>
 

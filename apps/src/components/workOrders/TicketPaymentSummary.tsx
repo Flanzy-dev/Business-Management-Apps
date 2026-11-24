@@ -5,7 +5,7 @@ import type { Receivable } from '../../lib/orders/receivables'
 import { receivableBadgeTone, receivableStatusLabel } from '../../lib/orders/receivables'
 import { formatCurrency } from '../../lib/format/numbers'
 import { formatDate } from '../../lib/format/dates'
-import { PAID_METHOD_KEYS } from '../../lib/orders/paymentMethods'
+import { changeToHandBack, paymentState, settledMethodKey } from '../../lib/orders/orderPayment'
 import { isTouchPrimary } from '../../lib/app/environment'
 import { useTranslation } from '../../lib/i18n'
 import { Button } from '../ui/Button'
@@ -37,12 +37,14 @@ export function TicketPaymentSummary({
   thankYouUrl?: string | null
 }) {
   const { t } = useTranslation()
+  const unpaid = paymentState(order) === 'unpaid'
+  const methodKey = settledMethodKey(order)
+  const change = changeToHandBack(order)
   return (
     <>
-      {/* A voided order keeps whatever paymentMethod it completed with, but
-          it's no longer collectible — the unpaid UI only makes sense for a
-          still-completed order. */}
-      {order.status === 'completed' && order.paymentMethod === 'pending' ? (
+      {/* Unpaid is a completed order's state only (orderPayment.ts): a voided
+          order is never collectible, whatever method it completed with. */}
+      {unpaid ? (
         <div className="mt-2 flex items-center justify-between gap-2">
           <p className="text-xs text-fg-3">
             {receivable?.dueDate ? t('workOrders.unpaidDueLabel', { date: formatDate(receivable.dueDate) }) : t('workOrders.unpaidStatusLabel')}
@@ -50,30 +52,30 @@ export function TicketPaymentSummary({
           {receivable && <Badge tone={receivableBadgeTone(receivable)}>{receivableStatusLabel(receivable)}</Badge>}
         </div>
       ) : (
-        order.paymentMethod !== 'pending' && (
+        methodKey && (
           <p className="mt-2 text-xs text-fg-3">
             {t('workOrders.paymentMethodField')}{' '}
-            <span className="text-fg-1">{t(`workOrders.${PAID_METHOD_KEYS[order.paymentMethod]}`)}</span>
+            <span className="text-fg-1">{t(`workOrders.${methodKey}`)}</span>
           </p>
         )
       )}
-      {order.paymentMethod === 'cash' && order.amountReceived != null && (
+      {change !== null && order.amountReceived != null && (
         <>
           <p className="mt-1 text-xs text-fg-3">
             {t('workOrders.cashReceivedField')} <span className="text-fg-1 tabular-nums">{formatCurrency(order.amountReceived)}</span>
           </p>
           <p className="text-xs text-fg-3">
             {t('workOrders.changeField')}{' '}
-            <span className="text-fg-1 tabular-nums">{formatCurrency(Math.max(0, order.amountReceived - order.total))}</span>
+            <span className="text-fg-1 tabular-nums">{formatCurrency(change)}</span>
           </p>
         </>
       )}
-      {order.status === 'completed' && order.paymentMethod === 'pending' && onRecordPayment && (
+      {unpaid && onRecordPayment && (
         <Button variant="secondary" size="touch" onClick={onRecordPayment} className="w-full mt-3">
           {t('workOrders.recordPaymentAction')}
         </Button>
       )}
-      {order.status === 'completed' && order.paymentMethod === 'pending' && onExtendDue && (
+      {unpaid && onExtendDue && (
         <Button variant="secondary" size="touch" icon={CalendarPlus} onClick={onExtendDue} className="w-full mt-3">
           {t('receivables.extendDueAction')}
         </Button>

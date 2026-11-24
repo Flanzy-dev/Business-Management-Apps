@@ -17,7 +17,6 @@ import { useVehicleStore } from '../../store/vehicleStore'
 import { useCustomerStore } from '../../store/customerStore'
 import { useCompanyStore } from '../../store/companyStore'
 import { isCounterSale, orderOwnerRef } from '../../lib/orders/orderOwner'
-import { isUnpaidCompleted } from '../../lib/orders/receivables'
 import { findOwner } from '../../lib/vehicles/vehicleOwner'
 import { formatCurrency, formatDistance, formatNumber } from '../../lib/format/numbers'
 import { formatDate, formatDateCompact, formatTime } from '../../lib/format/dates'
@@ -26,10 +25,8 @@ import { groupOrderItemsByType, type OrderItemGroups } from '../../lib/orders/or
 import { lineBreakdown } from '../../lib/orders/lineBreakdown'
 import { orderLabel, vehiclePlate } from '../../lib/format/entities'
 import { translate } from '../../lib/i18n'
-import { PAID_METHOD_KEYS } from '../../lib/orders/paymentMethods'
+import { changeToHandBack, isUnpaid, paymentMethodKey } from '../../lib/orders/orderPayment'
 import { visitOdometer } from '../../lib/vehicles/visitOdometer'
-
-const PAYMENT_METHOD_KEYS: Record<string, string> = { ...PAID_METHOD_KEYS, pending: 'paymentPending' }
 
 export interface ReceiptShopInfo {
   shopName?: string
@@ -100,7 +97,7 @@ function collectReceiptData(workOrder: WorkOrder): ReceiptData {
   // A counter sale names its buyer in place of the plate; an invoice names its
   // recipient under the signature line. Looked up through findOwner so an owner
   // that no longer resolves is simply absent — never printed as "Unknown".
-  const customerName = isCounterSale(workOrder) || isUnpaidCompleted(workOrder)
+  const customerName = isCounterSale(workOrder) || isUnpaid(workOrder)
     ? findOwner(orderOwnerRef(workOrder, new Map(vehicle ? [[vehicle.id, vehicle]] : [])), {
         customers: useCustomerStore.getState().customers,
         companies: useCompanyStore.getState().companies,
@@ -206,10 +203,11 @@ function renderItemsSection(label: string, items: WorkOrder['items']): string {
 /** Subtotal through payment method, plus the cash/change pair and the
  *  payment-due row — everything that's a fact about money on the order. */
 function renderTotalsSection(workOrder: WorkOrder): string {
+  const change = changeToHandBack(workOrder)
   const cashChangeHtml =
-    workOrder.paymentMethod === 'cash' && workOrder.amountReceived != null
+    change !== null && workOrder.amountReceived != null
       ? `<div class="row"><span>${escapeHtml(translate('receipt.cashReceivedLabel'))}</span><span>${formatCurrency(workOrder.amountReceived)}</span></div>` +
-        `<div class="row"><span>${escapeHtml(translate('receipt.changeLabel'))}</span><span>${formatCurrency(Math.max(0, workOrder.amountReceived - workOrder.total))}</span></div>`
+        `<div class="row"><span>${escapeHtml(translate('receipt.changeLabel'))}</span><span>${formatCurrency(change)}</span></div>`
       : ''
 
   return `
@@ -217,9 +215,9 @@ function renderTotalsSection(workOrder: WorkOrder): string {
       ${workOrder.discountAmount > 0 ? `<div class="row"><span>${escapeHtml(translate('receipt.discountLabel'))}</span><span>-${formatCurrency(workOrder.discountAmount)}</span></div>` : ''}
       <div class="row"><span>${escapeHtml(translate('receipt.taxLabel', { percent: workOrder.taxPercent }))}</span><span>${formatCurrency(workOrder.taxAmount)}</span></div>
       <div class="row total-row"><span>${escapeHtml(translate('receipt.totalLabel'))}</span><span>${formatCurrency(workOrder.total)}</span></div>
-      <div class="row"><span>${escapeHtml(translate('receipt.paymentLabel'))}</span><span>${escapeHtml(translate(`receipt.${PAYMENT_METHOD_KEYS[workOrder.paymentMethod] ?? 'paymentPending'}`))}</span></div>
+      <div class="row"><span>${escapeHtml(translate('receipt.paymentLabel'))}</span><span>${escapeHtml(translate(`receipt.${paymentMethodKey(workOrder.paymentMethod)}`))}</span></div>
       ${cashChangeHtml}
-      ${workOrder.paymentMethod === 'pending' && workOrder.paymentDueDate ? `<div class="row"><span>${escapeHtml(translate('receipt.paymentDueLabel'))}</span><span>${escapeHtml(formatDate(workOrder.paymentDueDate))}</span></div>` : ''}
+      ${isUnpaid(workOrder) && workOrder.paymentDueDate ? `<div class="row"><span>${escapeHtml(translate('receipt.paymentDueLabel'))}</span><span>${escapeHtml(formatDate(workOrder.paymentDueDate))}</span></div>` : ''}
   `
 }
 
@@ -291,7 +289,7 @@ export function renderReceiptHtml(workOrder: WorkOrder, settings: ReceiptShopInf
   const shopName = settings?.shopName || translate('receipt.defaultShopName')
   // A completed order still awaiting payment prints as an invoice: titled, and
   // with room for the customer to sign for it. A voided one is no longer owed.
-  const invoice = isUnpaidCompleted(workOrder)
+  const invoice = isUnpaid(workOrder)
 
   return `
     <!DOCTYPE html>

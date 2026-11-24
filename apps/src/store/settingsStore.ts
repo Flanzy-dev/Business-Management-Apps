@@ -34,7 +34,7 @@ export interface Settings {
   // OS print dialog on load — a chance to check it first. Default true.
   receiptAutoPrint: boolean
   // How many days out an "Unpaid — invoice later" order's due date defaults
-  // to at checkout (src/lib/orders/receivables.ts's defaultPaymentDueDate) — editable
+  // to at checkout (src/lib/orders/orderPayment.ts's defaultPaymentDueDate) — editable
   // per order from there, this is only the starting point. Same
   // predates-this-field convention as defaultServiceIntervalKm below.
   defaultPaymentTermDays: number

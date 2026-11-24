@@ -6,7 +6,7 @@
 // shared with the service schedule.
 import type { WorkOrder } from '../../store/workOrderStore'
 import { dueDateTone, type DueTone } from '../schedule/scheduleEngine'
-import { dayKeyLocal } from '../format/dateKeys'
+import { isUnpaid } from './orderPayment'
 import { translate } from '../i18n'
 
 const TONE_RANK: Record<DueTone, number> = { overdue: 3, due_soon: 2, on_track: 1 }
@@ -23,10 +23,6 @@ export interface Receivable {
  * carries no dueDate and sorts as on_track — visible as still-unpaid, just
  * not urgency-ranked, rather than silently dropped from the list.
  */
-/** Finished, but the money hasn't come in yet. */
-export function isUnpaidCompleted(order: WorkOrder): boolean {
-  return order.status === 'completed' && order.paymentMethod === 'pending'
-}
 
 /**
  * What a status badge should read: a completed-but-unpaid order displays as
@@ -35,7 +31,7 @@ export function isUnpaidCompleted(order: WorkOrder): boolean {
  * display-only derivation, not a lifecycle state (see orderLifecycle.ts).
  */
 export function orderDisplayStatus(order: WorkOrder): 'open' | 'completed' | 'cancelled' | 'pending' {
-  return isUnpaidCompleted(order) ? 'pending' : order.status
+  return isUnpaid(order) ? 'pending' : order.status
 }
 
 export function outstandingReceivables(
@@ -44,7 +40,7 @@ export function outstandingReceivables(
   dueSoonWindowDays = 3
 ): Receivable[] {
   const receivables: Receivable[] = orders
-    .filter(isUnpaidCompleted)
+    .filter(isUnpaid)
     .map((order) => {
       const dueDate = order.paymentDueDate ?? null
       const tone: DueTone = dueDate ? dueDateTone(dueDate, now, dueSoonWindowDays) : 'on_track'
@@ -53,12 +49,6 @@ export function outstandingReceivables(
   return receivables.sort((a, b) => TONE_RANK[b.tone] - TONE_RANK[a.tone])
 }
 
-/** `termDays` out from `from`, as the 'YYYY-MM-DD' a date input expects. */
-export function defaultPaymentDueDate(from: Date, termDays: number): string {
-  const due = new Date(from)
-  due.setDate(due.getDate() + termDays)
-  return dayKeyLocal(due)
-}
 
 export function receivableStatusLabel(receivable: Receivable): string {
   if (receivable.tone === 'overdue') return translate('receivables.statusOverdue')

@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest'
 import type { WorkOrder } from '../../store/workOrderStore'
-import { outstandingReceivables, defaultPaymentDueDate, orderDisplayStatus, receivableStatusLabel, receivableBadgeTone, buildPaymentReminderMessage } from '../orders/receivables'
+import { outstandingReceivables, orderDisplayStatus, receivableStatusLabel, receivableBadgeTone, buildPaymentReminderMessage } from '../orders/receivables'
 import type { Receivable } from '../orders/receivables'
 
 let nextId = 1
@@ -82,12 +82,6 @@ describe('orderDisplayStatus', () => {
 
   it('shows a voided order as cancelled, even though it kept its pending payment method', () => {
     expect(orderDisplayStatus(order({ status: 'cancelled', paymentMethod: 'pending' }))).toBe('cancelled')
-  })
-})
-
-describe('defaultPaymentDueDate', () => {
-  it('adds the term in days, as a YYYY-MM-DD string', () => {
-    expect(defaultPaymentDueDate(new Date(2026, 5, 20), 14)).toBe('2026-07-04')
   })
 })
 

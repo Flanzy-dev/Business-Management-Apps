@@ -8,6 +8,7 @@ import { dayKeyLocal } from '../format/dateKeys'
 import { formatDate } from '../format/dates'
 import { ownerFields, type OwnerRef } from '../vehicles/vehicleOwner'
 import { isCounterSale } from './orderOwner'
+import { isUnpaid, settlesOnCompletion } from './orderPayment'
 
 export type CompletionResult =
   | { ok: true; order: WorkOrder }
@@ -20,8 +21,8 @@ export type CompletionResult =
  *
  * `paymentDueDate` is only ever carried onto the order when paymentMethod is
  * 'pending' — a cash/qris/card/check sale is settled the moment it completes,
- * so it can never end up holding a due date (src/lib/orders/receivables.ts reads
- * `paymentMethod === 'pending'` as the sole signal that a debt exists).
+ * so it can never end up holding a due date (orderPayment.ts's paymentState is
+ * the one reading of whether a debt exists).
  */
 export function applyCompletion(
   order: WorkOrder,
@@ -45,7 +46,7 @@ export function applyCompletion(
       status: 'completed',
       paymentMethod,
       completedAt: now.toISOString(),
-      paymentDueDate: paymentMethod === 'pending' ? paymentDueDate : null,
+      paymentDueDate: settlesOnCompletion(paymentMethod) ? null : paymentDueDate,
     },
   }
 }
@@ -72,7 +73,7 @@ export function applyPayment(
   if (order.status !== 'completed') {
     return { ok: false, reason: translate('workOrders.orderNotCompletedError') }
   }
-  if (order.paymentMethod !== 'pending') {
+  if (!isUnpaid(order)) {
     return { ok: false, reason: translate('workOrders.orderAlreadyPaidError') }
   }
   if (method === 'pending') {
@@ -111,7 +112,7 @@ function isCalendarDay(day: string): boolean {
  * compared as local 'YYYY-MM-DD' strings, never parsed into a UTC Date.
  */
 export function applyDueDateExtension(order: WorkOrder, newDueDate: string, now: Date = new Date()): DueDateExtensionResult {
-  if (order.status !== 'completed' || order.paymentMethod !== 'pending') {
+  if (!isUnpaid(order)) {
     return { ok: false, reason: translate('receivables.extendDueNotUnpaidError') }
   }
   if (!isCalendarDay(newDueDate)) {

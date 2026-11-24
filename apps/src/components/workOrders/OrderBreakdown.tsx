@@ -16,7 +16,7 @@ import { formatCurrency } from '../../lib/format/numbers'
 import { formatDate } from '../../lib/format/dates'
 import { isTouchPrimary } from '../../lib/app/environment'
 import { useTranslation } from '../../lib/i18n'
-import { PAID_METHOD_KEYS } from '../../lib/orders/paymentMethods'
+import { paymentState, settledMethodKey } from '../../lib/orders/orderPayment'
 import { Badge } from '../ui/Badge'
 import { Button } from '../ui/Button'
 
@@ -82,7 +82,7 @@ export function OrderBreakdown({
       </div>
 
       <div className="flex items-center justify-between gap-2 pt-1.5">
-        {order.paymentMethod === 'pending' ? (
+        {paymentState(order) === 'unpaid' ? (
           (() => {
             const receivable = outstandingReceivables([order])[0]
             return (
@@ -97,10 +97,12 @@ export function OrderBreakdown({
             )
           })()
         ) : (
-          <span className="text-xs text-text-secondary">
-            {t('workOrders.paymentMethodField')}{' '}
-            <span className="text-fg-1">{t(`workOrders.${PAID_METHOD_KEYS[order.paymentMethod]}`)}</span>
-          </span>
+          settledMethodKey(order) && (
+            <span className="text-xs text-text-secondary">
+              {t('workOrders.paymentMethodField')}{' '}
+              <span className="text-fg-1">{t(`workOrders.${settledMethodKey(order)}`)}</span>
+            </span>
+          )
         )}
       </div>
 
