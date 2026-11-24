@@ -7,18 +7,13 @@ import { useCustomerStore } from '../../store/customerStore'
 import { useCompanyStore } from '../../store/companyStore'
 import { useVehicleStore, type Vehicle } from '../../store/vehicleStore'
 import { useWorkerStore } from '../../store/workerStore'
-import { useSettingsStore } from '../../store/settingsStore'
-import { useServiceCatalogStore } from '../../store/serviceCatalogStore'
-import { useScheduleRuleStore } from '../../store/scheduleRuleStore'
 import { useToastStore } from '../../store/uiStores'
 import { createCustomer, createVehicleWithSchedule } from '../../lib/ops/entityOps'
+import { createOrder } from '../../lib/ops/orderEditOps'
 import { scheduleSeedOutcome, scheduleSeedToast, type ScheduleChoice } from '../../lib/vehicles/vehicleForm'
-import { newOrderDraftToData, orderCreatedToast, openOrderForVehicle, type QuickFindResult } from '../../lib/orders/newOrderForm'
+import { orderCreatedToast, openOrderForVehicle, type QuickFindResult } from '../../lib/orders/newOrderForm'
 import { findCustomerByPhone } from '../../lib/customers/customerIdentity'
 import { orderLabel } from '../../lib/format/entities'
-import { overdueServiceSuggestions } from '../../lib/schedule/serviceSuggestions'
-import { activeRulesForVehicle } from '../../lib/schedule/scheduleEngine'
-import { serviceCatalogLine } from '../../lib/schedule/serviceCatalog'
 import { parseNewOrderParams } from '../../lib/orders/returnTrip'
 import { useTranslation } from '../../lib/i18n'
 import { Dialog, DialogFooter } from '../ui/Dialog'
@@ -42,8 +37,6 @@ import { defaultVehicleOf, ownerOf, vehiclesOf } from '../../lib/vehicles/vehicl
  */
 export function NewWorkOrderDialog({ onCreated }: { onCreated: (workOrderId: string) => void }) {
   const { t, tc } = useTranslation()
-  const addWorkOrder = useWorkOrderStore(s => s.addWorkOrder)
-  const addItem = useWorkOrderStore(s => s.addItem)
   // Open orders only, shallow-compared: this dialog is always mounted, and a
   // bare subscription to every order re-rendered it on each edit anywhere.
   const openOrders = useStoreWithEqualityFn(useWorkOrderStore, s => s.workOrders.filter(wo => wo.status === 'open'), shallow)
@@ -51,9 +44,6 @@ export function NewWorkOrderDialog({ onCreated }: { onCreated: (workOrderId: str
   const companies = useCompanyStore(s => s.companies)
   const vehicles = useVehicleStore(s => s.vehicles)
   const getActiveWorkers = useWorkerStore(s => s.getActiveWorkers)
-  const settings = useSettingsStore(s => s.settings)
-  const services = useServiceCatalogStore(s => s.services)
-  const scheduleRules = useScheduleRuleStore(s => s.scheduleRules)
   const showToast = useToastStore(s => s.show)
 
   const [searchParams, setSearchParams] = useSearchParams()
@@ -227,46 +217,23 @@ export function NewWorkOrderDialog({ onCreated }: { onCreated: (workOrderId: str
 
   const handleCreate = (e?: FormEvent) => {
     e?.preventDefault()
-    if (!isSale && !vehicleId) return showToast({ tone: 'danger', title: t('workOrders.pleaseSelectVehicle') })
-
-    const wo = addWorkOrder(
-      isSale
-        ? newOrderDraftToData(
-            {
-              vehicleId: '',
-              customerId: ownerType === 'customer' ? ownerId : undefined,
-              companyId: ownerType === 'company' ? ownerId : undefined,
-              workerId,
-              driverId: '',
-              odometer: '',
-              notes,
-            },
-            settings.taxRate,
-            null
-          )
-        : newOrderDraftToData(
-            { vehicleId, workerId, driverId, odometer, notes },
-            settings.taxRate,
-            vehicles.find(v => v.id === vehicleId)?.currentMileage ?? null
-          )
+    const result = createOrder(
+      {
+        vehicleId,
+        customerId: ownerType === 'customer' ? ownerId : undefined,
+        companyId: ownerType === 'company' ? ownerId : undefined,
+        workerId,
+        driverId,
+        odometer,
+        notes,
+      },
+      { counterSale: isSale, autoAddOverdue }
     )
-
-    // Only for an order started from an Overdue Reminders row — add a line
-    // for whatever's actually overdue, using the odometer the order was just
-    // created with (the same fallback-to-vehicle-mileage chain
-    // newOrderDraftToData already applied), so this can never disagree with
-    // what the order itself just recorded.
-    let overdueAddedCount = 0
-    if (autoAddOverdue && !isSale) {
-      const liveRules = activeRulesForVehicle(scheduleRules, vehicleId)
-      const overdue = overdueServiceSuggestions(services, liveRules, wo.odometerAtArrival ?? 0, new Date())
-      for (const suggestion of overdue) addItem(wo.id, serviceCatalogLine(suggestion.service))
-      overdueAddedCount = overdue.length
-    }
+    if (!result.ok) return showToast({ tone: 'danger', title: result.reason })
 
     setOpen(false)
-    showToast(orderCreatedToast(wo.orderNumber, overdueAddedCount, t, tc, wo.orderNumberSuffix))
-    onCreated(wo.id)
+    showToast(orderCreatedToast(result.order.orderNumber, result.overdueAdded, t, tc, result.order.orderNumberSuffix))
+    onCreated(result.order.id)
   }
 
   // Three sibling dialogs, never more than one actually open — 'customer' and

@@ -6,6 +6,9 @@ import type { Vehicle } from '../../store/vehicleStore'
 import type { Customer } from '../../store/customerStore'
 import type { Company } from '../../store/companyStore'
 
+/** A fixed clock for the order's date stamp. */
+const NOW = new Date(2026, 7, 10, 9, 0)
+
 function vehicle(overrides: Partial<Vehicle> = {}): Vehicle {
   return {
     id: 'v-1',
@@ -227,23 +230,23 @@ describe('newOrderDraftToData', () => {
   }
 
   it('falls back to the vehicle\'s current mileage when odometer is left blank', () => {
-    const data = newOrderDraftToData(draft(), 10, 12_000)
+    const data = newOrderDraftToData(draft(), 10, 12_000, NOW)
     expect(data.odometerAtArrival).toBe(12_000)
   })
 
   it('uses the typed odometer over the vehicle\'s current mileage', () => {
-    const data = newOrderDraftToData(draft({ odometer: '15000' }), 10, 12_000)
+    const data = newOrderDraftToData(draft({ odometer: '15000' }), 10, 12_000, NOW)
     expect(data.odometerAtArrival).toBe(15_000)
   })
 
   it('maps blank worker/driver to null, not empty string', () => {
-    const data = newOrderDraftToData(draft(), 10, null)
+    const data = newOrderDraftToData(draft(), 10, null, NOW)
     expect(data.workerId).toBeNull()
     expect(data.driverId).toBeNull()
   })
 
   it('starts as an open, unpaid order with the shop\'s tax rate and no items', () => {
-    const data = newOrderDraftToData(draft(), 8.25, null)
+    const data = newOrderDraftToData(draft(), 8.25, null, NOW)
     expect(data.status).toBe('open')
     expect(data.paymentMethod).toBe('pending')
     expect(data.taxPercent).toBe(8.25)
@@ -252,7 +255,7 @@ describe('newOrderDraftToData', () => {
   })
 
   it('leaves the buyer off an order that has a car — the car\'s owner is the customer', () => {
-    const data = newOrderDraftToData(draft({ customerId: 'c-9' }), 10, 12_000)
+    const data = newOrderDraftToData(draft({ customerId: 'c-9' }), 10, 12_000, NOW)
     expect(data).not.toHaveProperty('customerId')
     expect(data).not.toHaveProperty('companyId')
   })
@@ -262,26 +265,26 @@ describe('newOrderDraftToData', () => {
 
     it('carries no vehicle, no odometer and no fleet driver', () => {
       // Whatever was typed before the vehicle was cleared must not leak onto the sale.
-      const data = newOrderDraftToData(sale({ odometer: '15000', driverId: 'd-1' }), 10, 12_000)
+      const data = newOrderDraftToData(sale({ odometer: '15000', driverId: 'd-1' }), 10, 12_000, NOW)
       expect(data.vehicleId).toBe('')
       expect(data.odometerAtArrival).toBeNull()
       expect(data.driverId).toBeNull()
     })
 
     it('records the named customer, and only the customer', () => {
-      expect(newOrderDraftToData(sale({ customerId: 'c-2' }), 10, null)).toMatchObject({ customerId: 'c-2', companyId: null })
+      expect(newOrderDraftToData(sale({ customerId: 'c-2' }), 10, null, NOW)).toMatchObject({ customerId: 'c-2', companyId: null })
     })
 
     it('records the named company, and only the company', () => {
-      expect(newOrderDraftToData(sale({ companyId: 'co-1' }), 10, null)).toMatchObject({ customerId: null, companyId: 'co-1' })
+      expect(newOrderDraftToData(sale({ companyId: 'co-1' }), 10, null, NOW)).toMatchObject({ customerId: null, companyId: 'co-1' })
     })
 
     it('records no buyer for a walk-in', () => {
-      expect(newOrderDraftToData(sale(), 10, null)).toMatchObject({ customerId: null, companyId: null })
+      expect(newOrderDraftToData(sale(), 10, null, NOW)).toMatchObject({ customerId: null, companyId: null })
     })
 
     it('still starts open, unpaid, at the shop\'s tax rate', () => {
-      const data = newOrderDraftToData(sale(), 8.25, null)
+      const data = newOrderDraftToData(sale(), 8.25, null, NOW)
       expect(data).toMatchObject({ status: 'open', paymentMethod: 'pending', taxPercent: 8.25, items: [] })
     })
   })

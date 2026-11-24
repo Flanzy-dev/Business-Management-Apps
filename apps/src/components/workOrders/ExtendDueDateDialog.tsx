@@ -1,7 +1,7 @@
 import { useEffect, useState, type FormEvent } from 'react'
-import { useWorkOrderStore, type WorkOrder } from '../../store/workOrderStore'
+import type { WorkOrder } from '../../store/workOrderStore'
 import { useToastStore } from '../../store/uiStores'
-import { applyDueDateExtension } from '../../lib/orders/orderLifecycle'
+import { extendDueDate } from '../../lib/ops/orderEditOps'
 import { defaultPaymentDueDate } from '../../lib/orders/receivables'
 import { dayKeyLocal } from '../../lib/format/dateKeys'
 import { formatDate } from '../../lib/format/dates'
@@ -16,14 +16,14 @@ const QUICK_EXTENSION_DAYS = [7, 14, 30]
 
 /**
  * Give an unpaid invoice more time (admin only — the caller gates it, see
- * permissions.ts's canExtendPaymentDue). The rules live in orderLifecycle.ts's
+ * permissions.ts's canExtendPaymentDue, and orderEditOps.ts's extendDueDate
+ * checks it again). The date rules live in orderLifecycle.ts's
  * applyDueDateExtension; this only collects the date. The shortcuts count from
  * the current due date, or from today when that has already passed or was
  * never set, so "+14 days" on an overdue invoice means two weeks from now.
  */
 export function ExtendDueDateDialog({ open, order, onClose }: { open: boolean; order: WorkOrder | null; onClose: () => void }) {
   const { t } = useTranslation()
-  const updateWorkOrder = useWorkOrderStore(s => s.updateWorkOrder)
   const showToast = useToastStore(s => s.show)
   const [date, setDate] = useState('')
 
@@ -41,12 +41,12 @@ export function ExtendDueDateDialog({ open, order, onClose }: { open: boolean; o
 
   const submit = (e: FormEvent) => {
     e.preventDefault()
-    const result = applyDueDateExtension(order, date, new Date())
+    // Reads the order fresh and checks admin + the date rules (orderEditOps.ts).
+    const result = extendDueDate(order.id, date)
     if (!result.ok) {
       showToast({ tone: 'danger', title: result.reason })
       return
     }
-    updateWorkOrder(order.id, result.patch)
     showToast({ tone: 'success', title: t('receivables.extendDueSaved', { date: formatDate(date) }) })
     onClose()
   }

@@ -9,6 +9,8 @@ import { formatCurrency, formatDistance, formatNumber } from '../../lib/format/n
 import { formatDateTime } from '../../lib/format/dates'
 import { serviceItemTypeLabel } from '../../lib/format/entities'
 import { useDebouncedTextField } from '../../hooks/useDebouncedTextField'
+// Open-only edits: a debounced commit landing after completion is refused, not written onto the sale.
+import { setOrderDiscount, setOrderTaxPercent, setServiceOdometer } from '../../lib/ops/orderEditOps'
 import { Input } from '../ui/Input'
 import { Button } from '../ui/Button'
 import { IconButton } from '../ui/IconButton'
@@ -51,9 +53,6 @@ export function CheckoutTicket({
   thankYouUrl,
 }: CheckoutTicketProps) {
   const { t, tc } = useTranslation()
-  const updateWorkOrder = useWorkOrderStore(s => s.updateWorkOrder)
-  const setDiscount = useWorkOrderStore(s => s.setDiscount)
-  const setTaxPercent = useWorkOrderStore(s => s.setTaxPercent)
 
   // Mirrors order.discountAmount as free-typed text rather than binding the
   // input straight to that number — a controlled number input bound directly
@@ -71,7 +70,7 @@ export function CheckoutTicket({
   const discountField = useDebouncedTextField<number>(
     discountDisplay(order.discountAmount),
     order.id,
-    (amount) => setDiscount(order.id, amount),
+    (amount) => setOrderDiscount(order.id, amount),
     COMMIT_DEBOUNCE_MS
   )
 
@@ -81,7 +80,7 @@ export function CheckoutTicket({
   const odometerField = useDebouncedTextField<number | null>(
     order.odometerAtService != null ? String(order.odometerAtService) : '',
     order.id,
-    (v) => updateWorkOrder(order.id, { odometerAtService: v }),
+    (v) => setServiceOdometer(order.id, v),
     COMMIT_DEBOUNCE_MS
   )
 
@@ -245,7 +244,7 @@ export function CheckoutTicket({
               value={order.taxPercent}
               amount={order.taxAmount > 0 ? formatCurrency(order.taxAmount) : ''}
               amountClassName="text-text-secondary"
-              onChange={percent => setTaxPercent(order.id, percent)}
+              onChange={percent => setOrderTaxPercent(order.id, percent)}
             />
           </>
         )}

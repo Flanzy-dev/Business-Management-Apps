@@ -11,6 +11,7 @@ import type { Company } from '../../store/companyStore'
 import type { WorkOrder } from '../../store/workOrderStore'
 import { plateKey } from '../vehicles/vehicleIdentity'
 import { ownerFields, ownerOf } from '../vehicles/vehicleOwner'
+import { isCounterSale } from './orderOwner'
 import { orderLabel } from '../format/entities'
 import { vehicleMatch } from '../format/entitySearch'
 
@@ -177,9 +178,10 @@ export function orderCreatedToast(
 export function newOrderDraftToData(
   draft: NewOrderDraft,
   taxRate: number,
-  currentMileage: number | null
+  currentMileage: number | null,
+  now: Date
 ): Omit<WorkOrder, 'id' | 'orderNumber' | 'createdAt' | 'completedAt'> {
-  const counterSale = !draft.vehicleId
+  const counterSale = isCounterSale(draft)
   return {
     vehicleId: draft.vehicleId,
     // Only a counter sale carries its buyer on the order; with a car the car's
@@ -194,7 +196,7 @@ export function newOrderDraftToData(
     // the tech records Odometer at Service (see the editor view).
     odometerAtArrival: counterSale ? null : draft.odometer.trim() ? parseInt(draft.odometer, 10) : currentMileage,
     odometerAtService: null,
-    date: new Date().toISOString(),
+    date: now.toISOString(),
     items: [],
     subtotal: 0,
     // No discount/tax entry at creation — simpler than deciding per-order up

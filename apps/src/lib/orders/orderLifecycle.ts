@@ -6,6 +6,8 @@ import type { WorkOrder } from '../../store/workOrderStore'
 import { translate } from '../i18n'
 import { dayKeyLocal } from '../format/dateKeys'
 import { formatDate } from '../format/dates'
+import { ownerFields, type OwnerRef } from '../vehicles/vehicleOwner'
+import { isCounterSale } from './orderOwner'
 
 export type CompletionResult =
   | { ok: true; order: WorkOrder }
@@ -182,6 +184,67 @@ export function applyVehicleChange(
       driverId: sameFleet ? order.driverId : null,
       odometerAtArrival: to.currentMileage ?? null,
       odometerAtService: null,
+    },
+  }
+}
+
+/** Why an order's lines or header can't be edited any more, or null while it
+ *  is open. A completed order's lines are its sale record (stock was drawn and
+ *  costed from them) and a voided one is history; both are changed only
+ *  through their own transitions (void, record payment, extend due date). */
+export function requireOpen(order: Pick<WorkOrder, 'status'>): string | null {
+  return order.status === 'open' ? null : translate('workOrders.orderNotOpenError')
+}
+
+/** What the Edit details dialog collects, as typed. */
+export interface OrderDetailsEdit {
+  /** The vehicle the order should be on: empty keeps a counter sale a sale. */
+  vehicleId: string
+  workerId: string
+  notes: string
+  /** Arrival odometer as typed; ignored for a counter sale. */
+  odometer: string
+  /** A counter sale's named buyer; ignored once the order has a vehicle. */
+  buyer: OwnerRef | null
+}
+
+export type DetailsEditResult =
+  | { ok: true; patch: Partial<WorkOrder> }
+  | { ok: false; reason: string }
+
+/**
+ * The patch for editing an open order's header. Moving it to another vehicle
+ * goes through applyVehicleChange (odometer reset, a driver from another fleet
+ * dropped). A counter sale given a vehicle becomes an ordinary service order:
+ * the car's owner is now the customer, so the buyer named on the sale is
+ * cleared rather than left behind. A sale that stays a sale keeps (or clears)
+ * its buyer and has no odometer.
+ */
+export function applyDetailsEdit(
+  order: WorkOrder,
+  edit: OrderDetailsEdit,
+  findVehicle: (id: string) => { id: string; companyId?: string | null; currentMileage?: number | null } | undefined
+): DetailsEditResult {
+  const notOpen = requireOpen(order)
+  if (notOpen) return { ok: false, reason: notOpen }
+
+  let vehiclePatch: Partial<WorkOrder> = {}
+  const target = edit.vehicleId ? findVehicle(edit.vehicleId) : undefined
+  if (target && target.id !== order.vehicleId) {
+    const change = applyVehicleChange(order, findVehicle(order.vehicleId), target)
+    if (!change.ok) return change
+    vehiclePatch = isCounterSale(order) ? { ...change.patch, ...ownerFields(null) } : change.patch
+  }
+  const staysSale = isCounterSale({ vehicleId: edit.vehicleId })
+  return {
+    ok: true,
+    patch: {
+      ...vehiclePatch,
+      ...(staysSale
+        ? ownerFields(edit.buyer)
+        : { odometerAtArrival: edit.odometer.trim() ? parseInt(edit.odometer, 10) : null }),
+      workerId: edit.workerId || null,
+      notes: edit.notes.trim(),
     },
   }
 }

@@ -44,6 +44,10 @@ export function ServiceCatalogTable({
     onCreatingChange(false)
   }
 
+  // A plain store delete, with no deletion check on purpose: nothing stores a
+  // catalog service's id. Adding one to an order copies its name, price and
+  // schedule tag onto the line (serviceCatalogLine), so past orders keep their
+  // lines whatever happens to the catalog entry.
   const handleDelete = (service: ServiceCatalogItem) => {
     requestConfirm(
       {

@@ -3,6 +3,7 @@
 import type { WorkOrder, WorkOrderItem } from '../../store/workOrderStore'
 import type { ServiceEvent, ServiceEventItem } from '../../store/serviceEventStore'
 import { newId } from '../format/id'
+import { isCounterSale } from '../orders/orderOwner'
 
 type TaggedItem = WorkOrderItem & { serviceItemTypeId: string }
 
@@ -18,7 +19,7 @@ function isTagged(item: WorkOrderItem): item is TaggedItem {
  * synced to every device.
  */
 export function buildServiceEventFromOrder(order: WorkOrder): Omit<ServiceEvent, 'id' | 'createdAt'> | null {
-  if (!order.vehicleId) return null
+  if (isCounterSale(order)) return null
   const tagged = order.items.filter(isTagged)
   if (tagged.length === 0) return null
 

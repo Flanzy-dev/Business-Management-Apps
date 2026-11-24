@@ -87,7 +87,7 @@ export interface OpsDeps {
   stockLots: Store<typeof useStockLotStore, 'addLot' | 'backfilledAt' | 'getLotsByProduct' | 'markBackfilled' | 'stockLots'>
   suppliers: Store<typeof useSupplierStore, 'suppliers' | 'deleteSupplier'>
   vehicles: Store<typeof useVehicleStore, 'addVehicle' | 'addVehicles' | 'deleteVehicle' | 'deleteVehicles' | 'getVehicle' | 'setDefaultVehicle' | 'updateVehicle' | 'vehicles'>
-  workOrders: Store<typeof useWorkOrderStore, 'addItem' | 'addWorkOrders' | 'deleteWorkOrder' | 'removeItem' | 'updateItem' | 'getWorkOrder' | 'reassignVehicle' | 'updateWorkOrder' | 'workOrders'>
+  workOrders: Store<typeof useWorkOrderStore, 'addItem' | 'addWorkOrder' | 'addWorkOrders' | 'setDiscount' | 'setTaxPercent' | 'deleteWorkOrder' | 'removeItem' | 'updateItem' | 'getWorkOrder' | 'reassignVehicle' | 'updateWorkOrder' | 'workOrders'>
   workers: Store<typeof useWorkerStore, 'workers' | 'deleteWorker'>
   /**
    * Injected so a test can pin every `occurredAt`/`receivedAt`/`date` stamp.

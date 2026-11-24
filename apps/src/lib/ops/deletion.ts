@@ -9,6 +9,7 @@ import type { Appointment } from '../../store/appointmentStore'
 import { vehicleReferenceCounts } from '../vehicles/vehicleReferences'
 import { translate } from '../i18n'
 import type { DeleteResult } from './entityOps'
+import { isCounterSale } from '../orders/orderOwner'
 
 // ---- deletionPolicy ----
 
@@ -33,7 +34,7 @@ function countPhrase(n: number, singularKey: string, pluralKey: string): string 
 
 /** Counter sales naming this buyer directly — orders with a car are owned through the car, not counted here. */
 function counterSalesOf(workOrders: WorkOrder[], field: 'customerId' | 'companyId', id: string): number {
-  return workOrders.filter(wo => !wo.vehicleId && wo[field] === id).length
+  return workOrders.filter(wo => isCounterSale(wo) && wo[field] === id).length
 }
 
 export function customerDeletionBlocker(customerId: string, vehicles: Vehicle[], workOrders: WorkOrder[] = []): DeletionBlocker {

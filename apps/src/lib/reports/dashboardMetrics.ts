@@ -11,6 +11,7 @@ import type { Appointment } from '../../store/appointmentStore'
 import type { DateRange } from '../format/dates'
 import { pctDelta, filterCompletedOrders } from './finance'
 import { groupOrderItemsByType } from '../orders/orderItemGroups'
+import { isCounterSale } from '../orders/orderOwner'
 
 function sameDay(iso: string, target: string): boolean {
   return new Date(iso).toDateString() === target
@@ -200,7 +201,7 @@ export function computeRepeatCustomerBuckets(orders: WorkOrder[], now: Date = ne
 
   for (const wo of completed) {
     // Keyed on the car, so a counter sale (no car) is neither a repeat nor a first visit.
-    if (!wo.vehicleId) continue
+    if (isCounterSale(wo)) continue
     const isRepeat = seenVehicles.has(wo.vehicleId)
     seenVehicles.add(wo.vehicleId)
     const d = new Date(wo.completedAt || wo.createdAt)
