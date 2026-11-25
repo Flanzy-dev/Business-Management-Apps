@@ -51,10 +51,9 @@ export function ReconcileStockDialog({
           </p>
           <Input
             label={t('inventory.reconcileCountedLabel')}
-            type="number"
+            type="text"
+            inputMode="decimal"
             mono
-            min="0"
-            step="any"
             value={counted}
             onChange={(e) => setCounted(e.target.value)}
             hint={unitLabel(product.unit)}

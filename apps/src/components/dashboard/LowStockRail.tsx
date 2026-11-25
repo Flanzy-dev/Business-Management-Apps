@@ -1,6 +1,8 @@
 import { AlertTriangle, Package } from 'lucide-react'
 import { useTranslation } from '../../lib/i18n'
 import { Button } from '../ui/Button'
+import { formatQty } from '../../lib/format/entities'
+import { formatNumber } from '../../lib/format/numbers'
 
 interface LowStockItem {
   id: string
@@ -43,9 +45,9 @@ export function LowStockRail({ items, onViewAll, className = '' }: LowStockRailP
               </div>
               <div className="text-right">
                 <p className="text-sm font-mono font-medium text-danger tabular-nums">
-                  {item.qtyOnHand} {item.unit || t('dashboardWidgets.units')}
+                  {formatQty(item.qtyOnHand, item.unit)}
                 </p>
-                <p className="text-caption">{t('dashboardWidgets.ofReorderPoint', { n: item.reorderPoint })}</p>
+                <p className="text-caption">{t('dashboardWidgets.ofReorderPoint', { n: formatNumber(item.reorderPoint) })}</p>
               </div>
             </div>
           ))}
@@ -61,9 +63,9 @@ export function LowStockRail({ items, onViewAll, className = '' }: LowStockRailP
               </div>
               <div className="text-right">
                 <p className="text-sm font-mono font-medium text-warning tabular-nums">
-                  {item.qtyOnHand} {item.unit || t('dashboardWidgets.units')}
+                  {formatQty(item.qtyOnHand, item.unit)}
                 </p>
-                <p className="text-caption">{t('dashboardWidgets.ofReorderPoint', { n: item.reorderPoint })}</p>
+                <p className="text-caption">{t('dashboardWidgets.ofReorderPoint', { n: formatNumber(item.reorderPoint) })}</p>
               </div>
             </div>
           ))}

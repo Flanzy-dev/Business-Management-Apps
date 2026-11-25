@@ -217,7 +217,7 @@ export function VehicleModal({
                 // button), so it is tied to this field by id instead.
                 aria-describedby={duplicateOf ? duplicateMessageId : undefined}
               />
-              <Input label={t('vehicles.currentMileageLabel')} type="number" mono value={draft.currentMileage} onChange={(e) => set('currentMileage', e.target.value)} placeholder="50000" />
+              <Input label={t('vehicles.currentMileageLabel')} type="text" inputMode="numeric" mono value={draft.currentMileage} onChange={(e) => set('currentMileage', e.target.value.replace(/\D/g, ''))} placeholder="50000" />
               {duplicateOf && (
                 <p id={duplicateMessageId} role="alert" className="col-span-2 text-xs text-danger">
                   {t('vehicles.duplicatePlateError', {

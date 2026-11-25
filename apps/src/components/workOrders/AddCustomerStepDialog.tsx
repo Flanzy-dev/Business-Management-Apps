@@ -47,7 +47,7 @@ export function AddCustomerStepDialog({
       >
         <div className="space-y-4">
           <Input label={t('workOrders.customerNameLabel')} value={name} onChange={(e) => { onNameChange(e.target.value); clear('name') }} aria-required="true" error={errors.name} />
-          <Input label={t('workOrders.customerPhoneLabel')} value={phone} onChange={(e) => onPhoneChange(e.target.value)} />
+          <Input label={t('workOrders.customerPhoneLabel')} type="tel" autoComplete="tel" value={phone} onChange={(e) => onPhoneChange(e.target.value)} />
           {existing && onUseExisting && (
             <div role="status" className="flex items-center gap-3 rounded-radius-sm border border-warning bg-warning-muted px-3 py-2 text-sm">
               <p className="min-w-0 flex-1 text-fg-1">{t('workOrders.phoneAlreadyCustomer', { name: existing.name })}</p>

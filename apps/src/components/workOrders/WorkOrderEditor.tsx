@@ -38,11 +38,12 @@ import { canVoidOrder, canExtendPaymentDue } from '../../lib/auth/permissions'
 import { isCounterSale } from '../../lib/orders/orderOwner'
 import { canRecordUnpaid, defaultPaymentDueDate } from '../../lib/orders/orderPayment'
 import { ExtendDueDateDialog } from './ExtendDueDateDialog'
-import { ownerContact, ownerName, vehicleLabelWithPlate } from '../../lib/format/entities'
+import { ownerContact, ownerName, vehicleLabelWithPlate, unitLabel } from '../../lib/format/entities'
 import { whatsAppUrl } from '../../lib/schedule/reminders'
 import { buildReceiptDueLines } from '../../lib/orders/receiptDueLines'
 import { buildThankYouMessage, formatNextDue } from '../../lib/orders/thankYouMessage'
 import { visitOdometer } from '../../lib/vehicles/visitOdometer'
+import { formatNumber } from '../../lib/format/numbers'
 
 // A shop typically has no per-service time estimate on hand at assignment
 // time — this is a starting guess the Bays board counts down from, not a
@@ -211,8 +212,8 @@ export function WorkOrderEditor({
       tone: 'warning',
       title: t('workOrders.insufficientStockTitle'),
       description: t('workOrders.insufficientStockDescription', {
-        qty: result.available,
-        unit: result.product.unit,
+        qty: formatNumber(result.available),
+        unit: unitLabel(result.product.unit),
         product: result.product.name,
       }),
     })

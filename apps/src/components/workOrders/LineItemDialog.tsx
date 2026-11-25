@@ -9,6 +9,7 @@ import { LineItemBasicFields } from './LineItemBasicFields'
 import { LineItemDialogFooter } from './LineItemDialogFooter'
 import { useRequiredFields } from '../../hooks/useRequiredFields'
 import { useDraftBaseline } from '../../hooks/useDraftBaseline'
+import { parseQty } from '../../lib/inventory/quantity'
 
 export type { LineItemDraft }
 
@@ -83,7 +84,7 @@ export function LineItemDialog({ open, mode, item, onSave, onRemove, onClose, ge
     if (!canSaveLineItem(description, quantity)) {
       flag({
         description: !description.trim() && t('common.requiredField'),
-        quantity: !(parseFloat(quantity) > 0) && t('workOrders.quantityPositiveError'),
+        quantity: !(parseQty(quantity) > 0) && t('workOrders.quantityPositiveError'),
       })
       return
     }

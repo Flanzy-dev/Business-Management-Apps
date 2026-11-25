@@ -7,6 +7,7 @@ import { EXPENSE_CATEGORIES, type Expense } from '../../store/expenseStore'
 import { INVENTORY_PURCHASE_CATEGORY } from './expenseCategories'
 import type { Supplier } from '../../store/supplierStore'
 import { dayKeyLocal } from '../format/dateKeys'
+import { parseQty } from '../inventory/quantity'
 
 
 export type VendorMode = 'select' | 'other'
@@ -94,7 +95,7 @@ export function expenseDraftToData(
 /** The linked-product purchase for a brand-new Inventory Purchase expense —
  *  null unless the category, product, and quantity are all actually set. */
 export function linkedPurchaseFrom(draft: ExpenseDraft): { productId: string; quantity: number } | null {
-  const qty = parseFloat(draft.linkedQty) || 0
+  const qty = parseQty(draft.linkedQty)
   if (draft.category !== INVENTORY_PURCHASE_CATEGORY || !draft.linkedProductId || qty <= 0) return null
   return { productId: draft.linkedProductId, quantity: qty }
 }
@@ -118,7 +119,7 @@ export function autoFillFromQuantity(
   currentDescription: string,
   amountEdited: boolean
 ): QuantityAutoFill {
-  const qty = parseFloat(qtyText) || 0
+  const qty = parseQty(qtyText)
   if (!product || qty <= 0) return {}
   const fill: QuantityAutoFill = {}
   if (!amountEdited) fill.amount = String(qty * product.costPrice)

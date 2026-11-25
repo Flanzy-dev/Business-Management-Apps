@@ -5,6 +5,7 @@ import { formatCurrency } from '../../lib/format/numbers'
 import { useClickOrDoubleClick } from '../../lib/app/rowInteraction'
 import { useTranslation } from '../../lib/i18n'
 import { IconButton } from '../ui/IconButton'
+import { formatQty } from '../../lib/format/entities'
 
 /**
  * Tap-to-add product row: the full name, what's left on the shelf under it,
@@ -67,7 +68,7 @@ export function ProductRow({
               {/* "Low ·" in words too: the warning colour alone is invisible to some. */}
               {soldOut
                 ? t('workOrders.outOfStockBadge')
-                : `${lowStock ? `${t('inventory.lowBadge')} · ` : ''}${t('workOrders.stockLabel', { qty: product.qtyOnHand, unit: product.unit })}`}
+                : `${lowStock ? `${t('inventory.lowBadge')} · ` : ''}${formatQty(product.qtyOnHand, product.unit)}`}
             </span>
           </span>
         </span>

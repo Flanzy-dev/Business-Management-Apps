@@ -104,7 +104,7 @@ export function AdjustStockDialog({
     <Dialog closeOnScrimClick={false} open={open} onClose={onClose} title={t(canSeeCost ? 'inventory.adjustStockTitle' : 'inventory.receiveStockTitle')} size="sm">
       <p className="text-text-primary mb-1">{product.name}</p>
       <p className="text-sm text-text-secondary mb-4">
-        {t('inventory.currentStockLabel')} <span className="font-mono font-medium text-text-primary">{product.qtyOnHand}</span> {unitLabel(product.unit)}
+        {t('inventory.currentStockLabel')} <span className="font-mono font-medium text-text-primary">{formatNumber(product.qtyOnHand)}</span> {unitLabel(product.unit)}
       </p>
       <div className="space-y-4">
         {canSeeCost && <AdjustTypeToggle value={adjustType} onChange={setAdjustType} />}

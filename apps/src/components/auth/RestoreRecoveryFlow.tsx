@@ -107,12 +107,14 @@ export function RestoreRecoveryFlow({ onBack }: { onBack: () => void }) {
           <Input
             label={t('auth.lockScreen.passwordLabel')}
             type="password"
+            revealToggle
+            autoComplete="current-password"
             autoFocus
             value={password}
             onChange={(e) => setPassword(e.target.value)}
             error={error ?? undefined}
           />
-          <Button type="submit" className="w-full" disabled={submitting || !password}>
+          <Button type="submit" className="w-full" disabled={!password} loading={submitting}>
             {submitting ? t('auth.lockScreen.verifying') : t('auth.lockScreen.restoreVerifyButton')}
           </Button>
         </form>

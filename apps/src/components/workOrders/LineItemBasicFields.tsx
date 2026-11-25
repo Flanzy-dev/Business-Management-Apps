@@ -75,9 +75,8 @@ export function LineItemBasicFields({
       <div className="flex gap-3">
         <div className="w-24">
           <Input
-            type="number"
-            min="0"
-            step="any"
+            type="text"
+            inputMode="decimal"
             label={t('workOrders.colQty')}
             mono
             className="text-right"

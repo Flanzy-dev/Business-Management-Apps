@@ -57,6 +57,14 @@ describe('canSaveLineItem', () => {
   })
 })
 
+describe('decimal-comma quantities', () => {
+  it('reads "2,5" as 2.5 L, the way the shop types it', () => {
+    expect(canSaveLineItem('Engine oil', '2,5')).toBe(true)
+    expect(lineCalcPreview('2,5', '100000')).toMatchObject({ quantity: 2.5, lineTotal: 250000 })
+    expect(lineItemDraftFromForm('Engine oil', '2,5', '100000', 'product', true, emptyServiceTag).quantity).toBe(2.5)
+  })
+})
+
 describe('lineCalcPreview', () => {
   it('spells out quantity × price = total', () => {
     expect(lineCalcPreview('2', '110000')).toEqual({ quantity: 2, unitPrice: 110_000, lineTotal: 220_000 })

@@ -11,6 +11,7 @@ import { formatNumber, formatDistance } from './numbers'
 import { findOwner, ownerOf } from '../vehicles/vehicleOwner'
 import { formatOrderNumber } from '../orders/orderNumber'
 import { INVENTORY_PURCHASE_CATEGORY } from '../reports/expenseCategories'
+import { roundQty } from '../inventory/quantity'
 
 /** "2021 Toyota Avanza" — vehicle year/make/model, no plate. */
 export function vehicleLabel(v?: Vehicle | null): string {
@@ -319,6 +320,13 @@ const UNIT_I18N_KEYS: Record<string, string> = {
 /** Translated label for a product's stock unit. */
 export function unitLabel(unit: string): string {
   return translate(`inventory.${UNIT_I18N_KEYS[unit] ?? 'unitEach'}`)
+}
+
+/** A stock quantity as people read it: "2,5 Liter", "12 Pcs". The number in
+ *  the shop's decimal-comma form, rounded to the ledger's precision, and the
+ *  unit translated rather than its storage key ("liter", "each"). */
+export function formatQty(qty: number, unit: string | null | undefined): string {
+  return `${formatNumber(roundQty(qty))} ${unitLabel(unit ?? 'each')}`
 }
 
 const ORDER_STATUS_I18N_KEYS: Record<string, string> = {

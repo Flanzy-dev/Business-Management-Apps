@@ -141,11 +141,12 @@ export function OrderDetailsDialog({ open, order, onClose }: { open: boolean; or
           />
           {!counterSale && (
             <Input
-              type="number"
+              type="text"
+              inputMode="numeric"
               label={t('workOrders.odometerAtArrivalLabel')}
               mono
               value={odometer}
-              onChange={e => setOdometer(e.target.value)}
+              onChange={e => setOdometer(e.target.value.replace(/\D/g, ''))}
             />
           )}
         </div>

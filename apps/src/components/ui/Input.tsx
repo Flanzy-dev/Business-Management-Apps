@@ -71,6 +71,11 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(
     // spread it would be re-applied after this line and pin the field to
     // password, making the toggle look broken while changing nothing.
     const resolvedType = revealToggle ? (revealed ? 'text' : 'password') : type
+    // A number field brings up a keypad on a tablet unless the caller says
+    // otherwise: decimal when it takes fractions (a step other than whole
+    // units), numeric otherwise.
+    const defaultInputMode =
+      type === 'number' ? (props.step !== undefined && props.step !== '1' && props.step !== 1 ? 'decimal' : 'numeric') : undefined
 
     const field = (
       <input
@@ -78,6 +83,7 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(
         id={id}
         type={resolvedType}
         aria-required={props.required ? true : undefined}
+        inputMode={defaultInputMode}
         {...fieldAria}
         className={`
           ${fieldBase}

@@ -65,9 +65,8 @@ export function ServiceTagFields({
             ))}
           </Select>
           <Input
-            type="number"
-            min="0"
-            step="any"
+            type="text"
+            inputMode="decimal"
             mono
             label={t('workOrders.tagAmountLabel')}
             value={tag.quantityLiters}

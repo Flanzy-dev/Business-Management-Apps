@@ -73,6 +73,8 @@ export function PasswordPromptHost() {
           <Input
             label={t('auth.reauth.passwordLabel')}
             type="password"
+            revealToggle
+            autoComplete="current-password"
             autoFocus
             value={password}
             onChange={(e) => setPassword(e.target.value)}

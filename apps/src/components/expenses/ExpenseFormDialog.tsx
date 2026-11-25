@@ -170,11 +170,12 @@ export function ExpenseFormDialog({
             {draft.linkedProductId && (
               <Input
                 label={t('expenses.linkedQuantityLabel')}
-                type="number"
+                // Text + decimal keypad, not number with min=1: 0,8 L is a real purchase.
+                type="text"
+                inputMode="decimal"
                 mono
                 value={draft.linkedQty}
                 onChange={(e) => handleLinkedQtyChange(e.target.value)}
-                min="1"
               />
             )}
           </div>

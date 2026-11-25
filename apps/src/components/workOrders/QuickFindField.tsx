@@ -122,7 +122,7 @@ export function QuickFindField({
               tabIndex={-1}
               onMouseDown={(e) => e.preventDefault()}
               onClick={() => select(r)}
-              className={`w-full flex items-center gap-3 px-3 py-2 text-left transition-colors focus-ring ${
+              className={`w-full flex items-center gap-3 px-3 py-2 min-h-[40px] coarse:min-h-[44px] text-left transition-colors focus-ring ${
                 i === highlight ? 'bg-accent-muted text-accent' : 'text-text-primary hover:bg-surface-sunken'
               }`}
             >

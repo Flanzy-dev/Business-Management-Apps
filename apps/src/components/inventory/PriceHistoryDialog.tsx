@@ -8,6 +8,7 @@ import { useTranslation } from '../../lib/i18n'
 import { Dialog, DialogFooter } from '../ui/Dialog'
 import { Button } from '../ui/Button'
 import { EmptyState } from '../ui/EmptyState'
+import { formatQty } from '../../lib/format/entities'
 
 /**
  * What the shop actually paid for this product, batch by batch. No new data —
@@ -63,7 +64,7 @@ export function PriceHistoryDialog({
                   <tr key={lot.id} className="border-b border-border-1 last:border-b-0">
                     <td className="py-2 text-text-primary">{formatDate(lot.receivedAt)}</td>
                     <td className="py-2 text-right font-mono text-text-secondary tabular-nums">
-                      {lot.qtyReceived} {product.unit}
+                      {formatQty(lot.qtyReceived, product.unit)}
                     </td>
                     <td className="py-2 text-right font-mono text-text-primary tabular-nums">
                       {formatCurrency(lot.unitCost)}

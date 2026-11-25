@@ -4,6 +4,7 @@
 import type { WorkOrderItem } from '../../store/workOrderStore'
 import { lineTotal } from './orderTotals'
 import { type ServiceTagState, emptyServiceTag } from '../../components/workOrders/ServiceTagFields'
+import { parseQty } from '../inventory/quantity'
 
 /** What the dialog hands back — the editable slice of a line item. */
 export interface LineItemDraft {
@@ -31,7 +32,7 @@ export function tagFromItem(item?: WorkOrderItem): ServiceTagState {
 }
 
 export function canSaveLineItem(description: string, quantity: string): boolean {
-  return description.trim().length > 0 && parseFloat(quantity) > 0
+  return description.trim().length > 0 && parseQty(quantity) > 0
 }
 
 /** The sum the cashier would otherwise do in their head. */
@@ -48,7 +49,7 @@ export interface LineCalcPreview {
  */
 export function lineCalcPreview(quantity: string, unitPrice: string): LineCalcPreview | null {
   if (unitPrice.trim() === '') return null
-  const qty = parseFloat(quantity) || 1
+  const qty = parseQty(quantity) || 1
   const price = Math.round(parseFloat(unitPrice) || 0)
   return { quantity: qty, unitPrice: price, lineTotal: lineTotal(qty, price) }
 }
@@ -76,11 +77,11 @@ export function lineItemDraftFromForm(
   const tagged = tag.enabled && !!tag.itemTypeId
   return {
     description: description.trim(),
-    quantity: parseFloat(quantity) || 1,
+    quantity: parseQty(quantity) || 1,
     unitPrice: Math.round(parseFloat(unitPrice) || 0),
     kind: stockLinked ? 'product' : kind,
     serviceItemTypeId: tagged ? tag.itemTypeId : null,
-    quantityLiters: tagged && tag.quantityLiters ? parseFloat(tag.quantityLiters) : null,
+    quantityLiters: tagged && tag.quantityLiters ? parseQty(tag.quantityLiters) || null : null,
     serviceAction: tagged ? tag.action : null,
     containerType: tagged ? tag.containerType || null : null,
     requestedIntervalKm: tagged && tag.action === 'changed' && tag.requestedIntervalKm ? parseInt(tag.requestedIntervalKm, 10) : null,

@@ -3,11 +3,12 @@ import { ArrowDown, ArrowUp } from 'lucide-react'
 import type { ProductWithStock } from '../../lib/inventory/stockLedger'
 import { useProductLots } from '../../hooks/useProductLots'
 import { lotInventoryValue } from '../../lib/inventory/inventoryCosting'
-import { formatCurrency } from '../../lib/format/numbers'
+import { formatCurrency, formatNumber } from '../../lib/format/numbers'
 import { useTranslation } from '../../lib/i18n'
 import { Dialog, DialogFooter } from '../ui/Dialog'
 import { Button } from '../ui/Button'
 import { Checkbox } from '../ui/Checkbox'
+import { unitLabel } from '../../lib/format/entities'
 
 export interface IncomingStock {
   qty: number
@@ -62,9 +63,9 @@ export function DuplicateProductDialog({
       <p className="text-sm text-fg-2">
         {t('inventory.duplicateRestockMessage', {
           product: existing.name,
-          qty: existing.qtyOnHand,
-          unit: existing.unit,
-          adding: incoming.qty,
+          qty: formatNumber(existing.qtyOnHand),
+          unit: unitLabel(existing.unit),
+          adding: formatNumber(incoming.qty),
         })}
       </p>
 
@@ -82,8 +83,8 @@ export function DuplicateProductDialog({
 
       <p className="mt-4 pt-3 border-t border-border-1 text-xs text-fg-3">
         {t('inventory.duplicateRestockEffect', {
-          qty: incoming.qty,
-          unit: existing.unit,
+          qty: formatNumber(incoming.qty),
+          unit: unitLabel(existing.unit),
           amount: formatCurrency(purchaseAmount),
         })}
       </p>

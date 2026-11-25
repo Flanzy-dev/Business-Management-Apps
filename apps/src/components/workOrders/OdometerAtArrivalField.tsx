@@ -20,10 +20,13 @@ export function OdometerAtArrivalField({
   return (
     <div>
       <Input
-        type="number"
+        // Text + numeric keypad: digits only, so "50.000" can't be read as 50.
+        type="text"
+        inputMode="numeric"
+        mono
         label={t('workOrders.odometerAtArrivalLabel')}
         value={value}
-        onChange={(e) => onChange(e.target.value)}
+        onChange={(e) => onChange(e.target.value.replace(/\D/g, ''))}
         placeholder={selectedVehicle?.currentMileage != null ? String(selectedVehicle.currentMileage) : undefined}
       />
       {selectedVehicle?.currentMileage != null && (

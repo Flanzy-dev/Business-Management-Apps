@@ -195,15 +195,15 @@ export function ProductFormDialog({
           <MoneyInput label={t('inventory.sellPriceLabel')} value={draft.sellPrice} onValueChange={v => set('sellPrice', v)} placeholder="0" aria-required="true" error={errors.sellPrice} />
           <Input
             label={t('inventory.qtyOnHandLabel')}
-            type="number"
-            step="any"
+            type="text"
+            inputMode="decimal"
             mono
             value={product ? product.qtyOnHand : draft.qtyOnHand}
             onChange={e => set('qtyOnHand', e.target.value)}
             disabled={!!product}
             hint={product ? t('inventory.qtyOnHandEditHint') : undefined}
           />
-          <Input label={t('inventory.reorderPointLabel')} type="number" mono value={draft.reorderPoint} onChange={e => set('reorderPoint', e.target.value)} />
+          <Input label={t('inventory.reorderPointLabel')} type="text" inputMode="decimal" mono value={draft.reorderPoint} onChange={e => set('reorderPoint', e.target.value)} />
           {!product && (parseQty(draft.qtyOnHand)) > 0 && (
             <div className="col-span-2">
               <Checkbox checked={draft.recordInitialExpense} onChange={(checked) => set('recordInitialExpense', checked)}>

@@ -17,6 +17,7 @@ import {
   workerName,
   PRODUCT_UNITS,
   unitLabel,
+  formatQty,
   orderStatusLabel,
   serviceIntervalLabel,
   vinDecodeSummary,
@@ -379,6 +380,13 @@ describe('unitLabel / orderStatusLabel', () => {
 
   it('falls back to the each-unit label for an unrecognized unit', () => {
     expect(unitLabel('bogus-unit')).toBe(unitLabel('each'))
+  })
+
+  it('formatQty prints a decimal comma, rounds float drift and translates the unit', () => {
+    expect(formatQty(2.5, 'liter')).toBe(`2,5 ${unitLabel('liter')}`)
+    expect(formatQty(3 - 2.2, 'liter')).toBe(`0,8 ${unitLabel('liter')}`)
+    expect(formatQty(1200, 'each')).toBe(`1.200 ${unitLabel('each')}`)
+    expect(formatQty(4, null)).toBe(`4 ${unitLabel('each')}`)
   })
 
   it('translates every known order status, and falls back to open for an unrecognized one', () => {

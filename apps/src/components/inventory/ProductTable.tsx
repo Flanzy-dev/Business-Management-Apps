@@ -2,7 +2,7 @@ import { PackagePlus, Package, History, Scale } from 'lucide-react'
 import type { ProductWithStock } from '../../lib/inventory/stockLedger'
 import { stockLevel, type StockLevel } from '../../lib/inventory/stockLedger'
 import { nextSortState, type SortKey, type SortState } from '../../lib/inventory/productFilter'
-import { formatCurrency } from '../../lib/format/numbers'
+import { formatCurrency, formatNumber } from '../../lib/format/numbers'
 import { productCategoryLabel, unitLabel } from '../../lib/format/entities'
 import { rowEditOnDoubleClick } from '../../lib/app/rowInteraction'
 import { useTranslation } from '../../lib/i18n'
@@ -155,7 +155,7 @@ export function ProductTable({
                   </span>
                   <span className="flex items-baseline gap-1">
                     <span className={`font-mono tabular-nums ${QTY_TONE[stockLevel(p)]}`}>
-                      {p.qtyOnHand}
+                      {formatNumber(p.qtyOnHand)}
                     </span>
                     <span className="text-text-secondary text-sm">{unitLabel(p.unit)}</span>
                   </span>

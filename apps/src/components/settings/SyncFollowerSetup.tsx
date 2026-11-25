@@ -229,6 +229,11 @@ export function SyncFollowerSetup({
         label={t('sync.hostAddressLabel')}
         placeholder={t('sync.hostAddressPlaceholder')}
         mono
+        // An address, typed on a tablet: no capital first letter, no autocorrect.
+        inputMode="url"
+        autoCapitalize="none"
+        autoCorrect="off"
+        spellCheck={false}
         value={hostInput}
         aria-required="true"
         error={fieldError('host') ?? errors.host}
@@ -244,6 +249,8 @@ export function SyncFollowerSetup({
           <Input
             label={t('sync.tokenLabel')}
             type="password"
+            revealToggle
+            autoComplete="off"
             value={tokenInput}
             error={fieldError('token')}
             onChange={(e) => {
@@ -267,6 +274,7 @@ export function SyncFollowerSetup({
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <Input
               label={t('sync.usernameLabel')}
+              autoComplete="username"
               autoCapitalize="none"
               autoCorrect="off"
               value={username}
@@ -281,6 +289,8 @@ export function SyncFollowerSetup({
             <Input
               label={t('sync.passwordLabel')}
               type="password"
+              revealToggle
+              autoComplete="current-password"
               value={password}
               aria-required="true"
               error={fieldError('password') ?? errors.password}

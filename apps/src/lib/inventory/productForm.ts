@@ -11,6 +11,7 @@ import type { ProductWithStock } from './stockLedger'
 import type { ProductDuplicate } from './productIdentity'
 import { normalizeSupplierCode } from './productIdentity'
 import type { StockPurchase } from '../ops/inventoryOps'
+import { parseQty } from './quantity'
 
 // Sentinels for the schedule-item select — real ids are ServiceItemType.id
 // strings, so these just need to never collide with one.
@@ -95,7 +96,8 @@ export function productDraftToData(draft: ProductDraft): Omit<Product, 'id' | 'c
     unit: draft.unit,
     costPrice: Math.round(parseFloat(draft.costPrice || '0')),
     sellPrice: Math.round(parseFloat(draft.sellPrice) || 0),
-    reorderPoint: parseInt(draft.reorderPoint) || 0,
+    // parseQty, not parseInt: a reorder point of 1,5 L stays 1.5.
+    reorderPoint: parseQty(draft.reorderPoint),
     supplierId: draft.supplierId || null,
     notes: draft.notes,
     serviceItemTypeId: scheduleItemFromDraft(draft.scheduleItemOverride),

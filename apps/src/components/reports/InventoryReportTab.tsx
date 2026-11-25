@@ -1,8 +1,8 @@
 import type { ProductWithStock } from '../../lib/inventory/stockLedger'
 import type { ProductValueEntry } from '../../lib/reports/finance'
 import { productInventoryValue } from '../../lib/reports/finance'
-import { formatCompactIDR, formatCurrency } from '../../lib/format/numbers'
-import { productCategoryLabel } from '../../lib/format/entities'
+import { formatCompactIDR, formatCurrency, formatNumber } from '../../lib/format/numbers'
+import { productCategoryLabel, formatQty } from '../../lib/format/entities'
 import { useTranslation } from '../../lib/i18n'
 import { DonutBreakdown } from './DonutBreakdown'
 import { RankedBarChart } from './RankedBarChart'
@@ -50,9 +50,9 @@ export function InventoryReportTab({
                   <span className="ml-2 text-text-secondary text-sm">{productCategoryLabel(p.category)}</span>
                 </div>
                 <div className="text-right">
-                  <span className="text-warning font-bold tabular-nums">{p.qtyOnHand}</span>
+                  <span className="text-warning font-bold font-mono tabular-nums">{formatNumber(p.qtyOnHand)}</span>
                   <span className="text-text-secondary text-sm ml-1">
-                    / {p.reorderPoint} {p.unit}
+                    / {formatQty(p.reorderPoint, p.unit)}
                   </span>
                 </div>
               </div>
@@ -88,7 +88,7 @@ export function InventoryReportTab({
                   <div>
                     <span className="font-medium text-text-primary">{p.name}</span>
                     <span className="ml-2 text-text-secondary text-sm">
-                      {p.qtyOnHand} {p.unit}
+                      {formatQty(p.qtyOnHand, p.unit)}
                     </span>
                   </div>
                   <span className="font-medium text-text-primary tabular-nums">{formatCurrency(productInventoryValue(p, valueByProductId))}</span>
