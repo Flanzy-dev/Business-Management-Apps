@@ -1576,6 +1576,11 @@ export const id: typeof en = {
 
 
   charts: {
+    noData: 'Belum ada data untuk periode ini',
+    otherSlice: 'Lainnya',
+    repeatSummary: 'Tingkat pelanggan kembali: {{thisRate}}% bulan ini, {{lastRate}}% bulan lalu.',
+    appointmentTrendSummary: '{{total}} janji temu tahun ini. Bulan tersibuk: {{month}}, {{count}}.',
+    throughputSummary: '{{scheduled}} terjadwal dan {{walkIn}} datang langsung selama {{count}} hari.',
     rankedSummary: 'Diagram batang dengan {{count}} entri. Tertinggi: {{label}}, {{value}}.',
     donutSummary: 'Rincian menjadi {{count}} bagian. Terbesar: {{label}}, {{value}}.',
     trendSummary: 'Diagram tren bulanan, {{count}} bulan.',

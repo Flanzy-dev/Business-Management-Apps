@@ -1,7 +1,7 @@
 import type { ProductWithStock } from '../../lib/inventory/stockLedger'
 import type { ProductValueEntry } from '../../lib/reports/finance'
 import { productInventoryValue } from '../../lib/reports/finance'
-import { formatCurrency } from '../../lib/format/numbers'
+import { formatCompactIDR, formatCurrency } from '../../lib/format/numbers'
 import { productCategoryLabel } from '../../lib/format/entities'
 import { useTranslation } from '../../lib/i18n'
 import { DonutBreakdown } from './DonutBreakdown'
@@ -69,7 +69,7 @@ export function InventoryReportTab({
           </Card>
           <Card>
             <h2 className="text-card-title text-text-primary mb-4">{t('reports.topProductsChartHeading')}</h2>
-            <RankedBarChart data={data.topProductsByValue.map((p) => ({ label: p.name, value: p.value }))} valueFormatter={formatCurrency} />
+            <RankedBarChart data={data.topProductsByValue.map((p) => ({ label: p.name, value: p.value }))} valueFormatter={formatCurrency} axisFormatter={formatCompactIDR} />
           </Card>
         </div>
       )}

@@ -4,6 +4,8 @@ import { chartTheme, chartTooltipStyle, chartAxis, chartAxisDense, chartAnimatio
 import { chartLegendFormatter } from '../charts/ChartLegend'
 import { useTranslation } from '../../lib/i18n'
 import { usePrefersReducedMotion } from '../../hooks/usePrefersReducedMotion'
+import { ChartEmpty } from '../charts/ChartEmpty'
+import { hasAnyValue } from '../../lib/reports/chartData'
 
 interface ThroughputData {
   day: string
@@ -19,8 +21,15 @@ interface BayThroughputChartProps {
 function BayThroughputChartImpl({ data, className = '' }: BayThroughputChartProps) {
   const { t } = useTranslation()
   const prefersReducedMotion = usePrefersReducedMotion()
+  if (!hasAnyValue(data, ['scheduled', 'walkIn'])) return <ChartEmpty className={`h-64 ${className}`} />
+  const scheduled = data.reduce((sum, d) => sum + d.scheduled, 0)
+  const walkIn = data.reduce((sum, d) => sum + d.walkIn, 0)
   return (
-    <div className={`h-64 ${className}`}>
+    <div
+      className={`h-64 ${className}`}
+      role="img"
+      aria-label={t('charts.throughputSummary', { scheduled, walkIn, count: data.length })}
+    >
       <ResponsiveContainer width="100%" height="100%">
         <BarChart data={data} barGap={3} barCategoryGap={10}>
           <XAxis dataKey="day" {...chartAxisDense} />

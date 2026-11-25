@@ -18,12 +18,15 @@ interface RankedBarChartProps {
   /** Overrides valueFormatter for the tooltip specifically, when the tooltip
    *  needs more than the bare value (e.g. "Rp80.000 · 23.5%" from `meta`). */
   tooltipFormatter?: (value: number, row: RankedBarChartRow) => string
+  /** Tick labels on the value axis. Defaults to valueFormatter; pass
+   *  formatCompactIDR for money, whose full "Rp 12.500.000" ticks collide. */
+  axisFormatter?: (value: number) => string
   barColor?: string
   barName?: string
   className?: string
 }
 
-export function RankedBarChart({ data, valueFormatter, tooltipFormatter, barColor = chartTheme.accent, barName, className = '' }: RankedBarChartProps) {
+export function RankedBarChart({ data, valueFormatter, tooltipFormatter, axisFormatter, barColor = chartTheme.accent, barName, className = '' }: RankedBarChartProps) {
   const { t } = useTranslation()
   const prefersReducedMotion = usePrefersReducedMotion()
   const format = valueFormatter ?? formatNumber
@@ -42,7 +45,7 @@ export function RankedBarChart({ data, valueFormatter, tooltipFormatter, barColo
     >
       <ResponsiveContainer width="100%" height="100%">
         <BarChart data={data} layout="vertical" barCategoryGap={8}>
-          <XAxis type="number" {...chartAxisDense} tickFormatter={format} />
+          <XAxis type="number" {...chartAxisDense} tickFormatter={axisFormatter ?? format} />
           <YAxis type="category" dataKey="label" width={140} {...chartAxis} />
           <Tooltip
             {...chartTooltipStyle}

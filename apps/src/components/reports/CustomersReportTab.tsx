@@ -1,6 +1,6 @@
 import type { CustomerRevenueEntry } from '../../lib/reports/finance'
 import type { HeatmapGrid } from '../../lib/reports/heatmap'
-import { formatCurrency } from '../../lib/format/numbers'
+import { formatCompactIDR, formatCurrency } from '../../lib/format/numbers'
 import { useTranslation } from '../../lib/i18n'
 import { Select } from '../ui/Input'
 import { CustomerActivityHeatmap } from './CustomerActivityHeatmap'
@@ -67,7 +67,7 @@ export function CustomersReportTab({
           </Card>
           <Card>
             <h2 className="text-card-title text-text-primary mb-4">{t('reports.topCustomersChartHeading')}</h2>
-            <RankedBarChart data={data.topCustomers.map((c) => ({ label: ownerDisplayName(c.name), value: c.revenue }))} valueFormatter={formatCurrency} />
+            <RankedBarChart data={data.topCustomers.map((c) => ({ label: ownerDisplayName(c.name), value: c.revenue }))} valueFormatter={formatCurrency} axisFormatter={formatCompactIDR} />
           </Card>
         </div>
       )}

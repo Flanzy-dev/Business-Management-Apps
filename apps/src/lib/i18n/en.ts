@@ -1579,6 +1579,11 @@ export const en = {
 
 
   charts: {
+    noData: 'No data for this period yet',
+    otherSlice: 'Other',
+    repeatSummary: 'Repeat-customer rate: {{thisRate}}% this month, {{lastRate}}% last month.',
+    appointmentTrendSummary: '{{total}} appointments this year. Busiest month: {{month}}, {{count}}.',
+    throughputSummary: '{{scheduled}} scheduled and {{walkIn}} walk-in visits over {{count}} days.',
     rankedSummary: 'Bar chart of {{count}} entries. Highest: {{label}}, {{value}}.',
     donutSummary: 'Breakdown into {{count}} parts. Largest: {{label}}, {{value}}.',
     trendSummary: 'Monthly trend chart, {{count}} months.',

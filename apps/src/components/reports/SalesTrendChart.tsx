@@ -14,6 +14,8 @@ import { formatCompactIDR, formatCurrency } from '../../lib/format/numbers'
 import type { MonthlySalesPoint } from '../../lib/reports/finance'
 import { usePrefersReducedMotion } from '../../hooks/usePrefersReducedMotion'
 import { useTranslation } from '../../lib/i18n'
+import { ChartEmpty } from '../charts/ChartEmpty'
+import { hasAnyValue } from '../../lib/reports/chartData'
 
 interface SalesTrendChartProps {
   data: MonthlySalesPoint[]
@@ -25,6 +27,7 @@ interface SalesTrendChartProps {
 export function SalesTrendChart({ data, revenueLabel, orderCountLabel, className = '' }: SalesTrendChartProps) {
   const { t } = useTranslation()
   const prefersReducedMotion = usePrefersReducedMotion()
+  if (!hasAnyValue(data, ['revenue', 'orderCount'])) return <ChartEmpty className={`h-72 ${className}`} />
   return (
     <div
       className={`h-72 ${className}`}
@@ -42,7 +45,7 @@ export function SalesTrendChart({ data, revenueLabel, orderCountLabel, className
             cursor={chartTooltipCursor}
           />
           <Legend wrapperStyle={{ paddingTop: '16px' }} formatter={chartLegendFormatter} />
-          <Bar yAxisId="revenue" dataKey="revenue" name={revenueLabel} fill={chartTheme.success} radius={[3, 3, 0, 0]} {...chartAnimation(prefersReducedMotion)} />
+          <Bar yAxisId="revenue" dataKey="revenue" name={revenueLabel} fill={chartTheme.info} radius={[3, 3, 0, 0]} {...chartAnimation(prefersReducedMotion)} />
           <Line
             yAxisId="orders"
             type="monotone"

@@ -38,8 +38,10 @@ export function RevenueExpenseTrendChart({ data, className = '' }: RevenueExpens
           <Tooltip {...chartTooltipStyle} formatter={(value) => formatCurrency(Number(value))} cursor={chartTooltipCursor} />
           <Legend wrapperStyle={{ paddingTop: '16px' }} formatter={chartLegendFormatter} />
           {hasLoss && <ReferenceLine y={0} stroke={chartTheme.border3} />}
-          <Bar dataKey="revenue" name={t('reportsWidgets.revenue')} fill={chartTheme.success} radius={[3, 3, 0, 0]} {...chartAnimation(prefersReducedMotion)} />
-          <Bar dataKey="expenses" name={t('reportsWidgets.expenses')} fill={chartTheme.danger} radius={[3, 3, 0, 0]} {...chartAnimation(prefersReducedMotion)} />
+          {/* Blue and grey, not green and red: they differ in lightness as
+              well as hue, so the pair still reads for red-green colour blindness. */}
+          <Bar dataKey="revenue" name={t('reportsWidgets.revenue')} fill={chartTheme.info} radius={[3, 3, 0, 0]} {...chartAnimation(prefersReducedMotion)} />
+          <Bar dataKey="expenses" name={t('reportsWidgets.expenses')} fill={chartTheme.fg3} radius={[3, 3, 0, 0]} {...chartAnimation(prefersReducedMotion)} />
           <Line
             type="monotone"
             dataKey="netProfit"

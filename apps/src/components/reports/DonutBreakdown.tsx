@@ -4,6 +4,11 @@ import { chartLegendFormatter } from '../charts/ChartLegend'
 import { usePrefersReducedMotion } from '../../hooks/usePrefersReducedMotion'
 import { useTranslation } from '../../lib/i18n'
 import { formatNumber } from '../../lib/format/numbers'
+import { topWithOther } from '../../lib/reports/chartData'
+
+// Four named slices and "Other": past that, slices become slivers and the
+// categorical palette (six colours) starts repeating.
+const MAX_SLICES = 5
 
 interface DonutBreakdownProps {
   data: { label: string; value: number; color?: string }[]
@@ -15,7 +20,7 @@ export function DonutBreakdown({ data, valueFormatter, className = '' }: DonutBr
   const { t } = useTranslation()
   const prefersReducedMotion = usePrefersReducedMotion()
   const format = valueFormatter ?? formatNumber
-  const segments = data.filter((d) => d.value > 0)
+  const segments = topWithOther(data, MAX_SLICES, t('charts.otherSlice'))
 
   if (segments.length === 0) return null
 

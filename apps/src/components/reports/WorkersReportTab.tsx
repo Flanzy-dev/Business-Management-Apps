@@ -1,5 +1,5 @@
 import type { WorkerPerformanceEntry } from '../../lib/reports/finance'
-import { formatCurrency } from '../../lib/format/numbers'
+import { formatCompactIDR, formatCurrency } from '../../lib/format/numbers'
 import { chartTheme } from '../../lib/app/chartTheme'
 import { useTranslation } from '../../lib/i18n'
 import { RankedBarChart } from './RankedBarChart'
@@ -14,7 +14,7 @@ export function WorkersReportTab({ workerStats, periodLabel }: { workerStats: Wo
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
           <Card>
             <h2 className="text-card-title text-text-primary mb-4">{t('reports.workerRevenueHeading')}</h2>
-            <RankedBarChart data={workerStats.map((w) => ({ label: w.name, value: w.revenue }))} valueFormatter={formatCurrency} />
+            <RankedBarChart data={workerStats.map((w) => ({ label: w.name, value: w.revenue }))} valueFormatter={formatCurrency} axisFormatter={formatCompactIDR} />
           </Card>
           <Card>
             <h2 className="text-card-title text-text-primary mb-4">{t('reports.workerJobsHeading')}</h2>

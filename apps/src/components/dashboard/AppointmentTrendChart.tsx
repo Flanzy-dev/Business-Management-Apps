@@ -2,6 +2,9 @@ import { memo } from 'react'
 import { AreaChart, Area, XAxis, YAxis, Tooltip, ResponsiveContainer, ReferenceDot, ReferenceLine } from 'recharts'
 import { chartTheme, chartTooltipStyle, chartAxis, chartAnimation } from '../../lib/app/chartTheme'
 import { usePrefersReducedMotion } from '../../hooks/usePrefersReducedMotion'
+import { useTranslation } from '../../lib/i18n'
+import { ChartEmpty } from '../charts/ChartEmpty'
+import { hasAnyValue } from '../../lib/reports/chartData'
 
 interface TrendData {
   month: string
@@ -17,9 +20,18 @@ interface AppointmentTrendChartProps {
 function AppointmentTrendChartImpl({ data, currentMonth, className = '' }: AppointmentTrendChartProps) {
   const currentMonthData = currentMonth ? data.find(d => d.month === currentMonth) : null
   const prefersReducedMotion = usePrefersReducedMotion()
+  const { t } = useTranslation()
+
+  if (!hasAnyValue(data, ['appointments'])) return <ChartEmpty className={`h-48 ${className}`} />
+  const total = data.reduce((sum, d) => sum + d.appointments, 0)
+  const peak = data.reduce((best, d) => (d.appointments > best.appointments ? d : best), data[0])
 
   return (
-    <div className={`h-48 ${className}`}>
+    <div
+      className={`h-48 ${className}`}
+      role="img"
+      aria-label={t('charts.appointmentTrendSummary', { total, month: peak.month, count: peak.appointments })}
+    >
       <ResponsiveContainer width="100%" height="100%">
         <AreaChart data={data}>
           <defs>
@@ -34,6 +46,7 @@ function AppointmentTrendChartImpl({ data, currentMonth, className = '' }: Appoi
           <Area
             type="monotone"
             dataKey="appointments"
+            name={t('nav.appointments')}
             stroke={chartTheme.accent}
             fill="url(#appointmentGradient)"
             strokeWidth={2.5}
