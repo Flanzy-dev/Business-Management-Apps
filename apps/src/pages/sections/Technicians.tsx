@@ -16,6 +16,7 @@ import { PageHeader } from '../../components/ui/PageHeader'
 import { Dialog, DialogFooter, DialogActions } from '../../components/ui/Dialog'
 import { Input, Textarea } from '../../components/ui/Input'
 import { Checkbox } from '../../components/ui/Checkbox'
+import { sameDraft } from '../../lib/app/formDraft'
 
 export default function Technicians() {
   const { t, tc } = useTranslation()
@@ -179,6 +180,9 @@ function TechnicianModal({
   const [hireDate, setHireDate] = useState(worker?.hireDate ?? '')
   const [isActive, setIsActive] = useState(worker?.isActive ?? true)
   const [notes, setNotes] = useState(worker?.notes ?? '')
+  const current = { name, phone, employeeId, hireDate, isActive, notes }
+  // Mounted fresh on every open, so the first render is the baseline.
+  const [initial] = useState(current)
 
   const { errors, validate, clear } = useRequiredFields<'name'>()
 
@@ -189,7 +193,7 @@ function TechnicianModal({
   }
 
   return (
-    <Dialog closeOnScrimClick={false} open onClose={onClose} title={worker ? t('technicians.editTitle') : t('technicians.addTitle')}>
+    <Dialog closeOnScrimClick={false} dirty={!sameDraft(current, initial)} open onClose={onClose} title={worker ? t('technicians.editTitle') : t('technicians.addTitle')}>
       <form onSubmit={handleSubmit} className="space-y-4">
         <Input
           label={t('technicians.nameLabel')}

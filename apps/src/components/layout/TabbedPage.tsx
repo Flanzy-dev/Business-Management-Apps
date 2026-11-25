@@ -1,6 +1,6 @@
-import type { ReactNode } from 'react'
+import { useId, type ReactNode } from 'react'
 import { useSearchParams } from 'react-router-dom'
-import { Tabs } from '../ui/Tabs'
+import { Tabs, tabIdFor } from '../ui/Tabs'
 import { resolveTab, withTab } from '../../lib/app/navigation'
 
 export interface PageTab {
@@ -27,6 +27,7 @@ export function TabbedPage({ tabs }: { tabs: PageTab[] }) {
     tabs[0].value
   )
   const current = tabs.find((tab) => tab.value === active) ?? tabs[0]
+  const panelId = useId()
 
   return (
     <div>
@@ -34,12 +35,15 @@ export function TabbedPage({ tabs }: { tabs: PageTab[] }) {
         className="mb-6"
         variant="pill"
         value={active}
+        panelId={panelId}
         onChange={(value) => setSearchParams(withTab(value))}
         tabs={tabs.map(({ value, label }) => ({ value, label }))}
       />
       {/* Keyed so switching tabs starts the section fresh (its search box,
           open dialogs), as navigating between the old pages did. */}
-      <div key={current.value}>{current.render()}</div>
+      <div key={current.value} role="tabpanel" id={panelId} aria-labelledby={tabIdFor(panelId, current.value)}>
+        {current.render()}
+      </div>
     </div>
   )
 }

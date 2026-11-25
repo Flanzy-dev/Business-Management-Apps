@@ -13,6 +13,7 @@ import { OwnerTypeRadios } from '../owners/OwnerTypeRadios'
 import { OwnerVehicleFields } from './OwnerVehicleFields'
 import { vehiclesOf } from '../../lib/vehicles/vehicleOwner'
 import { Checkbox } from '../ui/Checkbox'
+import { useDraftBaseline } from '../../hooks/useDraftBaseline'
 
 const DRAFT_ERROR_KEYS: Record<'vehicleRequired' | 'invalidDate', string> = {
   vehicleRequired: 'appointments.vehicleRequired',
@@ -48,9 +49,13 @@ export function AppointmentDialog({
 
   // Reset every time the dialog (re)opens — including flipping the walk-in
   // default to match which button was pressed.
+  const { markClean, isDirty } = useDraftBaseline<AppointmentDraft>()
   useEffect(() => {
-    if (open) setDraft(initialAppointmentDraft(walkInDefault))
-  }, [open, walkInDefault])
+    if (!open) return
+    const seed = initialAppointmentDraft(walkInDefault)
+    setDraft(seed)
+    markClean(seed)
+  }, [open, walkInDefault, markClean])
 
   const ownerVehicles = useMemo(
     () =>
@@ -74,6 +79,7 @@ export function AppointmentDialog({
 
   return (
     <Dialog closeOnScrimClick={false}
+      dirty={isDirty(draft)}
       open={open}
       onClose={onClose}
       title={draft.isWalkIn ? t('appointments.dialogTitleWalkIn') : t('appointments.dialogTitleScheduled')}

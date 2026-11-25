@@ -41,7 +41,7 @@ export function PriceHistoryDialog({
       <p className="text-sm text-text-primary mb-3">{product.name}</p>
 
       {lots.length === 0 ? (
-        <EmptyState
+        <EmptyState as="h3"
           icon={History}
           title={t('inventory.priceHistoryEmpty')}
           message={t('inventory.priceHistoryEmptyHint')}

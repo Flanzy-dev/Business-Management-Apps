@@ -10,6 +10,7 @@ export function SupplierFormDialog({
   onChange,
   onClose,
   onSave,
+  dirty = false,
 }: {
   open: boolean
   editing: boolean
@@ -17,11 +18,13 @@ export function SupplierFormDialog({
   onChange: (fields: Partial<SupplierDraft>) => void
   onClose: () => void
   onSave: () => void
+  /** Unsaved edits: Esc/✕ ask before discarding (Dialog's `dirty`). */
+  dirty?: boolean
 }) {
   const { t } = useTranslation()
 
   return (
-    <Dialog closeOnScrimClick={false} open={open} onClose={onClose} title={editing ? t('suppliers.editTitle') : t('suppliers.addTitle')}>
+    <Dialog closeOnScrimClick={false} dirty={dirty} open={open} onClose={onClose} title={editing ? t('suppliers.editTitle') : t('suppliers.addTitle')}>
       <div className="space-y-4">
         <Input label={t('suppliers.nameLabel')} value={draft.name} onChange={e => onChange({ name: e.target.value })} />
         <Input label={t('suppliers.phoneLabel')} type="tel" value={draft.phone} onChange={e => onChange({ phone: e.target.value })} />

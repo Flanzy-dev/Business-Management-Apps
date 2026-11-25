@@ -20,6 +20,11 @@ interface InputProps extends InputHTMLAttributes<HTMLInputElement> {
   leadingIcon?: LucideIcon
   /** A control inside the field's right edge — a search box's clear button. */
   trailing?: ReactNode
+  /** Classes for the outer wrapper (label + field + message), which is
+   *  otherwise `w-full`. Size the field in a flex row with this, e.g.
+   *  `w-64 shrink-0`: `className` lands on the control itself, inside a
+   *  full-width wrapper, so it can't stop the row being squeezed. */
+  wrapperClassName?: string
 }
 
 // focus-ring (not focus:border-accent+shadow) to match Button/IconButton's
@@ -40,25 +45,28 @@ const labelClass = 'block text-2xs uppercase font-semibold tracking-wide text-fg
 /** Wiring that makes a label, its field and the hint/error line one unit for
  *  assistive tech: the label's `for`, the field's `id`, `aria-invalid`, and an
  *  `aria-describedby` pointing at the message line below. */
-function useFieldWiring(idProp: string | undefined, error?: string, hint?: string) {
+function useFieldWiring(idProp: string | undefined, error?: string, hint?: string, describedBy?: string) {
   const autoId = useId()
   const id = idProp ?? autoId
   const messageId = `${id}-message`
+  // A caller's own aria-describedby is joined with the message line's, not
+  // replaced by it (nor allowed to replace it).
+  const describedByIds = [describedBy, error || hint ? messageId : undefined].filter(Boolean).join(' ')
   return {
     id,
     messageId,
     fieldAria: {
       'aria-invalid': error ? (true as const) : undefined,
-      'aria-describedby': error || hint ? messageId : undefined,
+      'aria-describedby': describedByIds || undefined,
     },
   }
 }
 
 export const Input = forwardRef<HTMLInputElement, InputProps>(
-  ({ label, error, hint, revealToggle = false, mono = false, leadingIcon: LeadingIcon, trailing, className = '', type, id: idProp, ...props }, ref) => {
+  ({ label, error, hint, revealToggle = false, mono = false, leadingIcon: LeadingIcon, trailing, className = '', wrapperClassName = 'w-full', type, id: idProp, 'aria-describedby': describedBy, ...props }, ref) => {
     const { t } = useTranslation()
     const [revealed, setRevealed] = useState(false)
-    const { id, messageId, fieldAria } = useFieldWiring(idProp, error, hint)
+    const { id, messageId, fieldAria } = useFieldWiring(idProp, error, hint, describedBy)
     // `type` is destructured out of props above on purpose: left in the
     // spread it would be re-applied after this line and pin the field to
     // password, making the toggle look broken while changing nothing.
@@ -84,7 +92,7 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(
     )
 
     return (
-      <div className="w-full">
+      <div className={wrapperClassName}>
         {label && (
           <label htmlFor={id} className={labelClass}>
             {label}
@@ -131,13 +139,17 @@ Input.displayName = 'Input'
 interface TextareaProps extends React.TextareaHTMLAttributes<HTMLTextAreaElement> {
   label?: string
   error?: string
+  /** A line of help under the field, same as Input's. Replaced by `error` when there is one. */
+  hint?: string
+  /** Classes for the outer wrapper; see Input's. */
+  wrapperClassName?: string
 }
 
 export const Textarea = forwardRef<HTMLTextAreaElement, TextareaProps>(
-  ({ label, error, className = '', id: idProp, ...props }, ref) => {
-    const { id, messageId, fieldAria } = useFieldWiring(idProp, error)
+  ({ label, error, hint, className = '', wrapperClassName = 'w-full', id: idProp, 'aria-describedby': describedBy, ...props }, ref) => {
+    const { id, messageId, fieldAria } = useFieldWiring(idProp, error, hint, describedBy)
     return (
-      <div className="w-full">
+      <div className={wrapperClassName}>
         {label && (
           <label htmlFor={id} className={labelClass}>
             {label}
@@ -159,9 +171,11 @@ export const Textarea = forwardRef<HTMLTextAreaElement, TextareaProps>(
           `}
           {...props}
         />
-        {error && (
+        {error ? (
           <p id={messageId} role="alert" className="mt-1 text-xs text-danger">{error}</p>
-        )}
+        ) : hint ? (
+          <p id={messageId} className="mt-1 text-xs text-fg-3">{hint}</p>
+        ) : null}
       </div>
     )
   }
@@ -174,13 +188,15 @@ interface SelectProps extends React.SelectHTMLAttributes<HTMLSelectElement> {
   error?: string
   /** A line of help under the field, same as Input's. Replaced by `error` when there is one. */
   hint?: string
+  /** Classes for the outer wrapper; see Input's. */
+  wrapperClassName?: string
 }
 
 export const Select = forwardRef<HTMLSelectElement, SelectProps>(
-  ({ label, error, hint, children, className = '', id: idProp, ...props }, ref) => {
-    const { id, messageId, fieldAria } = useFieldWiring(idProp, error, hint)
+  ({ label, error, hint, children, className = '', wrapperClassName = 'w-full', id: idProp, 'aria-describedby': describedBy, ...props }, ref) => {
+    const { id, messageId, fieldAria } = useFieldWiring(idProp, error, hint, describedBy)
     return (
-      <div className="w-full">
+      <div className={wrapperClassName}>
         {label && (
           <label htmlFor={id} className={labelClass}>
             {label}

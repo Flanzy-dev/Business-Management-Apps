@@ -8,6 +8,7 @@ import { ServiceTagFields, ServiceTagState, emptyServiceTag } from './ServiceTag
 import { LineItemBasicFields } from './LineItemBasicFields'
 import { LineItemDialogFooter } from './LineItemDialogFooter'
 import { useRequiredFields } from '../../hooks/useRequiredFields'
+import { useDraftBaseline } from '../../hooks/useDraftBaseline'
 
 export type { LineItemDraft }
 
@@ -41,19 +42,29 @@ export function LineItemDialog({ open, mode, item, onSave, onRemove, onClose, ge
   const [unitPrice, setUnitPrice] = useState('')
   const [kind, setKind] = useState<'product' | 'service'>('service')
   const [tag, setTag] = useState<ServiceTagState>(emptyServiceTag)
+  const current = { description, quantity, unitPrice, kind, tag }
+  const { markClean, isDirty } = useDraftBaseline<typeof current>()
 
   // Reseed from the line being edited each time the dialog opens (and never
   // while it's open, so typing isn't clobbered by the parent re-rendering).
   useEffect(() => {
     if (!open) return
-    setDescription(item?.description ?? '')
-    setQuantity(String(item?.quantity ?? 1))
-    setUnitPrice(item ? String(item.unitPrice) : '')
-    // A fresh custom item defaults to Service (today's only option before this
-    // field existed); editing an untyped legacy line falls back the same way
-    // itemKind() does, so its badge doesn't silently flip the moment it's opened.
-    setKind(item?.kind ?? 'service')
-    setTag(tagFromItem(item))
+    const seed = {
+      description: item?.description ?? '',
+      quantity: String(item?.quantity ?? 1),
+      unitPrice: item ? String(item.unitPrice) : '',
+      // A fresh custom item defaults to Service (today's only option before
+      // this field existed); editing an untyped legacy line falls back the same
+      // way itemKind() does, so its badge doesn't silently flip when opened.
+      kind: item?.kind ?? ('service' as const),
+      tag: tagFromItem(item),
+    }
+    setDescription(seed.description)
+    setQuantity(seed.quantity)
+    setUnitPrice(seed.unitPrice)
+    setKind(seed.kind)
+    setTag(seed.tag)
+    markClean(seed)
     reset()
     // eslint-disable-next-line react-hooks/exhaustive-deps -- reseeds only when the dialog opens or the record changes; depending on the record object or reset() would wipe what is being typed on every parent render
   }, [open, item?.id])
@@ -80,6 +91,7 @@ export function LineItemDialog({ open, mode, item, onSave, onRemove, onClose, ge
 
   return (
     <Dialog closeOnScrimClick={false}
+      dirty={isDirty(current)}
       open={open}
       onClose={onClose}
       title={mode === 'custom' ? t('workOrders.customItemTitle') : t('workOrders.editLineTitle')}

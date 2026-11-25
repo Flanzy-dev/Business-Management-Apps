@@ -24,6 +24,7 @@ import { Button } from '../components/ui/Button'
 import { PageHeader } from '../components/ui/PageHeader'
 import { Dialog, DialogFooter } from '../components/ui/Dialog'
 import { Input, Textarea } from '../components/ui/Input'
+import { sameDraft } from '../lib/app/formDraft'
 
 export default function Customers() {
   const { t } = useTranslation()
@@ -206,6 +207,8 @@ function CustomerModal({
   const [notes, setNotes] = useState(customer?.notes ?? '')
 
   const buildData = (): Omit<Customer, 'id' | 'createdAt'> => ({ name, phone, email, address, notes })
+  // This modal mounts fresh on every open, so its first render is the baseline.
+  const [initial] = useState(buildData)
 
   const { errors, validate, clear } = useRequiredFields<'name'>()
 
@@ -225,7 +228,7 @@ function CustomerModal({
   }
 
   return (
-    <Dialog closeOnScrimClick={false} open onClose={onClose} title={customer ? t('customers.editTitle') : t('customers.addTitle')}>
+    <Dialog closeOnScrimClick={false} dirty={!sameDraft(buildData(), initial)} open onClose={onClose} title={customer ? t('customers.editTitle') : t('customers.addTitle')}>
       <form onSubmit={handleSubmit} className="space-y-4">
         <Input
           label={t('customers.nameLabel')}

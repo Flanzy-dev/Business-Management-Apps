@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useId, useMemo, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { useWorkOrderStore, type WorkOrder } from '../store/workOrderStore'
 import type { Vehicle } from '../store/vehicleStore'
@@ -35,7 +35,7 @@ import { InventoryReportTab } from '../components/reports/InventoryReportTab'
 import { OverviewReportTab } from '../components/reports/OverviewReportTab'
 import Expenses from './sections/Expenses'
 import { resolveTab, withTab } from '../lib/app/navigation'
-import { Tabs } from '../components/ui/Tabs'
+import { Tabs, tabIdFor } from '../components/ui/Tabs'
 import { useTranslation } from '../lib/i18n'
 
 // Expenses was its own page; it's a tab here now, next to the P&L it feeds.
@@ -148,6 +148,8 @@ export default function Reports() {
     year: t('reports.periodYear'),
   }
 
+  const panelId = useId()
+
   return (
     <div>
       {/* The visible title is in the topbar; each tab below carries its own
@@ -159,6 +161,8 @@ export default function Reports() {
         className="mb-6"
         variant="pill"
         value={reportType}
+        panelId={panelId}
+        label={t('reports.title')}
         onChange={v => setReportType(v as ReportType)}
         tabs={[
           { value: 'overview', label: t('reports.tabOverview') },
@@ -171,6 +175,7 @@ export default function Reports() {
         ]}
       />
 
+      <div role="tabpanel" id={panelId} aria-labelledby={tabIdFor(panelId, reportType)}>
       {/* Period Filter (for sales, pnl, workers) */}
       {['sales', 'pnl', 'workers'].includes(reportType) && (
         <Tabs
@@ -210,6 +215,7 @@ export default function Reports() {
       {reportType === 'inventory' && inventoryData && (
         <InventoryReportTab data={inventoryData} products={products} valueByProductId={lotValueByProductId} />
       )}
+      </div>
     </div>
   )
 }

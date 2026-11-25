@@ -4,6 +4,7 @@ import { useTranslation } from '../../lib/i18n'
 import { useRequiredFields } from '../../hooks/useRequiredFields'
 import { Dialog, DialogActions } from '../ui/Dialog'
 import { Input, Textarea } from '../ui/Input'
+import { sameDraft } from '../../lib/app/formDraft'
 
 /**
  * Add/Edit Company form. A flat 6-field mapper with one non-blank check —
@@ -29,6 +30,9 @@ export function CompanyModal({
   const [notes, setNotes] = useState(company?.notes ?? '')
 
   const { errors, validate, clear } = useRequiredFields<'companyName'>()
+  const current = { companyName, contactPerson, phone, email, billingAddress, notes }
+  // Mounted fresh on every open, so the first render is the baseline.
+  const [initial] = useState(current)
 
   const handleSubmit = (e: FormEvent) => {
     e.preventDefault()
@@ -37,7 +41,7 @@ export function CompanyModal({
   }
 
   return (
-    <Dialog closeOnScrimClick={false} open onClose={onClose} title={company ? t('companies.editCompanyTitle') : t('companies.addCompanyTitle')}>
+    <Dialog closeOnScrimClick={false} dirty={!sameDraft(current, initial)} open onClose={onClose} title={company ? t('companies.editCompanyTitle') : t('companies.addCompanyTitle')}>
       <form onSubmit={handleSubmit} className="space-y-4">
         <Input
           label={t('companies.companyNameLabel')}

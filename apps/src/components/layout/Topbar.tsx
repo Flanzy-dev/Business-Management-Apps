@@ -11,7 +11,7 @@ export function Topbar({ pageTitle, onSearch, onNewOrder }: { pageTitle: string;
   const { t } = useTranslation()
   const { supported: fullScreenSupported, isFullScreen, toggle: toggleFullScreen } = useFullScreen()
   return (
-    <header className="h-14 bg-surface-page border-b border-border-1 flex items-center px-4 lg:px-6 gap-3 lg:gap-4">
+    <header data-topbar className="h-14 bg-surface-page border-b border-border-1 flex items-center px-4 lg:px-6 gap-3 lg:gap-4">
       {/* Not a heading: each page's PageHeader owns the one (visually hidden) <h1>. */}
       <p className="font-display text-lg lg:text-xl font-[540] tracking-tight text-fg-1 truncate" title={pageTitle}>{pageTitle}</p>
 

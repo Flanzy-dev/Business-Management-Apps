@@ -37,12 +37,12 @@ export function CategoryScheduleMapping() {
         const builtinResolved = resolveProductScheduleTag({ category: category.name, serviceItemTypeId: undefined }, [], serviceItemTypes)
         return (
           <div key={category.id} className="flex items-center gap-2">
-            <span className="flex-1 text-sm text-fg-1">{productCategoryLabel(category.name)}</span>
+            <span className="flex-1 min-w-0 text-sm text-fg-1">{productCategoryLabel(category.name)}</span>
             <Select
               aria-label={t('settings.categoryScheduleItemLabel', { category: productCategoryLabel(category.name) })}
               value={valueFor(category)}
               onChange={(e) => handleChange(category, e.target.value)}
-              className="w-64"
+              wrapperClassName="w-64 max-w-[55%] shrink-0"
             >
               <option value={BUILTIN_DEFAULT}>
                 {t('settings.categoryScheduleItemBuiltinOption', {

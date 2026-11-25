@@ -90,7 +90,7 @@ export default function Layout() {
           e.preventDefault()
           mainRef.current?.focus()
         }}
-        className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-[200] focus:px-3 focus:py-2 focus:rounded-radius-sm focus:bg-accent focus:text-fg-inverse focus:text-sm focus:font-medium focus-ring"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-skiplink focus:px-3 focus:py-2 focus:rounded-radius-sm focus:bg-accent focus:text-fg-inverse focus:text-sm focus:font-medium focus-ring"
       >
         {t('common.skipToContent')}
       </a>

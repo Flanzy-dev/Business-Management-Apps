@@ -31,6 +31,7 @@ import { ScheduleRulesEditor } from './ScheduleRulesEditor'
 import { NewVehicleScheduleFields } from './NewVehicleScheduleFields'
 import { useRequiredFields } from '../../hooks/useRequiredFields'
 import { RadioGroup } from '../ui/Checkbox'
+import { sameDraft } from '../../lib/app/formDraft'
 
 export function VehicleModal({
   vehicle,
@@ -74,6 +75,8 @@ export function VehicleModal({
     })
     return !vehicle && initialPlate ? { ...initial, licensePlate: formatLicensePlate(initialPlate) } : initial
   })
+  // Mounted fresh on every open, so the first draft is the baseline.
+  const [initialDraft] = useState(draft)
   // Only meaningful when creating — governs which ScheduleRules
   // Vehicles.tsx auto-seeds from the catalog defaults. Candidates are
   // recomputed every render (cheap, pure), but the ticked state itself is
@@ -163,7 +166,7 @@ export function VehicleModal({
   }
 
   return (
-    <Dialog closeOnScrimClick={false} open onClose={onClose} title={vehicle ? t('vehicles.editTitle') : t('vehicles.addTitle')} size="xl">
+    <Dialog closeOnScrimClick={false} dirty={!sameDraft(draft, initialDraft)} open onClose={onClose} title={vehicle ? t('vehicles.editTitle') : t('vehicles.addTitle')} size="xl">
         <form onSubmit={handleSubmit} className="space-y-6">
           {/* Hidden when an order already chose the owner — asking again was
               a second pick of something just picked. */}

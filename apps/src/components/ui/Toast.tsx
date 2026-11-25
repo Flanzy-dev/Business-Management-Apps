@@ -1,3 +1,4 @@
+import { useLayoutEffect, useState } from 'react'
 import { CheckCircle2, XCircle, AlertTriangle, Info, X } from 'lucide-react'
 import { useToastStore } from '../../store/uiStores'
 import { useTranslation } from '../../lib/i18n'
@@ -12,6 +13,15 @@ const toneConfig = {
 export function ToastHost() {
   const { toast } = useToastStore()
   const assertive = toast?.tone === 'danger'
+  // Just under the top bar, wherever it is: a persistent banner (storage
+  // error, update ready) sits above it and pushes it down, and a fixed offset
+  // would then put the toast over the bar's search and New order.
+  const [top, setTop] = useState<number | undefined>(undefined)
+  useLayoutEffect(() => {
+    if (!toast) return
+    const bar = document.querySelector('[data-topbar]')
+    setTop(bar ? Math.max(8, bar.getBoundingClientRect().bottom + 8) : undefined)
+  }, [toast])
 
   // Both live regions stay mounted and the toast renders into one of them:
   // a region that appears together with its message is often not announced.
@@ -20,17 +30,17 @@ export function ToastHost() {
   // Charge button exactly when stock warnings pop up.
   return (
     <>
-      <div role="status" aria-live="polite" className={REGION}>
+      <div role="status" aria-live="polite" className={REGION} style={{ top }}>
         {toast && !assertive && <ToastCard />}
       </div>
-      <div role="alert" aria-live="assertive" className={REGION}>
+      <div role="alert" aria-live="assertive" className={REGION} style={{ top }}>
         {toast && assertive && <ToastCard />}
       </div>
     </>
   )
 }
 
-const REGION = 'fixed inset-x-0 top-16 z-[100] flex justify-center px-4 pointer-events-none'
+const REGION = 'fixed inset-x-0 top-16 z-toast flex justify-center px-4 pointer-events-none'
 
 function ToastCard() {
   const { t } = useTranslation()

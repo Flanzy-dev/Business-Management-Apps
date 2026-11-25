@@ -16,6 +16,7 @@ import { Input, Select, Textarea } from '../ui/Input'
 import { MoneyInput } from '../ui/MoneyInput'
 import { useRequiredFields } from '../../hooks/useRequiredFields'
 import { RadioGroup } from '../ui/Checkbox'
+import { useDraftBaseline } from '../../hooks/useDraftBaseline'
 
 const INTERVAL_AXIS_I18N_KEYS: Record<IntervalAxis, string> = {
   none: 'common.intervalAxisNone',
@@ -45,12 +46,15 @@ export function ServiceFormDialog({
   const serviceItemTypes = useServiceItemTypeStore((s) => s.serviceItemTypes)
 
   const [draft, setDraft] = useState<ServiceCatalogDraft>(() => initialCatalogDraft(editing))
+  const { markClean, isDirty } = useDraftBaseline<ServiceCatalogDraft>()
 
   // Seed the form when the dialog opens — from the row being edited, or blank
   // for a new service.
   useEffect(() => {
     if (!open) return
-    setDraft(initialCatalogDraft(editing))
+    const seed = initialCatalogDraft(editing)
+    setDraft(seed)
+    markClean(seed)
     reset()
     // eslint-disable-next-line react-hooks/exhaustive-deps -- editing?.id identifies which row to reseed from
   }, [open, editing?.id])
@@ -71,7 +75,7 @@ export function ServiceFormDialog({
   }
 
   return (
-    <Dialog closeOnScrimClick={false} open={open} onClose={onClose} title={editing ? t('inventory.editServiceTitle') : t('inventory.addServiceTitle')} size="lg">
+    <Dialog closeOnScrimClick={false} dirty={isDirty(draft)} open={open} onClose={onClose} title={editing ? t('inventory.editServiceTitle') : t('inventory.addServiceTitle')} size="lg">
       <div className="grid grid-cols-2 gap-4">
         <div className="col-span-2">
           {editing && isBuiltinServiceCatalogItem(editing.name) ? (

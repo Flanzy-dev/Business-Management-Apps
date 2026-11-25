@@ -26,6 +26,7 @@ import { ScheduleItemSelect } from './ScheduleItemSelect'
 import { DuplicateProductDialog } from './DuplicateProductDialog'
 import { useRequiredFields } from '../../hooks/useRequiredFields'
 import { Checkbox } from '../ui/Checkbox'
+import { useDraftBaseline } from '../../hooks/useDraftBaseline'
 
 /**
  * Create/edit form for a product. Owns the whole flow including the
@@ -50,6 +51,7 @@ export function ProductFormDialog({
   const showToast = useToastStore(s => s.show)
 
   const [draft, setDraft] = useState<ProductDraft>(() => initialProductDraft(product))
+  const { markClean, isDirty } = useDraftBaseline<ProductDraft>()
   const [duplicateTarget, setDuplicateTarget] = useState<ProductWithStock | null>(null)
 
   const { errors, flag, clear, reset } = useRequiredFields<'name' | 'sellPrice'>()
@@ -62,7 +64,9 @@ export function ProductFormDialog({
   // blank (with defaults) for a new one.
   useEffect(() => {
     if (!open) return
-    setDraft(initialProductDraft(product))
+    const seed = initialProductDraft(product)
+    setDraft(seed)
+    markClean(seed)
     setDuplicateTarget(null)
     reset()
     // eslint-disable-next-line react-hooks/exhaustive-deps -- reseeds only when the dialog opens or the record changes; depending on the record object or reset() would wipe what is being typed on every parent render
@@ -128,7 +132,7 @@ export function ProductFormDialog({
 
   return (
     <>
-      <Dialog closeOnScrimClick={false} open={open} onClose={onClose} title={product ? t('inventory.editProductTitle') : t('inventory.addProductTitle')} size="lg">
+      <Dialog closeOnScrimClick={false} dirty={isDirty(draft)} open={open} onClose={onClose} title={product ? t('inventory.editProductTitle') : t('inventory.addProductTitle')} size="lg">
         <div className="grid grid-cols-2 gap-4">
           <div className="col-span-2">
             <Input

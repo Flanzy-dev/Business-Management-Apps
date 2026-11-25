@@ -14,6 +14,7 @@ import { PageHeader } from '../../components/ui/PageHeader'
 import { Input } from '../../components/ui/Input'
 import { SupplierTable } from '../../components/suppliers/SupplierTable'
 import { SupplierFormDialog } from '../../components/suppliers/SupplierFormDialog'
+import { useDraftBaseline } from '../../hooks/useDraftBaseline'
 
 export default function Suppliers() {
   const { t, tc } = useTranslation()
@@ -27,12 +28,15 @@ export default function Suppliers() {
   const [returnToExpense, setReturnToExpense] = useState(false)
   const [draft, setDraft] = useState<SupplierDraft>(initialSupplierDraft)
   const patch = (fields: Partial<SupplierDraft>) => setDraft((d) => ({ ...d, ...fields }))
+  const { markClean, isDirty } = useDraftBaseline<SupplierDraft>()
 
   const filtered = filterBySearch(suppliers, search, (s) => [s.name, s.phone])
 
   const openCreate = () => {
     setEditing(null)
-    setDraft(initialSupplierDraft())
+    const seed = initialSupplierDraft()
+    setDraft(seed)
+    markClean(seed)
     setShowModal(true)
   }
 
@@ -51,7 +55,9 @@ export default function Suppliers() {
 
   const openEdit = (s: Supplier) => {
     setEditing(s)
-    setDraft(supplierDraftFrom(s))
+    const seed = supplierDraftFrom(s)
+    setDraft(seed)
+    markClean(seed)
     setShowModal(true)
   }
 
@@ -127,6 +133,7 @@ export default function Suppliers() {
         onChange={patch}
         onClose={closeModal}
         onSave={handleSave}
+        dirty={isDirty(draft)}
       />
     </div>
   )

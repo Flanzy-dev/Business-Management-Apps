@@ -95,7 +95,7 @@ export function ActivityLogCard() {
       </CardHeader>
       <CardContent>
         {rows.length === 0 ? (
-          <EmptyState icon={History} title={t('settings.activityLogEmpty')} />
+          <EmptyState as="h3" icon={History} title={t('settings.activityLogEmpty')} />
         ) : (
           <div className="max-h-[360px] overflow-auto space-y-1">
             {rows.map((row) => {

@@ -22,6 +22,7 @@ import { Dialog, DialogActions } from '../ui/Dialog'
 import { Input, Select, Textarea } from '../ui/Input'
 import { MoneyInput } from '../ui/MoneyInput'
 import { useRequiredFields } from '../../hooks/useRequiredFields'
+import { useDraftBaseline } from '../../hooks/useDraftBaseline'
 
 const OTHER_VENDOR_VALUE = '__other__'
 const ADD_NEW_SUPPLIER_VALUE = '__add_new_supplier__'
@@ -63,18 +64,17 @@ export function ExpenseFormDialog({
   const navigate = useNavigate()
 
   const [draft, setDraft] = useState<ExpenseDraft>(() => initialExpenseDraft())
+  const { markClean, isDirty } = useDraftBaseline<ExpenseDraft>()
 
   useEffect(() => {
     if (!open) return
     reset()
-    if (restoredDraft) {
-      setDraft(restoredDraft)
-    } else if (editing) {
-      setDraft(expenseDraftFrom(editing, suppliers))
-    } else {
-      const fresh = initialExpenseDraft()
-      setDraft(prefillVendor ? { ...fresh, vendor: prefillVendor } : fresh)
-    }
+    const fresh = initialExpenseDraft()
+    const seed = restoredDraft ?? (editing ? expenseDraftFrom(editing, suppliers) : prefillVendor ? { ...fresh, vendor: prefillVendor } : fresh)
+    setDraft(seed)
+    // A restored draft is what was typed before the supplier detour: unsaved,
+    // so it is measured against a blank form, not against itself.
+    markClean(restoredDraft ? (editing ? expenseDraftFrom(editing, suppliers) : fresh) : seed)
     // eslint-disable-next-line react-hooks/exhaustive-deps -- suppliers/prefillVendor are read once per open, not tracked live
   }, [open, editing?.id])
 
@@ -121,7 +121,7 @@ export function ExpenseFormDialog({
   }
 
   return (
-    <Dialog closeOnScrimClick={false} open={open} onClose={onClose} title={editing ? t('expenses.editTitle') : t('expenses.addTitle')}>
+    <Dialog closeOnScrimClick={false} dirty={isDirty(draft)} open={open} onClose={onClose} title={editing ? t('expenses.editTitle') : t('expenses.addTitle')}>
       <div className="space-y-4">
         <div className="grid grid-cols-2 gap-4">
           <Input label={t('expenses.dateLabel')} type="date" mono value={draft.date} onChange={(e) => set('date', e.target.value)} />

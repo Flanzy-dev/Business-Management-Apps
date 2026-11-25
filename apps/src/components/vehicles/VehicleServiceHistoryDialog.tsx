@@ -96,7 +96,7 @@ export function VehicleServiceHistoryDialog({
       <p className="text-sm text-text-primary mb-3">{vehicleLabelWithPlate(vehicle)}</p>
 
       {history.length === 0 ? (
-        <EmptyState icon={History} title={t('serviceHistory.noHistoryFound')} />
+        <EmptyState as="h3" icon={History} title={t('serviceHistory.noHistoryFound')} />
       ) : (
         <div className="max-h-[65vh] overflow-y-auto pr-1">
           <div className={`grid gap-4 mb-4 pb-4 border-b border-border-subtle ${canSeeMoney ? 'grid-cols-2' : 'grid-cols-1'}`}>

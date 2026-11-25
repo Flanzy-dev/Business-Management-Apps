@@ -18,7 +18,13 @@ interface DropdownMenuProps {
   items: DropdownMenuItem[]
   /** Custom trigger instead of the default "..." icon button — e.g. a
    *  labeled filter button. Receives the click handler to open/close the menu. */
-  trigger?: (props: { onClick: () => void; open: boolean }) => React.ReactNode
+  trigger?: (props: {
+    onClick: () => void
+    open: boolean
+    /** Spread onto the trigger button: what makes a screen reader say it
+     *  opens a menu, and whether that menu is open now. */
+    ariaProps: { 'aria-haspopup': 'menu'; 'aria-expanded': boolean }
+  }) => React.ReactNode
   /** Which edge of the trigger the menu's own edge lines up with. The default
    *  "..." button right-aligns (matches a row's trailing action icon); a
    *  wider labeled trigger usually reads better left-aligned. */
@@ -27,6 +33,10 @@ interface DropdownMenuProps {
    *  ("Actions for Budi") where a list has many identical buttons. */
   label?: string
 }
+
+// Both item roles: an action, and a pick in a single-select list (which
+// announces whether it is the chosen one).
+const ITEM_SELECTOR = '[role="menuitem"], [role="menuitemradio"]'
 
 export function DropdownMenu({ items, trigger, align = 'right', label }: DropdownMenuProps) {
   const { t } = useTranslation()
@@ -76,11 +86,11 @@ export function DropdownMenu({ items, trigger, align = 'right', label }: Dropdow
   // never reach it.
   useEffect(() => {
     if (!isOpen) return
-    dropdownRef.current?.querySelector<HTMLElement>('[role="menuitem"]')?.focus()
+    dropdownRef.current?.querySelector<HTMLElement>(ITEM_SELECTOR)?.focus()
   }, [isOpen])
 
   const handleMenuKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {
-    const menuItems = Array.from(dropdownRef.current?.querySelectorAll<HTMLElement>('[role="menuitem"]') ?? [])
+    const menuItems = Array.from(dropdownRef.current?.querySelectorAll<HTMLElement>(ITEM_SELECTOR) ?? [])
     const index = menuItems.indexOf(document.activeElement as HTMLElement)
     const last = menuItems.length - 1
     const move = (i: number) => {
@@ -110,11 +120,10 @@ export function DropdownMenu({ items, trigger, align = 'right', label }: Dropdow
         bottom: openUpward ? window.innerHeight - position.top + 4 : 'auto',
         left: position.left,
         right: position.right,
-        zIndex: 9999,
       }}
       role="menu"
       onKeyDown={handleMenuKeyDown}
-      className={`min-w-[140px] bg-surface-card border border-border-subtle rounded-radius-sm shadow-lg py-1 ${
+      className={`z-menu min-w-[140px] bg-surface-card border border-border-subtle rounded-radius-sm shadow-lg py-1 ${
         openUpward ? 'overlay-menu-enter-up' : 'overlay-menu-enter-down'
       }`}
     >
@@ -124,7 +133,8 @@ export function DropdownMenu({ items, trigger, align = 'right', label }: Dropdow
           <button
             key={index}
             type="button"
-            role="menuitem"
+            role={item.selected === undefined ? 'menuitem' : 'menuitemradio'}
+            aria-checked={item.selected === undefined ? undefined : item.selected}
             tabIndex={-1}
             onClick={() => handleItemClick(item)}
             className={`w-full px-3 py-2 coarse:py-3 text-left text-sm flex items-center gap-2 transition-colors focus-ring ${
@@ -145,7 +155,7 @@ export function DropdownMenu({ items, trigger, align = 'right', label }: Dropdow
   return (
     <div ref={buttonRef} className="relative inline-block">
       {trigger ? (
-        trigger({ onClick: handleToggle, open: isOpen })
+        trigger({ onClick: handleToggle, open: isOpen, ariaProps: { 'aria-haspopup': 'menu', 'aria-expanded': isOpen } })
       ) : (
         <button
           type="button"

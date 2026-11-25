@@ -32,11 +32,15 @@ export function CardHeader({ children, className = '' }: { children: ReactNode; 
   )
 }
 
-export function CardTitle({ children, className = '' }: { children: ReactNode; className?: string }) {
+/** A card's heading. `h2` by default: every page has one (visually hidden)
+ *  `h1`, and a card is a top-level section under it, the same level the
+ *  report tabs' own card headings use. Pass `as="h3"` for a card nested
+ *  inside another headed section. */
+export function CardTitle({ children, className = '', as: Heading = 'h2' }: { children: ReactNode; className?: string; as?: 'h2' | 'h3' | 'h4' }) {
   return (
-    <h3 className={`text-card-title text-text-primary ${className}`}>
+    <Heading className={`text-card-title text-text-primary ${className}`}>
       {children}
-    </h3>
+    </Heading>
   )
 }
 

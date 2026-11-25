@@ -4,6 +4,8 @@ import { IconButton } from './IconButton'
 import { Button } from './Button'
 import { useTranslation } from '../../lib/i18n'
 import { hasOpenDialog, isTopDialog, pushDialog, removeDialog } from '../../lib/app/dialogStack'
+import { translate } from '../../lib/i18n'
+import { useConfirmStore } from '../../store/uiStores'
 
 interface DialogProps {
   open: boolean
@@ -20,6 +22,14 @@ interface DialogProps {
    *  screen one stray tap outside would otherwise throw away everything typed.
    *  Esc, the ✕ button and Cancel still close it. */
   closeOnScrimClick?: boolean
+  /** The form holds edits not yet saved. Esc, ✕ and a scrim click then ask
+   *  "Discard your changes?" before closing, so one stray key or tap doesn't
+   *  throw away a half-filled form. (The form's own Cancel button still
+   *  closes straight away: that one is a deliberate, labelled choice.)
+   *  Work it out with useDraftBaseline. */
+  dirty?: boolean
+  /** The dialog's accessible name when it has no visible `title`. */
+  ariaLabel?: string
 }
 
 const sizeStyles = {
@@ -32,7 +42,7 @@ const sizeStyles = {
 const FOCUSABLE =
   'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
 
-export function Dialog({ open, onClose, children, title, size = 'md', animate = true, closeOnScrimClick = true }: DialogProps) {
+export function Dialog({ open, onClose, children, title, size = 'md', animate = true, closeOnScrimClick = true, dirty = false, ariaLabel }: DialogProps) {
   const titleId = useId()
   const { t } = useTranslation()
   const panelRef = useRef<HTMLDivElement>(null)
@@ -45,6 +55,20 @@ export function Dialog({ open, onClose, children, title, size = 'md', animate = 
   // would re-steal focus to the first field (see Dialog.tsx bug notes).
   const onCloseRef = useRef(onClose)
   onCloseRef.current = onClose
+  const dirtyRef = useRef(dirty)
+  dirtyRef.current = dirty
+  // Every dismissal that isn't the form's own Cancel goes through here.
+  const requestCloseRef = useRef(() => {
+    if (!dirtyRef.current) return onCloseRef.current()
+    useConfirmStore.getState().request(
+      {
+        title: translate('common.discardChangesTitle'),
+        message: translate('common.discardChangesMessage'),
+        confirmLabel: translate('common.discardChangesConfirm'),
+      },
+      () => onCloseRef.current(),
+    )
+  })
   // The element focused just before opening, read while rendering: by the time
   // the effect below runs, a field with `autoFocus` inside the dialog has
   // already taken focus, and reading it there would make that field the
@@ -75,7 +99,7 @@ export function Dialog({ open, onClose, children, title, size = 'md', animate = 
     const handleKeydown = (e: KeyboardEvent) => {
       if (!isTopDialog(token)) return
       if (e.key === 'Escape') {
-        onCloseRef.current()
+        requestCloseRef.current()
         return
       }
       // Trap Tab inside the panel.
@@ -117,12 +141,12 @@ export function Dialog({ open, onClose, children, title, size = 'md', animate = 
   if (!open) return null
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+    <div className="fixed inset-0 z-overlay flex items-center justify-center p-4">
       {/* Scrim */}
       <div
         className={`absolute inset-0${animate ? ' overlay-scrim-enter' : ''}`}
         style={{ backgroundColor: 'var(--overlay-scrim)', backdropFilter: 'blur(var(--blur-overlay))' }}
-        onClick={closeOnScrimClick ? onClose : undefined}
+        onClick={closeOnScrimClick ? () => requestCloseRef.current() : undefined}
       />
 
       {/* Panel */}
@@ -131,6 +155,7 @@ export function Dialog({ open, onClose, children, title, size = 'md', animate = 
         role="dialog"
         aria-modal="true"
         aria-labelledby={title ? titleId : undefined}
+        aria-label={title ? undefined : ariaLabel}
         tabIndex={-1}
         className={`relative w-full ${sizeStyles[size]} bg-surface-card border border-border-2 rounded-radius-lg shadow-lg max-h-[85dvh] overflow-y-auto${animate ? ' overlay-panel-enter' : ''}`}
       >
@@ -139,7 +164,7 @@ export function Dialog({ open, onClose, children, title, size = 'md', animate = 
           // footer on screen when a tablet's keyboard is up.
           <div className="sticky top-0 z-10 bg-surface-card flex items-center justify-between px-5 pt-5 pb-1">
             <h2 id={titleId} className="font-display text-lg font-[540] text-fg-1">{title}</h2>
-            <IconButton label={t('common.close')} onClick={onClose}>
+            <IconButton label={t('common.close')} onClick={() => requestCloseRef.current()}>
               <X size={18} />
             </IconButton>
           </div>

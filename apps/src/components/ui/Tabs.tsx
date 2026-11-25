@@ -12,6 +12,16 @@ interface TabsProps {
   variant?: 'underline' | 'pill'
   /** Names the set for screen readers when nothing visible does (e.g. "Period"). */
   label?: string
+  /** The id of the one element the selected tab shows (a `role="tabpanel"`).
+   *  Set it when the tabs switch content; leave it off for tabs that only
+   *  filter a list in place. */
+  panelId?: string
+}
+
+/** The id Tabs gives the tab for `value`, so a tabpanel can name it with
+ *  aria-labelledby. */
+export function tabIdFor(panelId: string, value: string): string {
+  return `${panelId}-tab-${value}`
 }
 
 function normalize(tab: TabItem): { value: string; label: string; count?: number } {
@@ -38,7 +48,7 @@ function tabClass(variant: 'underline' | 'pill', isActive: boolean): string {
   `
 }
 
-export function Tabs({ tabs, value, onChange, className = '', variant = 'underline', label }: TabsProps) {
+export function Tabs({ tabs, value, onChange, className = '', variant = 'underline', label, panelId }: TabsProps) {
   const items = tabs.map(normalize)
   const buttons = useRef<(HTMLButtonElement | null)[]>([])
 
@@ -68,6 +78,8 @@ export function Tabs({ tabs, value, onChange, className = '', variant = 'underli
             ref={(el) => { buttons.current[index] = el }}
             type="button"
             role="tab"
+            id={panelId ? tabIdFor(panelId, tab.value) : undefined}
+            aria-controls={panelId && isActive ? panelId : undefined}
             aria-selected={isActive}
             tabIndex={isActive ? 0 : -1}
             onKeyDown={(e) => onKeyDown(e, index)}

@@ -5,7 +5,9 @@ import { Check } from 'lucide-react'
 // form semantics, screen readers) but is visually hidden; a 16×16 box drawn
 // from tokens shows its state. Radio is the same control, round, with a dot.
 
-const rowClass = 'flex gap-2 cursor-pointer has-[:disabled]:opacity-45 has-[:disabled]:cursor-not-allowed'
+// `coarse:` lifts the whole label row (the tap target) to the 44px touch
+// minimum on a tablet; a mouse keeps the compact row.
+const rowClass = 'flex gap-2 cursor-pointer coarse:min-h-[44px] has-[:disabled]:opacity-45 has-[:disabled]:cursor-not-allowed'
 const sizeClass = { sm: 'text-sm text-fg-1', xs: 'text-xs text-fg-2' }
 // The box shows keyboard focus with the same --focus-ring token .focus-ring
 // gives every other control (the input itself is invisible).
@@ -27,23 +29,48 @@ interface CheckboxProps {
   /** 'xs' for fine print, like an acknowledgement under a form. */
   size?: 'sm' | 'xs'
   className?: string
+  /** Help under the box, tied to it for screen readers (Input's `hint`). */
+  hint?: string
+  /** An inline problem, e.g. from useRequiredFields; wins over `hint`, marks
+   *  the box invalid and is announced. */
+  error?: string
+  id?: string
 }
 
-export function Checkbox({ checked, onChange, children, disabled, align = 'center', size = 'sm', className = '' }: CheckboxProps) {
-  return (
-    <label className={`${rowClass} ${sizeClass[size]} ${align === 'start' ? 'items-start' : 'items-center'} ${className}`}>
+export function Checkbox({ checked, onChange, children, disabled, align = 'center', size = 'sm', className = '', hint, error, id: idProp }: CheckboxProps) {
+  const autoId = useId()
+  const id = idProp ?? autoId
+  const messageId = `${id}-message`
+  const message = error ?? hint
+  const row = (
+    <label className={`${rowClass} ${sizeClass[size]} ${align === 'start' ? 'items-start' : 'items-center'} ${message ? '' : className}`}>
       <input
+        id={id}
         type="checkbox"
         className="peer sr-only"
         checked={checked}
         disabled={disabled}
+        aria-invalid={error ? true : undefined}
+        aria-describedby={message ? messageId : undefined}
         onChange={(e) => onChange(e.target.checked, e)}
       />
-      <span aria-hidden="true" className={`${boxBase} rounded-radius-xs ${boxState(checked)} ${align === 'start' ? 'mt-0.5' : ''}`}>
+      <span
+        aria-hidden="true"
+        className={`${boxBase} rounded-radius-xs ${error && !checked ? 'bg-surface-input border-danger' : boxState(checked)} ${align === 'start' ? 'mt-0.5' : ''}`}
+      >
         {checked && <Check size={12} strokeWidth={3} className="text-fg-inverse" />}
       </span>
       <span className="min-w-0">{children}</span>
     </label>
+  )
+  if (!message) return row
+  return (
+    <div className={className}>
+      {row}
+      <p id={messageId} role={error ? 'alert' : undefined} className={`mt-1 pl-6 text-xs ${error ? 'text-danger' : 'text-fg-3'}`}>
+        {message}
+      </p>
+    </div>
   )
 }
 

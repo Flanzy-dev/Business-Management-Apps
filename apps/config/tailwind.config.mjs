@@ -9,6 +9,15 @@ export default {
   darkMode: 'class',
   theme: {
     extend: {
+      // One stacking scale for everything that floats (DESIGN_SYSTEM.md §1).
+      // A menu opens inside a dialog, so it sits above it; a toast must be
+      // readable over both; the skip link is above all when focused.
+      zIndex: {
+        overlay: '50',
+        menu: '60',
+        toast: '70',
+        skiplink: '80',
+      },
       colors: {
         // Surya Baru primitive scale (DESIGN_SYSTEM.md §1) — primary vocabulary going forward
         bg: {
