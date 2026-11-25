@@ -114,8 +114,10 @@ export function ExpenseFormDialog({
       // edit did not happen, so closing would imply it had.
       const result = onUpdate(editing.id, data)
       if (!result.ok) return showToast({ tone: 'danger', title: result.reason })
+      showToast({ tone: 'success', title: t('common.updatedToast', { name: data.description }) })
     } else {
       recordExpense(data, linkedPurchaseFrom(draft))
+      showToast({ tone: 'success', title: t('common.addedToast', { name: data.description }) })
     }
     onClose()
   }

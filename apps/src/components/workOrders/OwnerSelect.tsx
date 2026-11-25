@@ -22,6 +22,7 @@ export function OwnerSelect({
   onAddNew,
   label,
   emptyLabel,
+  error,
 }: {
   ownerType: 'customer' | 'company'
   ownerId: string
@@ -34,12 +35,15 @@ export function OwnerSelect({
   label?: string
   /** Replaces the "Select customer..." empty option, for a picker where leaving it empty is a valid answer. */
   emptyLabel?: string
+  /** Inline message under the picker, e.g. from useRequiredFields. */
+  error?: string
 }) {
   const { t } = useTranslation()
   return (
     <Select
       label={label ?? (ownerType === 'customer' ? t('workOrders.customerLabel') : t('workOrders.companyLabel'))}
       value={ownerId}
+      error={error}
       onChange={(e) => {
         const v = e.target.value
         if (v === ADD_NEW) {

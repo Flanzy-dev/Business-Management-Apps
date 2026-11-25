@@ -110,7 +110,7 @@ export default function LoginScreen() {
         ) : (
           <>
             {step === 'signIn' && notice && (
-              <p className="mb-3 text-xs text-success text-center leading-relaxed">{notice}</p>
+              <p role="status" className="mb-3 text-xs text-success text-center leading-relaxed">{notice}</p>
             )}
 
             {step === 'signIn' && <SignInForm />}

@@ -19,6 +19,8 @@ export function OwnerVehicleFields({
   ownerVehicles,
   vehicleId,
   onVehicleIdChange,
+  ownerError,
+  vehicleError,
 }: {
   ownerType: 'customer' | 'company'
   ownerId: string
@@ -28,6 +30,9 @@ export function OwnerVehicleFields({
   ownerVehicles: Vehicle[]
   vehicleId: string
   onVehicleIdChange: (id: string) => void
+  /** Inline messages under each picker, e.g. from useRequiredFields. */
+  ownerError?: string
+  vehicleError?: string
 }) {
   const { t } = useTranslation()
 
@@ -36,6 +41,8 @@ export function OwnerVehicleFields({
       <Select
         label={ownerType === 'customer' ? t('appointments.customerField') : t('appointments.companyField')}
         value={ownerId}
+        error={ownerError}
+        aria-required="true"
         onChange={(e) => onOwnerIdChange(e.target.value)}
       >
         <option value="">
@@ -48,12 +55,15 @@ export function OwnerVehicleFields({
 
       {ownerId && (
         ownerVehicles.length === 0 ? (
-          <p className="text-sm text-text-secondary">
-            {t('appointments.ownerHasNoVehicles')}{' '}
-            <a href="#/vehicles" className="text-accent hover:underline">{t('appointments.goToVehicles')}</a>
-          </p>
+          <div>
+            <p className="text-sm text-text-secondary">
+              {t('appointments.ownerHasNoVehicles')}{' '}
+              <a href="#/vehicles" className="text-accent hover:underline">{t('appointments.goToVehicles')}</a>
+            </p>
+            {vehicleError && <p role="alert" className="mt-1 text-xs text-danger">{vehicleError}</p>}
+          </div>
         ) : (
-          <Select label={t('appointments.vehicleField')} value={vehicleId} onChange={(e) => onVehicleIdChange(e.target.value)}>
+          <Select label={t('appointments.vehicleField')} value={vehicleId} error={vehicleError} aria-required="true" onChange={(e) => onVehicleIdChange(e.target.value)}>
             <option value="">{t('appointments.selectVehicle')}</option>
             {ownerVehicles.map((v) => (
               <option key={v.id} value={v.id}>

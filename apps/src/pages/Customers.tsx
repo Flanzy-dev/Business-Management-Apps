@@ -104,6 +104,7 @@ export default function Customers() {
       showToast({ tone: 'success', title: t('customers.savedToast') })
     } else {
       const created = createCustomer(data)
+      showToast({ tone: 'success', title: t('common.addedToast', { name: created.name }) })
       if (returnToOrder) {
         setReturnToOrder(false)
         setIsModalOpen(false)

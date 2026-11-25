@@ -39,8 +39,8 @@ export function StorageErrorBanner() {
   }
 
   return (
-    <div className="flex items-start gap-3 border-b border-danger bg-danger-muted px-4 py-3 text-sm">
-      <AlertTriangle size={18} className="mt-0.5 shrink-0 text-danger" />
+    <div role="alert" className="flex items-start gap-3 border-b border-danger bg-danger-muted px-4 py-3 text-sm">
+      <AlertTriangle size={18} aria-hidden="true" className="mt-0.5 shrink-0 text-danger" />
       <div className="min-w-0 flex-1">
         <p className="font-medium text-fg-1">{t(quota ? 'storageError.quotaTitle' : 'storageError.title')}</p>
         <p className="text-fg-2">{t(quota ? 'storageError.quotaMessage' : 'storageError.message')}</p>

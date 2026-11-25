@@ -10,6 +10,7 @@ import { requireAdminPassword } from '../../lib/auth/requireAdminPassword'
 import { useTranslation } from '../../lib/i18n'
 import { Button } from '../ui/Button'
 import { Input } from '../ui/Input'
+import { useRequiredFields } from '../../hooks/useRequiredFields'
 
 type TestState =
   | { status: 'idle' }
@@ -19,7 +20,9 @@ type TestState =
   // re-fetching — handleSaveWithToken doesn't require a prior test, so it
   // reads this rather than the network again.
   | { status: 'ok'; shopName: string | null }
-  | { status: 'error'; message: string }
+  // `field` is the box the message belongs under: the address when the host
+  // can't be reached, the credential when it refused it.
+  | { status: 'error'; message: string; field: 'host' | 'password' | 'token' }
 
 /**
  * The "follow another device" half of SyncCard: find the shop's host on this
@@ -61,6 +64,10 @@ export function SyncFollowerSetup({
   const [tokenInput, setTokenInput] = useState(() => readHostConfig().token ?? '')
   const [useToken, setUseToken] = useState(false)
   const [testState, setTestState] = useState<TestState>({ status: 'idle' })
+  // Blank fields are marked when a button is pressed, not by disabling it.
+  const { errors, validate, flag, clear } = useRequiredFields<'host' | 'username' | 'password'>()
+  const fieldError = (field: 'host' | 'password' | 'token') =>
+    testState.status === 'error' && testState.field === field ? testState.message : undefined
 
   const [searching, setSearching] = useState(false)
   const [found, setFound] = useState<DiscoveredHost[] | null>(null)
@@ -93,6 +100,8 @@ export function SyncFollowerSetup({
    *  is what this device will send from here on — the one login handed back,
    *  or the manually typed one. `shopName` is what SyncRoleSection's
    *  "Connected to" block will show until this device is re-paired. */
+  const busy = testState.status === 'testing'
+
   const confirmAndSwitch = (token: string | null, shopName: string | null) => {
     requestConfirm(
       { title: t('sync.switchConfirmTitle'), message: t('sync.switchConfirmMessage'), confirmLabel: t('sync.saveHostButton') },
@@ -106,9 +115,9 @@ export function SyncFollowerSetup({
   }
 
   const handleLogin = async () => {
-    if (!hostInput.trim() || !username.trim() || !password) return
+    if (busy || !validate({ host: hostInput, username, password })) return
     if (isOwnAddress(hostInput)) {
-      setTestState({ status: 'error', message: t('sync.sameHostError') })
+      setTestState({ status: 'error', message: t('sync.sameHostError'), field: 'host' })
       return
     }
     setTestState({ status: 'testing' })
@@ -119,17 +128,18 @@ export function SyncFollowerSetup({
       confirmAndSwitch(result.token, result.shopName)
     } catch (e) {
       if (e instanceof UnauthorizedError) {
-        setTestState({ status: 'error', message: t('sync.loginFailedAuth') })
+        setTestState({ status: 'error', message: t('sync.loginFailedAuth'), field: 'password' })
       } else if (e instanceof RateLimitedError) {
         setTestState({
           status: 'error',
           message: t('auth.lockScreen.tooManyAttempts', { seconds: Math.ceil(e.retryAfterMs / 1000) }),
+          field: 'password',
         })
       } else {
         // Covers both "wrong address / host down" and a host too old to have
         // /api/login at all (it 404s) — the fallback below is the way out of
         // the second case, so the message points at it.
-        setTestState({ status: 'error', message: t('sync.loginFailed') })
+        setTestState({ status: 'error', message: t('sync.loginFailed'), field: 'host' })
       }
     }
   }
@@ -137,9 +147,9 @@ export function SyncFollowerSetup({
   /** The fallback path: verify the address with the shop token instead of an
    *  account, exactly as this card did before /api/login existed. */
   const handleTestConnection = async () => {
-    if (!hostInput.trim()) return
+    if (busy || !flag({ host: !hostInput.trim() && t('common.requiredField') })) return
     if (isOwnAddress(hostInput)) {
-      setTestState({ status: 'error', message: t('sync.sameHostError') })
+      setTestState({ status: 'error', message: t('sync.sameHostError'), field: 'host' })
       return
     }
     setTestState({ status: 'testing' })
@@ -151,20 +161,26 @@ export function SyncFollowerSetup({
       // ~10s poll — this InfoResponse is already in hand.
       useUpdateStore.getState().setHostVersion(info.version ?? null)
     } catch (e) {
-      const message = e instanceof UnauthorizedError ? t('sync.testFailedAuth') : t('sync.testFailed')
-      setTestState({ status: 'error', message })
+      const unauthorized = e instanceof UnauthorizedError
+      setTestState({
+        status: 'error',
+        message: unauthorized ? t('sync.testFailedAuth') : t('sync.testFailed'),
+        field: unauthorized ? 'token' : 'host',
+      })
     }
   }
 
   const handleSaveWithToken = () => {
-    if (!hostInput.trim() || isOwnAddress(hostInput)) return
+    if (!flag({ host: !hostInput.trim() && t('common.requiredField') })) return
+    if (isOwnAddress(hostInput)) {
+      setTestState({ status: 'error', message: t('sync.sameHostError'), field: 'host' })
+      return
+    }
     // Doesn't require a prior successful test, so the name is whatever the
     // last successful test/login found (null if none was ever run) rather
     // than re-fetched here.
     confirmAndSwitch(tokenInput.trim() || null, testState.status === 'ok' ? testState.shopName : null)
   }
-
-  const busy = testState.status === 'testing'
 
   return (
     <div className="space-y-3 p-4 bg-surface-sunken rounded-radius-sm">
@@ -214,8 +230,11 @@ export function SyncFollowerSetup({
         placeholder={t('sync.hostAddressPlaceholder')}
         mono
         value={hostInput}
+        aria-required="true"
+        error={fieldError('host') ?? errors.host}
         onChange={(e) => {
           setHostInput(e.target.value)
+          clear('host')
           setTestState({ status: 'idle' })
         }}
       />
@@ -226,19 +245,19 @@ export function SyncFollowerSetup({
             label={t('sync.tokenLabel')}
             type="password"
             value={tokenInput}
+            error={fieldError('token')}
             onChange={(e) => {
               setTokenInput(e.target.value)
               setTestState({ status: 'idle' })
             }}
           />
           <div className="flex flex-wrap items-center gap-3">
-            <Button variant="secondary" size="sm" onClick={handleTestConnection} disabled={busy || !hostInput.trim()}>
+            <Button variant="secondary" size="sm" onClick={handleTestConnection} loading={busy}>
               {busy ? t('sync.statusSyncing') : t('sync.testButton')}
             </Button>
-            {testState.status === 'ok' && <span className="text-sm text-success">{t('sync.testOk')}</span>}
-            {testState.status === 'error' && <span className="text-sm text-danger">{testState.message}</span>}
+            <span role="status" className="text-sm text-success">{testState.status === 'ok' ? t('sync.testOk') : ''}</span>
           </div>
-          <Button variant="primary" size="sm" onClick={handleSaveWithToken} disabled={!hostInput.trim()}>
+          <Button variant="primary" size="sm" onClick={handleSaveWithToken}>
             {t('sync.saveHostButton')}
           </Button>
         </>
@@ -251,8 +270,11 @@ export function SyncFollowerSetup({
               autoCapitalize="none"
               autoCorrect="off"
               value={username}
+              aria-required="true"
+              error={errors.username}
               onChange={(e) => {
                 setUsername(e.target.value)
+                clear('username')
                 setTestState({ status: 'idle' })
               }}
             />
@@ -260,19 +282,16 @@ export function SyncFollowerSetup({
               label={t('sync.passwordLabel')}
               type="password"
               value={password}
+              aria-required="true"
+              error={fieldError('password') ?? errors.password}
               onChange={(e) => {
                 setPassword(e.target.value)
+                clear('password')
                 setTestState({ status: 'idle' })
               }}
             />
           </div>
-          {testState.status === 'error' && <p className="text-sm text-danger">{testState.message}</p>}
-          <Button
-            variant="primary"
-            size="sm"
-            onClick={handleLogin}
-            disabled={busy || !hostInput.trim() || !username.trim() || !password}
-          >
+          <Button variant="primary" size="sm" onClick={handleLogin} loading={busy}>
             {busy ? t('sync.statusSyncing') : t('sync.loginButton')}
           </Button>
         </>

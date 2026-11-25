@@ -2,6 +2,9 @@ import { useId, type ReactNode } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { Tabs, tabIdFor } from '../ui/Tabs'
 import { resolveTab, withTab } from '../../lib/app/navigation'
+import { hasUnsavedEdits } from '../../lib/app/unsavedEdits'
+import { useConfirmStore } from '../../store/uiStores'
+import { useTranslation } from '../../lib/i18n'
 
 export interface PageTab {
   value: string
@@ -28,6 +31,19 @@ export function TabbedPage({ tabs }: { tabs: PageTab[] }) {
   )
   const current = tabs.find((tab) => tab.value === active) ?? tabs[0]
   const panelId = useId()
+  const { t } = useTranslation()
+  const requestConfirm = useConfirmStore((s) => s.request)
+
+  // Switching tabs unmounts the section, so a half-filled on-page form
+  // (Settings' Shop details) asks first, like a dirty dialog does.
+  const switchTo = (value: string) => {
+    const go = () => setSearchParams(withTab(value))
+    if (!hasUnsavedEdits()) return go()
+    requestConfirm(
+      { title: t('common.discardChangesTitle'), message: t('common.discardChangesMessage'), confirmLabel: t('common.discardChangesConfirm'), tone: 'danger' },
+      go
+    )
+  }
 
   return (
     <div>
@@ -36,7 +52,7 @@ export function TabbedPage({ tabs }: { tabs: PageTab[] }) {
         variant="pill"
         value={active}
         panelId={panelId}
-        onChange={(value) => setSearchParams(withTab(value))}
+        onChange={switchTo}
         tabs={tabs.map(({ value, label }) => ({ value, label }))}
       />
       {/* Keyed so switching tabs starts the section fresh (its search box,

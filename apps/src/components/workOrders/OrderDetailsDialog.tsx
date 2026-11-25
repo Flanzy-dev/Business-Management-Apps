@@ -82,6 +82,7 @@ export function OrderDetailsDialog({ open, order, onClose }: { open: boolean; or
       showToast({ tone: 'danger', title: result.reason })
       return
     }
+    showToast({ tone: 'success', title: t('workOrders.detailsSavedToast') })
     onClose()
   }
 

@@ -56,13 +56,16 @@ export default function Technicians() {
 
   const handleToggleActive = (worker: Worker) => {
     updateWorker(worker.id, { isActive: !worker.isActive })
+    showToast({ tone: 'success', title: t(worker.isActive ? 'technicians.deactivatedToast' : 'technicians.activatedToast', { name: worker.name }) })
   }
 
   const handleSave = (data: Omit<Worker, 'id' | 'createdAt'>) => {
     if (editingWorker) {
       updateWorker(editingWorker.id, data)
+      showToast({ tone: 'success', title: t('common.updatedToast', { name: data.name }) })
     } else {
       addWorker(data)
+      showToast({ tone: 'success', title: t('common.addedToast', { name: data.name }) })
     }
     setIsModalOpen(false)
   }

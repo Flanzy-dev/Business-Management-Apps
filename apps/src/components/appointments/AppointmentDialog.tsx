@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useState, type FormEvent } from 'react'
 import { useAppointmentStore } from '../../store/appointmentStore'
 import { useCustomerStore } from '../../store/customerStore'
 import { useCompanyStore } from '../../store/companyStore'
@@ -14,11 +14,7 @@ import { OwnerVehicleFields } from './OwnerVehicleFields'
 import { vehiclesOf } from '../../lib/vehicles/vehicleOwner'
 import { Checkbox } from '../ui/Checkbox'
 import { useDraftBaseline } from '../../hooks/useDraftBaseline'
-
-const DRAFT_ERROR_KEYS: Record<'vehicleRequired' | 'invalidDate', string> = {
-  vehicleRequired: 'appointments.vehicleRequired',
-  invalidDate: 'appointments.dateField',
-}
+import { useRequiredFields } from '../../hooks/useRequiredFields'
 
 /**
  * Creates a scheduled appointment or a walk-in queue entry — replaces the
@@ -50,12 +46,14 @@ export function AppointmentDialog({
   // Reset every time the dialog (re)opens — including flipping the walk-in
   // default to match which button was pressed.
   const { markClean, isDirty } = useDraftBaseline<AppointmentDraft>()
+  const { errors, flag, clear, reset } = useRequiredFields<'owner' | 'vehicle' | 'date'>()
   useEffect(() => {
     if (!open) return
     const seed = initialAppointmentDraft(walkInDefault)
     setDraft(seed)
     markClean(seed)
-  }, [open, walkInDefault, markClean])
+    reset()
+  }, [open, walkInDefault, markClean, reset])
 
   const ownerVehicles = useMemo(
     () =>
@@ -63,10 +61,13 @@ export function AppointmentDialog({
     [vehicles, draft.ownerType, draft.ownerId],
   )
 
-  const handleCreate = () => {
+  const handleCreate = (e: FormEvent) => {
+    e.preventDefault()
     const result = validateAppointmentDraft(draft)
     if (!result.ok) {
-      showToast({ tone: 'danger', title: t(DRAFT_ERROR_KEYS[result.error]) })
+      if (result.error === 'invalidDate') flag({ date: t('appointments.invalidDateError') })
+      else if (!draft.ownerId) flag({ owner: t('common.requiredField') })
+      else flag({ vehicle: t('appointments.vehicleRequired') })
       return
     }
     addAppointment(appointmentDraftToData(draft, result.scheduledAt))
@@ -84,6 +85,8 @@ export function AppointmentDialog({
       onClose={onClose}
       title={draft.isWalkIn ? t('appointments.dialogTitleWalkIn') : t('appointments.dialogTitleScheduled')}
     >
+      {/* A form so Enter books it, like every other create dialog. */}
+      <form onSubmit={handleCreate}>
       <div className="space-y-4">
         <Checkbox checked={draft.isWalkIn} onChange={(checked) => patch({ isWalkIn: checked })}>
           {t('appointments.walkInToggle')}
@@ -100,17 +103,19 @@ export function AppointmentDialog({
         <OwnerVehicleFields
           ownerType={draft.ownerType}
           ownerId={draft.ownerId}
-          onOwnerIdChange={(id) => patch({ ownerId: id, vehicleId: '' })}
+          onOwnerIdChange={(id) => { patch({ ownerId: id, vehicleId: '' }); clear('owner'); clear('vehicle') }}
           customers={customers}
           companies={companies}
           ownerVehicles={ownerVehicles}
           vehicleId={draft.vehicleId}
-          onVehicleIdChange={(id) => patch({ vehicleId: id })}
+          onVehicleIdChange={(id) => { patch({ vehicleId: id }); clear('vehicle') }}
+          ownerError={errors.owner}
+          vehicleError={errors.vehicle}
         />
 
         {!draft.isWalkIn && (
           <div className="grid grid-cols-2 gap-3">
-            <Input label={t('appointments.dateField')} type="date" value={draft.date} onChange={(e) => patch({ date: e.target.value })} />
+            <Input label={t('appointments.dateField')} type="date" value={draft.date} error={errors.date} aria-required="true" onChange={(e) => { patch({ date: e.target.value }); clear('date') }} />
             <Input label={t('appointments.timeField')} type="time" value={draft.time} onChange={(e) => patch({ time: e.target.value })} />
           </div>
         )}
@@ -141,10 +146,11 @@ export function AppointmentDialog({
 
       <DialogFooter>
         <Button variant="ghost" type="button" onClick={onClose}>{t('common.cancel')}</Button>
-        <Button variant="primary" onClick={handleCreate} disabled={!draft.vehicleId}>
+        <Button variant="primary" type="submit">
           {draft.isWalkIn ? t('appointments.addToQueueButton') : t('appointments.createButton')}
         </Button>
       </DialogFooter>
+      </form>
     </Dialog>
   )
 }

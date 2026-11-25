@@ -1,13 +1,14 @@
-import { useState } from 'react'
+import { useRef, useState, type FormEvent } from 'react'
 import { HardHat } from 'lucide-react'
 import { useSecurityStore } from '../../store/securityStore'
 import { useToastStore, useConfirmStore } from '../../store/uiStores'
 import { requireAdminPassword } from '../../lib/auth/requireAdminPassword'
-import { hashPassword, MIN_PASSWORD_LENGTH, validateNewPassword } from '../../lib/auth/password'
+import { hashPassword, NEW_PASSWORD_FIELD_ORDER, type NewPasswordField } from '../../lib/auth/password'
+import { newPasswordMessages } from '../../lib/auth/newPasswordMessages'
 import { usernameTakenBy } from '../../lib/auth/username'
 import { useTranslation } from '../../lib/i18n'
 import { Button } from '../ui/Button'
-import { CredentialFields } from '../auth/CredentialFields'
+import { CredentialFields, type CredentialFieldsHandle } from '../auth/CredentialFields'
 
 /**
  * The worker-account half of SecurityCard, mirroring AdminPasswordSection's
@@ -35,7 +36,9 @@ export function WorkerAccountSection() {
   const [usernameInput, setUsernameInput] = useState('')
   const [newPassword, setNewPassword] = useState('')
   const [confirmNewPassword, setConfirmNewPassword] = useState('')
-  const [error, setError] = useState<string | null>(null)
+  const [fieldErrors, setFieldErrors] = useState<Partial<Record<NewPasswordField, string>>>({})
+  const [saving, setSaving] = useState(false)
+  const fieldsRef = useRef<CredentialFieldsHandle>(null)
 
   const isSet = !!security.workerPasswordHash
 
@@ -48,37 +51,31 @@ export function WorkerAccountSection() {
     setUsernameInput(security.workerUsername ?? '')
     setNewPassword('')
     setConfirmNewPassword('')
-    setError(null)
+    setFieldErrors({})
     setShowForm(true)
   }
 
-  const handleSave = async () => {
-    const validationError = validateNewPassword({
-      username: usernameInput,
-      password: newPassword,
-      confirmPassword: confirmNewPassword,
-    })
-    if (validationError === 'usernameRequired') {
-      setError(t('auth.lockScreen.usernameRequired'))
-      return
-    }
-    if (validationError === 'tooShort') {
-      setError(t('auth.lockScreen.tooShort', { count: MIN_PASSWORD_LENGTH }))
-      return
-    }
-    if (validationError === 'mismatch') {
-      setError(t('auth.lockScreen.mismatch'))
-      return
-    }
+  const handleSave = async (e: FormEvent) => {
+    e.preventDefault()
+    if (saving) return
+    // Each message under the field it is about, not all of them under Confirm.
+    const messages = newPasswordMessages({ username: usernameInput, password: newPassword, confirmPassword: confirmNewPassword }, t)
     // Guarded because both accounts are matched by name at sign-in
     // (authStore's signIn, and the server's own /api/login): two accounts
     // sharing a username would make the worker one permanently unreachable,
     // since admin is tried first.
-    if (usernameTakenBy(usernameInput, security.adminUsername)) {
-      setError(t('auth.security.workerNameTakenError'))
+    if (!messages.username && usernameTakenBy(usernameInput, security.adminUsername)) {
+      messages.username = t('auth.security.workerNameTakenError')
+    }
+    setFieldErrors(messages)
+    const firstBad = NEW_PASSWORD_FIELD_ORDER.find((field) => messages[field])
+    if (firstBad) {
+      fieldsRef.current?.focus(firstBad)
       return
     }
+    setSaving(true)
     setWorkerAccount(usernameInput.trim(), await hashPassword(newPassword))
+    setSaving(false)
     setShowForm(false)
     showToast({ tone: 'success', title: t('auth.security.workerAccountSavedToast') })
   }
@@ -101,9 +98,9 @@ export function WorkerAccountSection() {
 
   return (
     <div>
-      <label className="block text-2xs uppercase font-semibold tracking-wide text-fg-3 mb-1.5">
+      <p className="block text-2xs uppercase font-semibold tracking-wide text-fg-3 mb-1.5">
         {t('auth.security.workerAccountLabel')}
-      </label>
+      </p>
       {!showForm ? (
         <>
           <div className="flex flex-wrap items-center gap-3">
@@ -124,8 +121,10 @@ export function WorkerAccountSection() {
           <p className="mt-1 text-xs text-fg-3">{t('auth.security.workerAccountHint')}</p>
         </>
       ) : (
-        <div className="max-w-sm space-y-3">
+        // A form so Enter saves.
+        <form onSubmit={handleSave} className="max-w-sm space-y-3">
           <CredentialFields
+            ref={fieldsRef}
             username={usernameInput}
             onUsernameChange={setUsernameInput}
             password={newPassword}
@@ -133,24 +132,19 @@ export function WorkerAccountSection() {
             confirmPassword={confirmNewPassword}
             onConfirmPasswordChange={setConfirmNewPassword}
             autoFocusUsername
-            // No revealToggle, no passwordHint — matches this form's
-            // original shape exactly, unlike the login screen's two forms.
-            // A single submit-time string, attributed to confirmPassword
-            // regardless of which rule actually failed — reproducing this
-            // form's pre-existing (if slightly rough) behavior verbatim
-            // rather than fixing the attribution as a side effect of this
-            // extraction.
-            errors={{ confirmPassword: error ?? undefined }}
+            // No revealToggle, no passwordHint: this form's original shape,
+            // unlike the login screen's two forms.
+            errors={fieldErrors}
           />
           <div className="flex gap-2">
-            <Button variant="primary" size="sm" onClick={handleSave}>
+            <Button type="submit" variant="primary" size="sm" loading={saving}>
               {t('settings.saveButton')}
             </Button>
             <Button variant="ghost" size="sm" onClick={() => setShowForm(false)}>
               {t('common.cancel')}
             </Button>
           </div>
-        </div>
+        </form>
       )}
     </div>
   )

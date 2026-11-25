@@ -132,9 +132,10 @@ const WHOLE_NUMBER = /^\d+$/
  *
  * `errors` maps a field to an i18n key, and only for a value that is typed but
  * wrong; an empty field blocks saving (`ok` stays false) without being
- * shouted at before the user has had a chance to fill it in.
+ * shouted at before the user has had a chance to fill it in. Once they have
+ * pressed Save, `requireFilled` marks the empty ones too.
  */
-export function validateScheduleDraft(draft: ScheduleRuleDraft): {
+export function validateScheduleDraft(draft: ScheduleRuleDraft, { requireFilled = false }: { requireFilled?: boolean } = {}): {
   ok: boolean
   errors: Partial<Record<ScheduleDraftField, string>>
 } {
@@ -144,8 +145,10 @@ export function validateScheduleDraft(draft: ScheduleRuleDraft): {
   let ok = true
 
   const check = (field: ScheduleDraftField, value: string, valid: boolean, errorKey: string) => {
-    if (value === '') ok = false
-    else if (!valid) {
+    if (value === '') {
+      ok = false
+      if (requireFilled) errors[field] = 'common.requiredField'
+    } else if (!valid) {
       ok = false
       errors[field] = errorKey
     }

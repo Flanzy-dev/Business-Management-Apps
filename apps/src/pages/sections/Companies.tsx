@@ -90,8 +90,10 @@ export default function Companies() {
     if (editingCompany) {
       // Store write + activity log as one step — see src/lib/ops/entityOps.ts.
       updateCompanyLogged(editingCompany.id, data)
+      showToast({ tone: 'success', title: t('common.updatedToast', { name: data.companyName }) })
     } else {
       const created = createCompany(data)
+      showToast({ tone: 'success', title: t('common.addedToast', { name: created.companyName }) })
       if (returnToOrder) {
         setReturnToOrder(false)
         setIsModalOpen(false)
@@ -139,8 +141,10 @@ export default function Companies() {
     if (driverCompanyId) {
       if (editingDriver) {
         updateDriver(driverCompanyId, editingDriver.id, data)
+        showToast({ tone: 'success', title: t('common.updatedToast', { name: data.name }) })
       } else {
         const created = addDriver(driverCompanyId, data)
+        showToast({ tone: 'success', title: t('common.addedToast', { name: created.name }) })
         if (driverReturnToOrder) {
           setDriverReturnToOrder(false)
           setIsDriverModalOpen(false)

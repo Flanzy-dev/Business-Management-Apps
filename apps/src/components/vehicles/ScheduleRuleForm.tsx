@@ -23,7 +23,7 @@ export function ScheduleRuleForm({
   set,
   prefilledFrom,
   currentMileage,
-  saveDisabled,
+  showMissing,
   onSave,
   bordered,
 }: {
@@ -35,7 +35,8 @@ export function ScheduleRuleForm({
   set: <K extends keyof ScheduleRuleDraft>(key: K, value: ScheduleRuleDraft[K]) => void
   prefilledFrom: SchedulePrefill | null
   currentMileage: number | null
-  saveDisabled: boolean
+  /** Save has been pressed with blanks left: mark them too, not only wrong values. */
+  showMissing: boolean
   onSave: () => void
   bordered: boolean
 }) {
@@ -46,7 +47,7 @@ export function ScheduleRuleForm({
   useEffect(() => {
     if (selectedItemTypeId) formRef.current?.scrollIntoView({ block: 'nearest' })
   }, [selectedItemTypeId])
-  const errors = validateScheduleDraft(draft).errors
+  const errors = validateScheduleDraft(draft, { requireFilled: showMissing }).errors
   const preview = previewScheduleDraft(draft)
   const previewWhen = preview ? formatDueLine({ ...preview, itemTypeIds: [] }, () => '').when : ''
 
@@ -76,7 +77,16 @@ export function ScheduleRuleForm({
           <div className="mt-4 flex justify-end">
             {/* Saves immediately, independent of the vehicle form's own
              *  Save/Cancel — same behavior the standalone dialog had. */}
-            <Button variant="secondary" type="button" onClick={onSave} disabled={saveDisabled}>
+            {/* Enabled while incomplete: pressing it marks what's missing (DESIGN_SYSTEM §7). */}
+            <Button
+              variant="secondary"
+              type="button"
+              onClick={() => {
+                onSave()
+                // After React commits the marks: focus the first one, like useRequiredFields.
+                requestAnimationFrame(() => formRef.current?.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus())
+              }}
+            >
               {t('common.save')}
             </Button>
           </div>

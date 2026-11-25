@@ -62,12 +62,15 @@ export default function Suppliers() {
   }
 
   const handleSave = () => {
-    if (!validateSupplierDraft(draft).ok) return showToast({ tone: 'danger', title: t('suppliers.nameRequired') })
+    // The dialog has already marked a blank name inline; this only guards the write.
+    if (!validateSupplierDraft(draft).ok) return
 
     if (editing) {
       updateSupplier(editing.id, draft)
+      showToast({ tone: 'success', title: t('common.updatedToast', { name: draft.name.trim() }) })
     } else {
       const created = addSupplier(draft)
+      showToast({ tone: 'success', title: t('common.addedToast', { name: created.name }) })
       if (returnToExpense) {
         setReturnToExpense(false)
         closeModal()
@@ -86,13 +89,11 @@ export default function Suppliers() {
       },
       () => {
         const { detachedProducts } = deleteSupplierDetaching(id)
-        if (detachedProducts > 0) {
-          showToast({
-            tone: 'neutral',
-            title: t('suppliers.deletedTitle'),
-            description: tc('suppliers.detachedProducts', detachedProducts),
-          })
-        }
+        showToast({
+          tone: 'success',
+          title: t('suppliers.deletedTitle'),
+          ...(detachedProducts > 0 ? { description: tc('suppliers.detachedProducts', detachedProducts) } : {}),
+        })
       }
     )
   }

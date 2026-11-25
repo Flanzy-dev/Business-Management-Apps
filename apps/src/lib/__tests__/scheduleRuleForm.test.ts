@@ -253,6 +253,13 @@ describe('validateScheduleDraft values', () => {
     expect(result.errors).toEqual({})
   })
 
+  it('marks every empty field once Save has been pressed', () => {
+    const result = validateScheduleDraft(km({ intervalKm: '', baseOdometer: '' }), { requireFilled: true })
+    expect(result.ok).toBe(false)
+    expect(result.errors).toEqual({ intervalKm: 'common.requiredField', baseOdometer: 'common.requiredField' })
+    expect(validateScheduleDraft(km({ intervalKm: '0' }), { requireFilled: true }).errors.intervalKm).toBe('vehicles.errIntervalInvalid')
+  })
+
   it('accepts an odometer of 0 but rejects a negative or fractional one', () => {
     expect(validateScheduleDraft(km({ baseOdometer: '0' })).ok).toBe(true)
     expect(validateScheduleDraft(km({ baseOdometer: '-1' })).errors.baseOdometer).toBe('vehicles.errOdometerInvalid')

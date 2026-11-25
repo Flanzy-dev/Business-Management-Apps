@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { Plus, Wrench } from 'lucide-react'
 import { useServiceCatalogStore, ServiceCatalogItem } from '../../store/serviceCatalogStore'
 import { useServiceItemTypeStore } from '../../store/serviceItemTypeStore'
-import { useConfirmStore } from '../../store/uiStores'
+import { useConfirmStore, useToastStore } from '../../store/uiStores'
 import { rowEditOnDoubleClick } from '../../lib/app/rowInteraction'
 import { serviceItemTypeLabel, serviceIntervalLabel, serviceCatalogLabel } from '../../lib/format/entities'
 import { formatCurrency } from '../../lib/format/numbers'
@@ -35,6 +35,7 @@ export function ServiceCatalogTable({
   const deleteService = useServiceCatalogStore(s => s.deleteService)
   const serviceItemTypes = useServiceItemTypeStore(s => s.serviceItemTypes)
   const requestConfirm = useConfirmStore(s => s.request)
+  const showToast = useToastStore(s => s.show)
 
   const [editing, setEditing] = useState<ServiceCatalogItem | null>(null)
 
@@ -54,7 +55,10 @@ export function ServiceCatalogTable({
         title: t('inventory.serviceDeleteConfirmTitle'),
         message: t('inventory.serviceDeleteConfirmMessage', { service: serviceCatalogLabel(service.name) }),
       },
-      () => deleteService(service.id)
+      () => {
+        deleteService(service.id)
+        showToast({ tone: 'success', title: t('common.deletedToast', { name: serviceCatalogLabel(service.name) }) })
+      }
     )
   }
 

@@ -7,6 +7,8 @@ import { useTranslation } from '../../lib/i18n'
 import { Dialog, DialogFooter } from '../ui/Dialog'
 import { Input } from '../ui/Input'
 import { Button } from '../ui/Button'
+import { useToastStore } from '../../store/uiStores'
+import { formatNumber } from '../../lib/format/numbers'
 
 /**
  * Correct a product flagged with negative derived stock — see
@@ -26,6 +28,7 @@ export function ReconcileStockDialog({
 }) {
   const { t } = useTranslation()
   const [counted, setCounted] = useState('0')
+  const showToast = useToastStore((s) => s.show)
 
   useEffect(() => {
     if (open) setCounted('0')
@@ -33,7 +36,9 @@ export function ReconcileStockDialog({
 
   const handleConfirm = () => {
     if (!product) return
-    reconcileStock(product.id, parseQty(counted))
+    const qty = parseQty(counted)
+    reconcileStock(product.id, qty)
+    showToast({ tone: 'success', title: t('inventory.stockAddedToast', { name: product.name, qty: formatNumber(qty), unit: unitLabel(product.unit) }) })
     onClose()
   }
 

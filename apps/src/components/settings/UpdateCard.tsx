@@ -25,6 +25,7 @@ export function UpdateCard() {
   const { t } = useTranslation()
   const update = useUpdateStore((s) => s.update)
   const [checking, setChecking] = useState(false)
+  const [installing, setInstalling] = useState(false)
   const [autoCheck, setAutoCheck] = useState(isAutoCheckEnabled)
 
   if (!canAutoUpdate()) return null
@@ -40,8 +41,14 @@ export function UpdateCard() {
 
   const handleInstall = async () => {
     if (!isRestartRequired(update)) return // guards the version access below; button only renders in this state anyway
+    if (installing) return
     if (!(await requireAdminPassword(t('auth.reauth.reasonInstallUpdate', { version: update.version })))) return
-    await installUpdate()
+    setInstalling(true)
+    try {
+      await installUpdate()
+    } finally {
+      setInstalling(false)
+    }
   }
 
   const handleToggleAutoCheck = (checked: boolean) => {
@@ -90,15 +97,16 @@ export function UpdateCard() {
             </Button>
 
             {isRestartRequired(update) && (
-              <Button variant="primary" size="sm" icon={RotateCw} onClick={handleInstall}>
+              <Button variant="primary" size="sm" icon={RotateCw} onClick={handleInstall} loading={installing}>
                 {t('update.restartButton')}
               </Button>
             )}
           </div>
 
-          {statusLine && (
-            <p className={`text-caption ${update.status === 'error' ? 'text-danger' : ''}`}>{statusLine}</p>
-          )}
+          {/* Always mounted so a check's result is announced when it lands. */}
+          <p role="status" className={`text-caption ${update.status === 'error' ? 'text-danger' : ''} ${statusLine ? '' : 'sr-only'}`}>
+            {statusLine}
+          </p>
 
           <Checkbox className="w-fit pt-2 border-t border-border-1" checked={autoCheck} onChange={handleToggleAutoCheck}>
             {t('update.autoCheckLabel')}

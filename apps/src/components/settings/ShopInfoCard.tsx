@@ -1,8 +1,10 @@
-import { useState, useEffect } from 'react'
-import { Check } from 'lucide-react'
+import { useState, useEffect, useRef } from 'react'
 import { useSettingsStore } from '../../store/settingsStore'
 import { initialSettingsDraft, settingsDraftToData, type SettingsDraft } from '../../lib/app/settingsForm'
 import { useTranslation } from '../../lib/i18n'
+import { useToastStore } from '../../store/uiStores'
+import { sameDraft } from '../../lib/app/formDraft'
+import { useUnsavedEdits } from '../../hooks/useUnsavedEdits'
 import { Button } from '../ui/Button'
 import { Input, Select, Textarea } from '../ui/Input'
 import { Card, CardHeader, CardTitle, CardContent } from '../ui/Card'
@@ -19,21 +21,25 @@ export function ShopInfoCard() {
   const { t } = useTranslation()
   const { settings, updateSettings } = useSettingsStore()
   const [draft, setDraft] = useState<SettingsDraft>(() => initialSettingsDraft(settings))
-  const [saved, setSaved] = useState(false)
-
-  // A remote sync can land new settings while this page is open — reset the
-  // draft to match whenever that happens, same as the store itself does.
+  const showToast = useToastStore((s) => s.show)
+  // What the form last matched in the store. A remote sync landing new
+  // settings while this page is open refreshes the form, but only while
+  // nothing has been typed into it: a sync used to wipe a half-typed edit.
+  const baselineRef = useRef(draft)
   useEffect(() => {
-    setDraft(initialSettingsDraft(settings))
+    const next = initialSettingsDraft(settings)
+    const previous = baselineRef.current
+    baselineRef.current = next
+    setDraft((d) => (sameDraft(d, previous) ? next : d))
   }, [settings])
+  useUnsavedEdits(!sameDraft(draft, baselineRef.current))
 
   const set = <K extends keyof SettingsDraft>(key: K, value: SettingsDraft[K]) =>
     setDraft((d) => ({ ...d, [key]: value }))
 
   const handleSave = () => {
     updateSettings(settingsDraftToData(draft))
-    setSaved(true)
-    setTimeout(() => setSaved(false), 2000)
+    showToast({ tone: 'success', title: t('settings.shopInfoSavedToast') })
   }
 
   return (
@@ -123,8 +129,8 @@ export function ShopInfoCard() {
             <p className="mt-1 text-xs text-fg-3">{t('settings.receiptAutoPrintHint')}</p>
           </div>
 
-          <Button variant="primary" icon={saved ? Check : undefined} onClick={handleSave}>
-            {saved ? t('settings.savedButton') : t('settings.saveButton')}
+          <Button variant="primary" onClick={handleSave}>
+            {t('settings.saveButton')}
           </Button>
         </div>
       </CardContent>

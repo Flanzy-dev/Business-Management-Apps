@@ -2,7 +2,7 @@
 // as valid, and how the fields become a Vehicle all live in
 // src/lib/vehicles/vehicleForm.ts, where they're testable (this component body isn't —
 // see that module's header).
-import { useState } from 'react'
+import { useId, useState } from 'react'
 import { ChevronDown } from 'lucide-react'
 import { Vehicle, useVehicleStore } from '../../store/vehicleStore'
 import { useServiceItemTypeStore } from '../../store/serviceItemTypeStore'
@@ -91,6 +91,7 @@ export function VehicleModal({
   const [vinError, setVinError] = useState<string | undefined>()
   const [plateError, setPlateError] = useState<string | undefined>()
   const [duplicateOf, setDuplicateOf] = useState<Vehicle | undefined>()
+  const duplicateMessageId = useId()
   const [oilIntervalError, setOilIntervalError] = useState<string | undefined>()
   const [showMore, setShowMore] = useState(false)
   // Forced open while a field inside it has an error, so a failed save
@@ -212,10 +213,13 @@ export function VehicleModal({
                 onChange={(e) => handlePlateChange(e.target.value)}
                 placeholder="B 1234 XYZ"
                 error={plateError}
+                // The duplicate-plate line sits below the row (it carries a
+                // button), so it is tied to this field by id instead.
+                aria-describedby={duplicateOf ? duplicateMessageId : undefined}
               />
               <Input label={t('vehicles.currentMileageLabel')} type="number" mono value={draft.currentMileage} onChange={(e) => set('currentMileage', e.target.value)} placeholder="50000" />
               {duplicateOf && (
-                <p className="col-span-2 text-xs text-danger">
+                <p id={duplicateMessageId} role="alert" className="col-span-2 text-xs text-danger">
                   {t('vehicles.duplicatePlateError', {
                     plate: duplicateOf.licensePlate,
                     owner: ownerName(duplicateOf, customers, companies),

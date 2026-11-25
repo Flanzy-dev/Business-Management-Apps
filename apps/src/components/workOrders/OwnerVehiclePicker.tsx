@@ -17,28 +17,37 @@ export function OwnerVehiclePicker({
   vehicleId,
   onSelectVehicle,
   onAddNew,
+  error,
 }: {
   ownerType: 'customer' | 'company'
   ownerVehicles: Vehicle[]
   vehicleId: string
   onSelectVehicle: (vehicleId: string) => void
   onAddNew: () => void
+  /** Inline message under the picker, e.g. from useRequiredFields. */
+  error?: string
 }) {
   const { t } = useTranslation()
   return (
     <div>
-      <label className="block text-2xs uppercase font-semibold tracking-wide text-fg-3 mb-1.5">{t('workOrders.vehicleLabel')}</label>
       {ownerVehicles.length === 0 ? (
-        <div className="flex items-center gap-3">
-          <p className="text-text-secondary text-sm">
-            {ownerType === 'customer' ? t('workOrders.noVehiclesForCustomer') : t('workOrders.noVehiclesForCompany')}
-          </p>
-          <Button variant="link" size="inline" onClick={onAddNew}>
-            {t('workOrders.addNewVehicle')}
-          </Button>
-        </div>
+        <>
+          <p className="block text-2xs uppercase font-semibold tracking-wide text-fg-3 mb-1.5">{t('workOrders.vehicleLabel')}</p>
+          <div className="flex items-center gap-3">
+            <p className="text-text-secondary text-sm">
+              {ownerType === 'customer' ? t('workOrders.noVehiclesForCustomer') : t('workOrders.noVehiclesForCompany')}
+            </p>
+            <Button variant="link" size="inline" onClick={onAddNew}>
+              {t('workOrders.addNewVehicle')}
+            </Button>
+          </div>
+          {error && <p role="alert" className="mt-1 text-xs text-danger">{error}</p>}
+        </>
       ) : (
         <Select
+          label={t('workOrders.vehicleLabel')}
+          error={error}
+          aria-required="true"
           value={vehicleId}
           onChange={(e) => {
             const v = e.target.value

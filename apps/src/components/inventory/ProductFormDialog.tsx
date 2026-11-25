@@ -109,9 +109,11 @@ export function ProductFormDialog({
       // one path that keeps a matching stock-ledger movement, so editing
       // other fields here must never let stock drift.
       updateProduct(product.id, data)
+      showToast({ tone: 'success', title: t('common.updatedToast', { name: data.name }) })
     } else {
       const purchase = initialPurchase(draft.recordInitialExpense, incomingQty, data.costPrice, getSupplierName(data.supplierId), data.name)
       createProduct(data, incomingQty, purchase)
+      showToast({ tone: 'success', title: t('common.addedToast', { name: data.name }) })
     }
     onClose()
   }

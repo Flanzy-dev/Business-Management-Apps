@@ -17,6 +17,7 @@ import { MoneyInput } from '../ui/MoneyInput'
 import { useRequiredFields } from '../../hooks/useRequiredFields'
 import { RadioGroup } from '../ui/Checkbox'
 import { useDraftBaseline } from '../../hooks/useDraftBaseline'
+import { useToastStore } from '../../store/uiStores'
 
 const INTERVAL_AXIS_I18N_KEYS: Record<IntervalAxis, string> = {
   none: 'common.intervalAxisNone',
@@ -60,6 +61,7 @@ export function ServiceFormDialog({
   }, [open, editing?.id])
 
   const { errors, validate, clear, reset } = useRequiredFields<'name'>()
+  const showToast = useToastStore((s) => s.show)
   const set = <K extends keyof ServiceCatalogDraft>(key: K, value: ServiceCatalogDraft[K]) => {
     setDraft((d) => ({ ...d, [key]: value }))
     if (key === 'name') clear('name')
@@ -71,6 +73,7 @@ export function ServiceFormDialog({
     const data = catalogDraftToData(draft)
     if (editing) updateService(editing.id, data)
     else addService(data)
+    showToast({ tone: 'success', title: t(editing ? 'common.updatedToast' : 'common.addedToast', { name: serviceCatalogLabel(data.name) }) })
     onClose()
   }
 

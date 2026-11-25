@@ -6,12 +6,10 @@ export function LineItemDialogFooter({
   mode,
   onRemove,
   onClose,
-  onSave,
 }: {
   mode: 'custom' | 'edit'
   onRemove?: () => void
   onClose: () => void
-  onSave: () => void
 }) {
   const { t } = useTranslation()
 
@@ -25,7 +23,8 @@ export function LineItemDialogFooter({
       <Button variant="ghost" type="button" onClick={onClose}>
         {t('common.cancel')}
       </Button>
-      <Button variant="primary" onClick={onSave}>
+      {/* Submits the dialog's form, so Enter in any field saves too. */}
+      <Button variant="primary" type="submit">
         {mode === 'custom' ? t('common.add') : t('common.save')}
       </Button>
     </DialogFooter>

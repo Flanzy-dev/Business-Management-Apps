@@ -30,6 +30,7 @@ import { OdometerAtArrivalField } from './OdometerAtArrivalField'
 import { DriverPicker } from './DriverPicker'
 import { AddCustomerStepDialog } from './AddCustomerStepDialog'
 import { defaultVehicleOf, ownerOf, vehiclesOf } from '../../lib/vehicles/vehicleOwner'
+import { useRequiredFields } from '../../hooks/useRequiredFields'
 
 /**
  * Only ever opened via the `?new=1` query param (see components/layout/Layout.tsx's
@@ -46,6 +47,9 @@ export function NewWorkOrderDialog({ onCreated }: { onCreated: (workOrderId: str
   const vehicles = useVehicleStore(s => s.vehicles)
   const getActiveWorkers = useWorkerStore(s => s.getActiveWorkers)
   const showToast = useToastStore(s => s.show)
+  // A service order needs a car: a submit without one marks the picker that's
+  // missing (the owner, or that owner's vehicle) instead of a toast.
+  const { errors, flag, reset: resetErrors } = useRequiredFields<'owner' | 'vehicle'>()
 
   const [searchParams, setSearchParams] = useSearchParams()
   const navigate = useNavigate()
@@ -137,6 +141,7 @@ export function NewWorkOrderDialog({ onCreated }: { onCreated: (workOrderId: str
     const params = parseNewOrderParams(searchParams)
     if (!params.open) return
     resetForm()
+    resetErrors()
     // Preselect the owner when returning from an inline add-customer/company flow.
     if (params.ownerType) {
       setOwnerType(params.ownerType)
@@ -147,7 +152,7 @@ export function NewWorkOrderDialog({ onCreated }: { onCreated: (workOrderId: str
     if (params.autoAddOverdue) setAutoAddOverdue(true)
     setOpen(true)
     setSearchParams({}, { replace: true })
-  }, [searchParams, setSearchParams])
+  }, [searchParams, setSearchParams, resetErrors])
 
   // Prefill the odometer from whatever the vehicle already has on file every
   // time the selected vehicle changes — owner pick, Quick Find, the url params
@@ -218,6 +223,10 @@ export function NewWorkOrderDialog({ onCreated }: { onCreated: (workOrderId: str
 
   const handleCreate = (e?: FormEvent) => {
     e?.preventDefault()
+    if (!isSale && !vehicleId) {
+      flag(ownerId ? { vehicle: t('workOrders.pleaseSelectVehicle') } : { owner: t('workOrders.pickOwnerFirstError') })
+      return
+    }
     const result = createOrder(
       {
         vehicleId,
@@ -298,6 +307,7 @@ export function NewWorkOrderDialog({ onCreated }: { onCreated: (workOrderId: str
           companies={companies}
           label={isSale ? t('workOrders.saleCustomerOptionalLabel') : undefined}
           emptyLabel={isSale ? t('workOrders.saleWalkInOption') : undefined}
+          error={!isSale && !ownerId ? errors.owner : undefined}
           onSelectOwner={(v) => {
             setOwnerId(v)
             setVehicleId(isSale ? '' : defaultVehicleFor(ownerType, v))
@@ -324,6 +334,7 @@ export function NewWorkOrderDialog({ onCreated }: { onCreated: (workOrderId: str
             vehicleId={vehicleId}
             onSelectVehicle={setVehicleId}
             onAddNew={() => setStep('vehicle')}
+            error={vehicleId ? undefined : errors.vehicle}
           />
         )}
 
@@ -367,7 +378,7 @@ export function NewWorkOrderDialog({ onCreated }: { onCreated: (workOrderId: str
         <Button variant="ghost" type="button" onClick={() => setOpen(false)}>
           {t('common.cancel')}
         </Button>
-        {/* Enabled with no vehicle picked: pressing it says so (handleCreate). */}
+        {/* Enabled with no vehicle picked: pressing it marks the missing picker (handleCreate). */}
         <Button variant="primary" type="submit">
           {t('workOrders.createWorkOrder')}
         </Button>

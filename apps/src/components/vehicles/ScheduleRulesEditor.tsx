@@ -44,6 +44,8 @@ export function ScheduleRulesEditor({ vehicle }: { vehicle: Vehicle }) {
   const [selectedItemTypeId, setSelectedItemTypeId] = useState('')
   const [draft, setDraft] = useState<ScheduleRuleDraft>(emptyScheduleDraft)
   const [prefilledFrom, setPrefilledFrom] = useState<SchedulePrefill | null>(null)
+  // Save pressed with blanks left: the form marks them from then on.
+  const [showMissing, setShowMissing] = useState(false)
 
   const set = <K extends keyof ScheduleRuleDraft>(key: K, value: ScheduleRuleDraft[K]) =>
     setDraft((d) => ({ ...d, [key]: value }))
@@ -58,6 +60,7 @@ export function ScheduleRulesEditor({ vehicle }: { vehicle: Vehicle }) {
   // documents for VehicleModal.tsx.
   const selectItemType = (id: string) => {
     setSelectedItemTypeId(id)
+    setShowMissing(false)
     const existing = liveRules.find((r) => r.itemTypeId === id)
     // Auto-fill from the catalog's default interval for this schedule tag —
     // only when there's exactly one candidate, or the shop has explicitly
@@ -83,13 +86,17 @@ export function ScheduleRulesEditor({ vehicle }: { vehicle: Vehicle }) {
     setSelectedItemTypeId('')
     setDraft(emptyScheduleDraft())
     setPrefilledFrom(null)
+    setShowMissing(false)
   }
 
   const scheduleValid = validateScheduleDraft(draft).ok
 
   const handleSave = () => {
     if (!selectedItemTypeId) return
-    if (!scheduleValid) return
+    if (!scheduleValid) {
+      setShowMissing(true)
+      return
+    }
     setScheduleRule(vehicle.id, selectedItemTypeId, scheduleDraftToRuleData(draft))
     showToast({ tone: 'success', title: t('vehicles.scheduleSavedToast', { item: itemTypeName(selectedItemTypeId) }) })
     resetForm()
@@ -138,7 +145,7 @@ export function ScheduleRulesEditor({ vehicle }: { vehicle: Vehicle }) {
           set={set}
           prefilledFrom={prefilledFrom}
           currentMileage={vehicle.currentMileage}
-          saveDisabled={!selectedItemTypeId || !scheduleValid}
+          showMissing={showMissing}
           onSave={handleSave}
           bordered={liveRules.length > 0}
         />

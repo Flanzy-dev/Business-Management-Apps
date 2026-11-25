@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { Download, X } from 'lucide-react'
 import { useUpdateStore } from '../../store/updateStore'
 import { isRestartRequired } from '../../lib/update/updateState'
@@ -31,12 +32,20 @@ export function UpdateReadyBanner() {
   const update = useUpdateStore((s) => s.update)
   const bannerSnoozed = useUpdateStore((s) => s.bannerSnoozed)
   const snoozeBanner = useUpdateStore((s) => s.snoozeBanner)
+  const [installing, setInstalling] = useState(false)
 
   if (!isRestartRequired(update) || bannerSnoozed) return null
 
   const handleInstall = async () => {
+    if (installing) return
     if (!(await requireAdminPassword(t('auth.reauth.reasonInstallUpdate', { version: update.version })))) return
-    await installUpdate()
+    // The app quits a moment later; until it does, the button says it heard.
+    setInstalling(true)
+    try {
+      await installUpdate()
+    } finally {
+      setInstalling(false)
+    }
   }
 
   return (
@@ -48,9 +57,11 @@ export function UpdateReadyBanner() {
       </div>
       <button
         onClick={handleInstall}
-        className="shrink-0 rounded-radius-sm border border-accent px-3 py-1.5 font-medium text-accent hover:bg-accent/10 focus-ring coarse:min-h-[44px]"
+        disabled={installing}
+        aria-busy={installing || undefined}
+        className="shrink-0 rounded-radius-sm border border-accent px-3 py-1.5 font-medium text-accent hover:bg-accent/10 focus-ring coarse:min-h-[44px] disabled:opacity-60"
       >
-        {t('update.restartButton')}
+        {installing ? t('update.installingLabel') : t('update.restartButton')}
       </button>
       <button
         onClick={snoozeBanner}

@@ -3,7 +3,7 @@ import { useSearchParams } from 'react-router-dom'
 import { useExpenseStore, EXPENSE_CATEGORIES, type Expense } from '../../store/expenseStore'
 import { deleteExpenseWithStockReversal, updateExpenseWithStockReversal } from '../../lib/ops/inventoryOps'
 import { parseNewEntityRequest } from '../../lib/orders/returnTrip'
-import { useConfirmStore } from '../../store/uiStores'
+import { useConfirmStore, useToastStore } from '../../store/uiStores'
 import { filterExpenses } from '../../lib/reports/expenseForm'
 import { formatCurrency } from '../../lib/format/numbers'
 import { formatMonthYear, type DateLocale } from '../../lib/format/dates'
@@ -25,6 +25,7 @@ export default function Expenses() {
   const dateLocale: DateLocale = language === 'id' ? 'id-ID' : 'en-US'
   const { expenses } = useExpenseStore()
   const requestConfirm = useConfirmStore((s) => s.request)
+  const showToast = useToastStore((s) => s.show)
   const [searchParams, setSearchParams] = useSearchParams()
   const [showModal, setShowModal] = useState(false)
   const [editing, setEditing] = useState<Expense | null>(null)
@@ -70,7 +71,11 @@ export default function Expenses() {
   const handleDelete = (id: string) => {
     requestConfirm(
       { title: t('expenses.deleteConfirmTitle'), message: t('expenses.deleteConfirmMessage') },
-      () => deleteExpenseWithStockReversal(id)
+      () => {
+        const description = expenses.find((e) => e.id === id)?.description ?? ''
+        deleteExpenseWithStockReversal(id)
+        showToast({ tone: 'success', title: t('common.deletedToast', { name: description }) })
+      }
     )
   }
 

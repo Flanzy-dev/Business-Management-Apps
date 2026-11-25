@@ -25,6 +25,8 @@ const ERROR_KEYS = {
   nameTaken: 'auth.lockScreen.signUpNameTaken',
 } as const
 
+const REPLACE_ACK_ID = 'sign-up-replace-ack'
+
 /**
  * LoginScreen's sign-up step — creates the shop's WORKER or ADMIN account
  * from the login screen itself, rather than from Settings (worker) or
@@ -93,7 +95,9 @@ export function SignUpForm({ onBack, onDone }: { onBack: () => void; onDone: (no
     if (role === 'admin' && !replaceAck) {
       // Not a field this form's validation module knows about — it's a UI
       // gate, not a data rule — so it's checked here rather than folded into
-      // signUpFieldErrors.
+      // signUpFieldErrors. The box is marked below (submitAttempted) and
+      // focused, so the button does something visible rather than nothing.
+      document.getElementById(REPLACE_ACK_ID)?.focus()
       return
     }
 
@@ -210,7 +214,14 @@ export function SignUpForm({ onBack, onDone }: { onBack: () => void; onDone: (no
             <ShieldAlert size={15} className="shrink-0 mt-0.5" />
             <span>{t('auth.lockScreen.signUpAdminReplaceWarning')}</span>
           </div>
-          <Checkbox size="xs" align="start" checked={replaceAck} onChange={setReplaceAck}>
+          <Checkbox
+            id={REPLACE_ACK_ID}
+            size="xs"
+            align="start"
+            checked={replaceAck}
+            onChange={setReplaceAck}
+            error={submitAttempted && !replaceAck ? t('auth.lockScreen.signUpAdminReplaceAckRequired') : undefined}
+          >
             {t('auth.lockScreen.signUpAdminReplaceAck')}
           </Checkbox>
         </div>
@@ -238,7 +249,8 @@ export function SignUpForm({ onBack, onDone }: { onBack: () => void; onDone: (no
         type="submit"
         variant={role === 'admin' ? 'danger' : 'primary'}
         className="w-full"
-        disabled={submitting || lockedSeconds > 0 || (role === 'admin' && !replaceAck)}
+        disabled={lockedSeconds > 0}
+        loading={submitting}
       >
         {submitting
           ? t('auth.lockScreen.verifying')

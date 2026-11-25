@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useState, type FormEvent } from 'react'
 import type { WorkOrderItem } from '../../store/workOrderStore'
 import { useServiceItemTypeStore } from '../../store/serviceItemTypeStore'
 import { tagFromItem, canSaveLineItem, lineItemDraftFromForm, lineCalcPreview, liveIntervalForTag, type LineItemDraft } from '../../lib/orders/lineItemForm'
@@ -78,7 +78,8 @@ export function LineItemDialog({ open, mode, item, onSave, onRemove, onClose, ge
   const { errors, flag, clear, reset } = useRequiredFields<'description' | 'quantity'>()
 
   // Save stays enabled and says what's missing, rather than greying out.
-  const handleSave = () => {
+  const handleSave = (e: FormEvent) => {
+    e.preventDefault()
     if (!canSaveLineItem(description, quantity)) {
       flag({
         description: !description.trim() && t('common.requiredField'),
@@ -97,6 +98,7 @@ export function LineItemDialog({ open, mode, item, onSave, onRemove, onClose, ge
       title={mode === 'custom' ? t('workOrders.customItemTitle') : t('workOrders.editLineTitle')}
       size="md"
     >
+      <form onSubmit={handleSave}>
       <div className="space-y-4">
         <LineItemBasicFields
           description={description}
@@ -122,7 +124,8 @@ export function LineItemDialog({ open, mode, item, onSave, onRemove, onClose, ge
         />
       </div>
 
-      <LineItemDialogFooter mode={mode} onRemove={onRemove} onClose={onClose} onSave={handleSave} />
+      <LineItemDialogFooter mode={mode} onRemove={onRemove} onClose={onClose} />
+      </form>
     </Dialog>
   )
 }
