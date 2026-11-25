@@ -75,12 +75,12 @@ function ShopSettings() {
           <p className="text-caption">{t('settings.languageDescription')}</p>
         </CardHeader>
         <CardContent>
-          <div className="flex items-center gap-2 text-text-secondary">
-            <Languages size={18} />
-            <Button variant={language === 'en' ? 'primary' : 'secondary'} size="sm" onClick={() => setLanguage('en')}>
+          <div role="group" aria-label={t('settings.languageTitle')} className="flex items-center gap-2 text-text-secondary">
+            <Languages size={18} aria-hidden="true" />
+            <Button variant={language === 'en' ? 'primary' : 'secondary'} size="sm" aria-pressed={language === 'en'} onClick={() => setLanguage('en')}>
               {t('settings.languageEnglish')}
             </Button>
-            <Button variant={language === 'id' ? 'primary' : 'secondary'} size="sm" onClick={() => setLanguage('id')}>
+            <Button variant={language === 'id' ? 'primary' : 'secondary'} size="sm" aria-pressed={language === 'id'} onClick={() => setLanguage('id')}>
               {t('settings.languageIndonesian')}
             </Button>
           </div>

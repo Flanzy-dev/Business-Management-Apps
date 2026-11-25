@@ -48,7 +48,7 @@ export function CustomersReportTab({
       <Card>
         <div className="flex items-center justify-between flex-wrap gap-3 mb-4">
           <h2 className="text-card-title text-text-primary">{t('reports.customerActivityHeading', { year: heatmapYear })}</h2>
-          <Select value={heatmapYear} onChange={(e) => onHeatmapYearChange(Number(e.target.value))} className="w-auto">
+          <Select aria-label={t('reports.heatmapYearLabel')} value={heatmapYear} onChange={(e) => onHeatmapYearChange(Number(e.target.value))} wrapperClassName="w-auto">
             {data.availableYears.map((y) => (
               <option key={y} value={y}>
                 {y}

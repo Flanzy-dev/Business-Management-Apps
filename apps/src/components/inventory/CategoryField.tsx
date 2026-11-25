@@ -33,9 +33,10 @@ export function CategoryField({ category, onChange }: { category: string; onChan
   if (addingCategory) {
     return (
       <div className="col-span-2">
-        <label className="block text-2xs uppercase font-semibold tracking-wide text-fg-3 mb-1.5">{t('inventory.categoryLabel')}</label>
+        <p className="block text-2xs uppercase font-semibold tracking-wide text-fg-3 mb-1.5">{t('inventory.categoryLabel')}</p>
         <div className="flex gap-2">
           <Input
+            aria-label={t('inventory.newCategoryPlaceholder')}
             value={newCategoryName}
             onChange={(e) => setNewCategoryName(e.target.value)}
             placeholder={t('inventory.newCategoryPlaceholder')}

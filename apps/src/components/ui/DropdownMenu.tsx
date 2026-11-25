@@ -12,6 +12,8 @@ export interface DropdownMenuItem {
   /** Renders a checkmark on this item — for a single-select list (e.g. a
    *  category filter) rather than an action menu. */
   selected?: boolean
+  /** Draws a divider above this item, to group the items around it. */
+  separatorBefore?: boolean
 }
 
 interface DropdownMenuProps {
@@ -32,13 +34,16 @@ interface DropdownMenuProps {
   /** The default "..." button's accessible name. Name the row it acts on
    *  ("Actions for Budi") where a list has many identical buttons. */
   label?: string
+  /** Classes for the wrapper around the trigger, e.g. `block w-full` for a
+   *  trigger that fills its row (the sidebar's account button). */
+  className?: string
 }
 
 // Both item roles: an action, and a pick in a single-select list (which
 // announces whether it is the chosen one).
 const ITEM_SELECTOR = '[role="menuitem"], [role="menuitemradio"]'
 
-export function DropdownMenu({ items, trigger, align = 'right', label }: DropdownMenuProps) {
+export function DropdownMenu({ items, trigger, align = 'right', label, className = 'inline-block' }: DropdownMenuProps) {
   const { t } = useTranslation()
   const [isOpen, setIsOpen] = useState(false)
   const [openUpward, setOpenUpward] = useState(false)
@@ -130,8 +135,9 @@ export function DropdownMenu({ items, trigger, align = 'right', label }: Dropdow
       {items.map((item, index) => {
         const Icon = item.icon
         return (
+          <div key={index} role="none">
+          {item.separatorBefore && <div role="separator" className="h-px bg-border-1 my-1" />}
           <button
-            key={index}
             type="button"
             role={item.selected === undefined ? 'menuitem' : 'menuitemradio'}
             aria-checked={item.selected === undefined ? undefined : item.selected}
@@ -147,13 +153,14 @@ export function DropdownMenu({ items, trigger, align = 'right', label }: Dropdow
             <span className="flex-1">{item.label}</span>
             {item.selected && <Check size={16} className="text-accent shrink-0" />}
           </button>
+          </div>
         )
       })}
     </div>
   )
 
   return (
-    <div ref={buttonRef} className="relative inline-block">
+    <div ref={buttonRef} className={`relative ${className}`}>
       {trigger ? (
         trigger({ onClick: handleToggle, open: isOpen, ariaProps: { 'aria-haspopup': 'menu', 'aria-expanded': isOpen } })
       ) : (

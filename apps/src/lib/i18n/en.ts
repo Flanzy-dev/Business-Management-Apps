@@ -37,6 +37,8 @@ export const en = {
       'Changes made on this device can no longer be saved here. Download a backup, then finish work on the shop PC or a device with the app installed.',
   },
   common: {
+    deleteNamed: 'Delete {{name}}',
+    renameNamed: 'Name of {{name}}',
     cancel: 'Cancel',
     showPassword: 'Show password',
     hidePassword: 'Hide password',
@@ -621,6 +623,7 @@ export const en = {
   },
 
   dashboard: {
+    periodLabel: 'Period',
     heroRevenueToday: 'Revenue today',
     heroOpenOrders: 'Open orders',
     heroBaysInUse: 'Bays in use',
@@ -1194,6 +1197,7 @@ export const en = {
   },
 
   inventory: {
+    outBadge: 'Out',
     title: 'Inventory',
     addProduct: 'Add product',
     tabProducts: 'Products',
@@ -1403,6 +1407,8 @@ export const en = {
   },
 
   expenses: {
+    categoryFilterLabel: 'Filter by category',
+    monthFilterLabel: 'Filter by month',
     cannotRecostConsumedStock: 'Some of this purchase’s stock has already been used, so its cost can no longer be corrected. Delete this expense and record it again.',
     title: 'Expenses',
     addExpense: 'Add expense',
@@ -1605,6 +1611,7 @@ export const en = {
   },
 
   reports: {
+    heatmapYearLabel: 'Year shown',
     title: 'Reports',
     periodLabel: 'Period',
     tabOverview: 'Overview',
@@ -1661,6 +1668,10 @@ export const en = {
   },
 
   heatmap: {
+    busiestDay: 'Busiest day {{date}} ({{count}})',
+    tapHint: 'Tap a day to see its count',
+    legendLess: 'Less',
+    legendMore: 'More',
     totalSuffix: '{{count}} distinct customers',
     tooltip_one: '{{count}} customer on {{date}}',
     tooltip_other: '{{count}} customers on {{date}}',

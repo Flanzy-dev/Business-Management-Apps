@@ -1,7 +1,7 @@
-import { memo } from 'react'
+import { memo, useState } from 'react'
 import { useTranslation } from '../../lib/i18n'
 import { activeDateLocale } from '../../lib/format/locale'
-import type { HeatmapGrid } from '../../lib/reports/heatmap'
+import { busiestDay, type HeatmapDay, type HeatmapGrid } from '../../lib/reports/heatmap'
 
 const LEVEL_CLASSES: Record<0 | 1 | 2 | 3 | 4, string> = {
   0: 'bg-surface-sunken',
@@ -30,11 +30,19 @@ interface CustomerActivityHeatmapProps {
 function CustomerActivityHeatmapImpl({ grid, className = '' }: CustomerActivityHeatmapProps) {
   const { t, tc } = useTranslation()
   const labelByWeek = new Map(grid.monthLabels.map(m => [m.weekIndex, m.label]))
+  // A tapped day's count, shown in words: `title` alone needs a mouse.
+  const [picked, setPicked] = useState<HeatmapDay | null>(null)
+  const busiest = busiestDay(grid)
+  const summary = [
+    t('heatmap.totalSuffix', { count: grid.totalCount }),
+    busiest ? t('heatmap.busiestDay', { date: formatDayKey(busiest.date), count: busiest.count }) : '',
+  ].filter(Boolean).join('. ')
 
   return (
     <div className={className}>
       <p className="text-caption mb-3">{t('heatmap.totalSuffix', { count: grid.totalCount })}</p>
-      <div className="overflow-x-auto">
+      {/* One named image for screen readers, not 365 unlabeled squares. */}
+      <div role="img" aria-label={summary} className="overflow-x-auto">
         <div className="inline-flex flex-col gap-1">
           <div className="flex gap-1.5">
             {grid.weeks.map((_, i) => (
@@ -50,12 +58,28 @@ function CustomerActivityHeatmapImpl({ grid, className = '' }: CustomerActivityH
                   <div
                     key={j}
                     title={day ? tc('heatmap.tooltip', day.count, { date: formatDayKey(day.date) }) : undefined}
-                    className={`w-4 h-4 rounded-[3px] ${day ? LEVEL_CLASSES[day.level] : 'bg-transparent'}`}
+                    onClick={day ? () => setPicked(day) : undefined}
+                    className={`w-4 h-4 rounded-[3px] ${day ? LEVEL_CLASSES[day.level] : 'bg-transparent'} ${
+                      day && picked?.date === day.date ? 'ring-2 ring-fg-1' : ''
+                    }`}
                   />
                 ))}
               </div>
             ))}
           </div>
+        </div>
+      </div>
+      <div className="mt-3 flex flex-wrap items-center justify-between gap-3 text-2xs text-fg-3">
+        <p aria-live="polite" className="min-h-[1rem]">
+          {picked ? tc('heatmap.tooltip', picked.count, { date: formatDayKey(picked.date) }) : t('heatmap.tapHint')}
+        </p>
+        {/* What the shades mean: lighter is fewer customers that day. */}
+        <div className="flex items-center gap-1" aria-hidden="true">
+          <span className="mr-1">{t('heatmap.legendLess')}</span>
+          {([0, 1, 2, 3, 4] as const).map((level) => (
+            <span key={level} className={`w-3 h-3 rounded-[3px] ${LEVEL_CLASSES[level]}`} />
+          ))}
+          <span className="ml-1">{t('heatmap.legendMore')}</span>
         </div>
       </div>
     </div>

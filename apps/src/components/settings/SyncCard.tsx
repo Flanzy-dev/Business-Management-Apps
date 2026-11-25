@@ -116,6 +116,13 @@ export function SyncCard() {
   const versionRelation = compareAppVersions(APP_VERSION, hostVersion)
 
   const handleBecomeMain = async () => {
+    // Already the main device (the follower form was only peeked at): just
+    // fold it away. Re-running switchHost would clear the outbox for nothing
+    // and ask for the password again.
+    if (readHostConfig().role === 'main') {
+      setHostRole('main')
+      return
+    }
     // No existing requestConfirm step here (unlike handleSaveHost) — this
     // re-points the device back to its own data and clears its outbox,
     // which is real enough to gate but wasn't confirm-guarded before this

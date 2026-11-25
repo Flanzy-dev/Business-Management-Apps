@@ -64,7 +64,10 @@ export function ProductRow({
           <span className="block truncate text-2xs tabular-nums">
             {product.sku && <span className="font-mono text-fg-3">{product.sku} · </span>}
             <span className={soldOut ? 'text-danger' : lowStock ? 'text-warning' : 'text-fg-3'}>
-              {soldOut ? t('workOrders.outOfStockBadge') : t('workOrders.stockLabel', { qty: product.qtyOnHand, unit: product.unit })}
+              {/* "Low ·" in words too: the warning colour alone is invisible to some. */}
+              {soldOut
+                ? t('workOrders.outOfStockBadge')
+                : `${lowStock ? `${t('inventory.lowBadge')} · ` : ''}${t('workOrders.stockLabel', { qty: product.qtyOnHand, unit: product.unit })}`}
             </span>
           </span>
         </span>

@@ -28,6 +28,19 @@ export interface HeatmapGrid {
 
 const MS_PER_DAY = 86_400_000
 
+/** The day with the highest count (the earliest, on a tie), or null when
+ *  nothing was counted: the one fact a screen reader gets in place of the
+ *  colour grid. */
+export function busiestDay(grid: HeatmapGrid): HeatmapDay | null {
+  let best: HeatmapDay | null = null
+  for (const week of grid.weeks) {
+    for (const day of week.days) {
+      if (day && day.count > 0 && (!best || day.count > best.count)) best = day
+    }
+  }
+  return best
+}
+
 function levelFor(count: number): HeatmapDay['level'] {
   if (count <= 0) return 0
   if (count <= 2) return 1

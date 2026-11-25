@@ -40,7 +40,7 @@ export function KpiRow({
   return (
     <Card className="mb-6" padding="md">
       <div className="flex justify-end mb-4">
-        <Tabs variant="pill" tabs={periodTabs} value={period} onChange={(v) => onPeriodChange(v as Period)} />
+        <Tabs variant="pill" label={t('dashboard.periodLabel')} tabs={periodTabs} value={period} onChange={(v) => onPeriodChange(v as Period)} />
       </div>
       <div className={`grid grid-cols-1 md:grid-cols-2 gap-4 ${isAdmin ? 'lg:grid-cols-4' : 'lg:grid-cols-3'}`}>
         {isAdmin && (

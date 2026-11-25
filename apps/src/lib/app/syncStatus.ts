@@ -4,9 +4,11 @@
 // module in this codebase (deletion.ts, receivables.ts's tone helpers).
 import type { SyncPhase } from '../../store/syncStatusStore'
 
-export const SYNC_TONE_BY_PHASE: Record<SyncPhase, 'success' | 'accent' | 'warning' | 'danger' | 'neutral'> = {
+// Syncing is info (blue), not accent: --accent and --warning are the same
+// amber, so "syncing" and "offline" used to be one colour.
+export const SYNC_TONE_BY_PHASE: Record<SyncPhase, 'success' | 'info' | 'warning' | 'danger' | 'neutral'> = {
   idle: 'neutral',
-  syncing: 'accent',
+  syncing: 'info',
   synced: 'success',
   offline: 'warning',
   error: 'danger',
@@ -34,10 +36,13 @@ export function syncStatusLabel(
   }
 }
 
-/** Background color for the compact dot variant. */
-export function syncStatusDotClass(phase: SyncPhase): string {
-  if (phase === 'synced') return 'bg-success'
-  if (phase === 'syncing') return 'bg-accent'
-  if (phase === 'error' || phase === 'unauthorized') return 'bg-danger'
-  return 'bg-warning'
+export type SyncIconKind = 'synced' | 'syncing' | 'offline' | 'problem'
+
+/** The compact (collapsed sidebar, tablet) readout: a shape per phase as well
+ *  as a colour, so it reads without colour vision and without hovering. */
+export function syncStatusIcon(phase: Exclude<SyncPhase, 'idle'>): { kind: SyncIconKind; className: string } {
+  if (phase === 'synced') return { kind: 'synced', className: 'text-success' }
+  if (phase === 'syncing') return { kind: 'syncing', className: 'text-info' }
+  if (phase === 'offline') return { kind: 'offline', className: 'text-warning' }
+  return { kind: 'problem', className: 'text-danger' }
 }

@@ -47,9 +47,9 @@ export function RecoveryCodeSection() {
 
   return (
     <div>
-      <label className="block text-2xs uppercase font-semibold tracking-wide text-fg-3 mb-1.5">
+      <p className="block text-2xs uppercase font-semibold tracking-wide text-fg-3 mb-1.5">
         {t('auth.security.recoveryCodeLabel')}
-      </label>
+      </p>
       <div className="flex flex-wrap items-center gap-3">
         <span className="text-sm text-text-secondary">
           {isSet ? t('auth.security.recoveryCodeSetStatus') : t('auth.security.recoveryCodeNotSetStatus')}

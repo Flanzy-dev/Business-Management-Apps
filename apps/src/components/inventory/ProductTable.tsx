@@ -1,6 +1,6 @@
 import { PackagePlus, Package, History, Scale } from 'lucide-react'
 import type { ProductWithStock } from '../../lib/inventory/stockLedger'
-import { isLowStock } from '../../lib/inventory/stockLedger'
+import { stockLevel, type StockLevel } from '../../lib/inventory/stockLedger'
 import { nextSortState, type SortKey, type SortState } from '../../lib/inventory/productFilter'
 import { formatCurrency } from '../../lib/format/numbers'
 import { productCategoryLabel, unitLabel } from '../../lib/format/entities'
@@ -21,6 +21,15 @@ import { SortableTh } from '../ui/SortableTh'
  * drive the `filtered` list itself (sortProducts runs before this ever
  * renders) — this component only turns that state into column headers.
  */
+// Low is a warning and Out/Oversold are danger, the same as the Inventory report.
+const ROW_TINT: Record<StockLevel, string> = { oversold: 'bg-danger-muted', out: 'bg-danger-muted', low: 'bg-warning-muted', ok: '' }
+const QTY_TONE: Record<StockLevel, string> = {
+  oversold: 'text-danger font-medium',
+  out: 'text-danger font-medium',
+  low: 'text-warning font-medium',
+  ok: 'text-text-primary',
+}
+
 export function ProductTable({
   products,
   emptyFiltered,
@@ -104,7 +113,7 @@ export function ProductTable({
             <tr
               key={p.id}
               {...rowEditOnDoubleClick(canMutate ? () => onEdit(p) : () => {})}
-              className={`border-t border-border-subtle hover:bg-surface-sunken ${isLowStock(p) ? 'bg-danger-muted' : ''}`}
+              className={`border-t border-border-subtle hover:bg-surface-sunken ${ROW_TINT[stockLevel(p)]}`}
             >
               <td className="p-3 font-medium text-text-primary">
                 <span className="flex items-center gap-2">
@@ -136,17 +145,16 @@ export function ProductTable({
                     so the qty number lines up row-to-row whether or not the badge renders. */}
                 <div className="grid grid-cols-[1fr_auto] items-center gap-2">
                   <span className="flex justify-end">
-                    {p.qtyOnHand < 0 ? (
-                      // Negative stock — a real oversell (see stockLedger.ts's
-                      // negativeStockProducts), not just "running low", so it
-                      // gets its own badge rather than collapsing into "Low".
-                      <Badge tone="danger">{t('inventory.negativeStockBadge')}</Badge>
-                    ) : (
-                      isLowStock(p) && <Badge tone="danger">{t('inventory.lowBadge')}</Badge>
-                    )}
+                    {/* Oversold (a real oversell, see stockLedger.ts's
+                        negativeStockProducts) and Out are danger; Low is a
+                        warning, as on the Inventory report. A word, not only
+                        a colour on the number. */}
+                    {stockLevel(p) === 'oversold' && <Badge tone="danger">{t('inventory.negativeStockBadge')}</Badge>}
+                    {stockLevel(p) === 'out' && <Badge tone="danger">{t('inventory.outBadge')}</Badge>}
+                    {stockLevel(p) === 'low' && <Badge tone="warning">{t('inventory.lowBadge')}</Badge>}
                   </span>
                   <span className="flex items-baseline gap-1">
-                    <span className={`font-mono tabular-nums ${isLowStock(p) ? 'text-danger font-medium' : 'text-text-primary'}`}>
+                    <span className={`font-mono tabular-nums ${QTY_TONE[stockLevel(p)]}`}>
                       {p.qtyOnHand}
                     </span>
                     <span className="text-text-secondary text-sm">{unitLabel(p.unit)}</span>

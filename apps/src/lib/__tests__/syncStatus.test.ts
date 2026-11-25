@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { syncStatusLabel, syncStatusDotClass, SYNC_TONE_BY_PHASE } from '../app/syncStatus'
+import { syncStatusLabel, syncStatusIcon, SYNC_TONE_BY_PHASE } from '../app/syncStatus'
 
 const t = (key: string, vars?: Record<string, string | number>) => `${key}${vars ? `:${JSON.stringify(vars)}` : ''}`
 
@@ -20,13 +20,18 @@ describe('syncStatusLabel', () => {
   })
 })
 
-describe('syncStatusDotClass', () => {
-  it('maps each phase to its dot color', () => {
-    expect(syncStatusDotClass('synced')).toBe('bg-success')
-    expect(syncStatusDotClass('syncing')).toBe('bg-accent')
-    expect(syncStatusDotClass('error')).toBe('bg-danger')
-    expect(syncStatusDotClass('unauthorized')).toBe('bg-danger')
-    expect(syncStatusDotClass('offline')).toBe('bg-warning')
+describe('syncStatusIcon', () => {
+  it('gives each phase its own shape and colour', () => {
+    expect(syncStatusIcon('synced')).toEqual({ kind: 'synced', className: 'text-success' })
+    expect(syncStatusIcon('syncing')).toEqual({ kind: 'syncing', className: 'text-info' })
+    expect(syncStatusIcon('offline')).toEqual({ kind: 'offline', className: 'text-warning' })
+    expect(syncStatusIcon('error')).toEqual({ kind: 'problem', className: 'text-danger' })
+    expect(syncStatusIcon('unauthorized')).toEqual({ kind: 'problem', className: 'text-danger' })
+  })
+
+  it('never shows syncing and offline alike', () => {
+    expect(syncStatusIcon('syncing').className).not.toBe(syncStatusIcon('offline').className)
+    expect(SYNC_TONE_BY_PHASE.syncing).not.toBe(SYNC_TONE_BY_PHASE.offline)
   })
 })
 

@@ -10,6 +10,7 @@ import { useTranslation } from '../../lib/i18n'
 import { useRequiredFields } from '../../hooks/useRequiredFields'
 import { RowActions } from '../../components/ui/RowActions'
 import { Power, Plus, Wrench } from 'lucide-react'
+import { Badge } from '../../components/ui/Badge'
 import { EmptyState } from '../../components/ui/EmptyState'
 import { Button } from '../../components/ui/Button'
 import { PageHeader } from '../../components/ui/PageHeader'
@@ -104,8 +105,10 @@ export default function Technicians() {
           {filteredWorkers.map((worker) => (
             <div
               key={worker.id}
-              className={`bg-surface-card border border-border-2 rounded-radius-md p-4 relative ${
-                !worker.isActive ? 'opacity-50' : ''
+              // Inactive reads from the badge and a dashed border, not from
+              // fading the whole card (which took its text below contrast).
+              className={`bg-surface-card border rounded-radius-md p-4 relative ${
+                worker.isActive ? 'border-border-2' : 'border-dashed border-border-3'
               }`}
               {...rowEditOnDoubleClick(() => handleEdit(worker))}
             >
@@ -120,22 +123,21 @@ export default function Technicians() {
                   onDelete={() => handleDelete(worker.id)}
                 />
               </div>
-              <h3
-                onClick={() => setViewingWorker(worker)}
-                data-no-row-edit
-                className="font-semibold text-text-primary pr-8 cursor-pointer hover:text-accent hover:underline transition-colors"
-              >
-                {worker.name}
+              <h3 className="pr-8">
+                <button
+                  type="button"
+                  onClick={() => setViewingWorker(worker)}
+                  data-no-row-edit
+                  className={`text-left font-semibold rounded-radius-xs hover:text-accent hover:underline transition-colors focus-ring ${
+                    worker.isActive ? 'text-text-primary' : 'text-fg-2'
+                  }`}
+                >
+                  {worker.name}
+                </button>
               </h3>
-              <span
-                className={`inline-block mt-1 px-2 py-0.5 text-xs rounded-radius-full font-medium ${
-                  worker.isActive
-                    ? 'bg-accent-muted text-accent'
-                    : 'bg-surface-sunken text-text-secondary'
-                }`}
-              >
+              <Badge tone={worker.isActive ? 'accent' : 'neutral'} className="mt-1">
                 {worker.isActive ? t('technicians.active') : t('technicians.inactive')}
-              </span>
+              </Badge>
               <div className="mt-3 space-y-1 text-sm text-text-secondary">
                 <p>{t('technicians.phoneField')} {worker.phone || '-'}</p>
                 <p className="font-mono">{t('technicians.idField')} {worker.employeeId || '-'}</p>

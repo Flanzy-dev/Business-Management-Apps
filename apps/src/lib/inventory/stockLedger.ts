@@ -89,6 +89,18 @@ export function isLowStock(product: { qtyOnHand: number; reorderPoint: number })
   return product.reorderPoint > 0 && product.qtyOnHand <= product.reorderPoint
 }
 
+export type StockLevel = 'oversold' | 'out' | 'low' | 'ok'
+
+/** One reading of a product's stock for badges: oversold (below zero, two
+ *  offline sales of the last unit) and out (exactly zero) are danger; low (at
+ *  or under the reorder point) is a warning, the same colour everywhere. */
+export function stockLevel(product: { qtyOnHand: number; reorderPoint: number }): StockLevel {
+  if (product.qtyOnHand < 0) return 'oversold'
+  if (product.qtyOnHand === 0) return 'out'
+  if (isLowStock(product)) return 'low'
+  return 'ok'
+}
+
 /** Products at or under their reorder point. */
 export function lowStockProducts(products: Product[], movements: StockMovement[]): ProductWithStock[] {
   return withStock(products, movements).filter(isLowStock)

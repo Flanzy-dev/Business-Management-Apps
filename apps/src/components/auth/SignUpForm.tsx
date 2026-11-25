@@ -15,7 +15,7 @@ import {
   type SignUpRole,
 } from '../../lib/auth/signUpValidation'
 import { useTranslation } from '../../lib/i18n'
-import { Checkbox } from '../ui/Checkbox'
+import { Checkbox, RadioGroup } from '../ui/Checkbox'
 
 const ERROR_KEYS = {
   usernameRequired: 'auth.lockScreen.usernameRequired',
@@ -158,20 +158,13 @@ export function SignUpForm({ onBack, onDone }: { onBack: () => void; onDone: (no
     // 'admin'}) unmounts this whole screen.
   }
 
-  const roleTile = (value: SignUpRole, label: string, hint: string) => (
-    <button
-      type="button"
-      onClick={() => {
-        setRole(value)
-        if (value === 'worker') setReplaceAck(false)
-      }}
-      className={`flex-1 text-left p-2.5 rounded-radius-md border transition-colors focus-ring ${
-        role === value ? 'border-accent bg-accent/10' : 'border-border-2 bg-surface-card hover:border-border-3'
-      }`}
-    >
+  // A real radio group: arrow keys move between the two, and a screen
+  // reader hears which one is chosen (the old tiles were plain buttons).
+  const roleOption = (label: string, hint: string) => (
+    <span className="block">
       <span className="block text-sm font-[540] text-fg-1">{label}</span>
       <span className="block text-2xs text-fg-3 mt-0.5 leading-snug">{hint}</span>
-    </button>
+    </span>
   )
 
   return (
@@ -198,15 +191,19 @@ export function SignUpForm({ onBack, onDone }: { onBack: () => void; onDone: (no
         />
       )}
 
-      <div>
-        <label className="block text-2xs uppercase font-semibold tracking-wide text-fg-3 mb-1.5">
-          {t('auth.lockScreen.signUpRoleLabel')}
-        </label>
-        <div className="flex gap-2">
-          {roleTile('worker', t('auth.lockScreen.signUpRoleWorker'), t('auth.lockScreen.signUpRoleWorkerHint'))}
-          {roleTile('admin', t('auth.lockScreen.signUpRoleAdmin'), t('auth.lockScreen.signUpRoleAdminHint'))}
-        </div>
-      </div>
+      <RadioGroup
+        legend={t('auth.lockScreen.signUpRoleLabel')}
+        value={role}
+        onChange={(value) => {
+          setRole(value)
+          if (value === 'worker') setReplaceAck(false)
+        }}
+        optionsClassName="grid gap-2"
+        options={[
+          { value: 'worker', label: roleOption(t('auth.lockScreen.signUpRoleWorker'), t('auth.lockScreen.signUpRoleWorkerHint')) },
+          { value: 'admin', label: roleOption(t('auth.lockScreen.signUpRoleAdmin'), t('auth.lockScreen.signUpRoleAdminHint')) },
+        ]}
+      />
 
       {role === 'admin' && (
         <div className="rounded-radius-md border border-danger/40 bg-danger/10 p-2.5 space-y-2">

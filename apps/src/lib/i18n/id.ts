@@ -39,6 +39,8 @@ export const id: typeof en = {
       'Perubahan di perangkat ini tidak bisa disimpan lagi di sini. Unduh cadangan, lalu lanjutkan di PC bengkel atau perangkat yang sudah terpasang aplikasinya.',
   },
   common: {
+    deleteNamed: 'Hapus {{name}}',
+    renameNamed: 'Nama {{name}}',
     cancel: 'Batal',
     showPassword: 'Tampilkan kata sandi',
     hidePassword: 'Sembunyikan kata sandi',
@@ -618,6 +620,7 @@ export const id: typeof en = {
   },
 
   dashboard: {
+    periodLabel: 'Periode',
     heroRevenueToday: 'Pendapatan hari ini',
     heroOpenOrders: 'Pesanan terbuka',
     heroBaysInUse: 'Bay digunakan',
@@ -1191,6 +1194,7 @@ export const id: typeof en = {
   },
 
   inventory: {
+    outBadge: 'Habis',
     title: 'Inventaris',
     addProduct: 'Tambah produk',
     tabProducts: 'Produk',
@@ -1400,6 +1404,8 @@ export const id: typeof en = {
   },
 
   expenses: {
+    categoryFilterLabel: 'Saring menurut kategori',
+    monthFilterLabel: 'Saring menurut bulan',
     cannotRecostConsumedStock: 'Sebagian stok dari pembelian ini sudah terpakai, sehingga biayanya tidak dapat dikoreksi lagi. Hapus pengeluaran ini lalu catat ulang.',
     title: 'Pengeluaran',
     addExpense: 'Tambah pengeluaran',
@@ -1602,6 +1608,7 @@ export const id: typeof en = {
   },
 
   reports: {
+    heatmapYearLabel: 'Tahun yang ditampilkan',
     title: 'Laporan',
     periodLabel: 'Periode',
     tabOverview: 'Ringkasan',
@@ -1658,6 +1665,10 @@ export const id: typeof en = {
   },
 
   heatmap: {
+    busiestDay: 'Hari tersibuk {{date}} ({{count}})',
+    tapHint: 'Ketuk satu hari untuk melihat jumlahnya',
+    legendLess: 'Sedikit',
+    legendMore: 'Banyak',
     totalSuffix: '{{count}} pelanggan unik',
     tooltip_one: '{{count}} pelanggan pada {{date}}',
     tooltip_other: '{{count}} pelanggan pada {{date}}',

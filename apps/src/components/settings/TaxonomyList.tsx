@@ -68,7 +68,7 @@ export function TaxonomyList({
               ) : (
                 <RenameField entry={entry} onRename={onRename} />
               )}
-              <IconButton label={t('common.delete')} onClick={() => onDelete(entry.id, displayName)}>
+              <IconButton label={t('common.deleteNamed', { name: displayName })} onClick={() => onDelete(entry.id, displayName)}>
                 <Trash2 size={16} />
               </IconButton>
             </div>
@@ -81,7 +81,8 @@ export function TaxonomyList({
           value={newName}
           onChange={(e) => setNewName(e.target.value)}
           placeholder={addPlaceholder}
-          className="flex-1"
+          aria-label={addPlaceholder}
+          wrapperClassName="flex-1"
           onKeyDown={(e) => { if (e.key === 'Enter') handleAdd() }}
         />
         <Button variant="secondary" icon={Plus} onClick={handleAdd} disabled={!newName.trim()}>
@@ -108,6 +109,7 @@ function RenameField({
   entry: TaxonomyEntry
   onRename: (id: string, name: string) => string | null
 }) {
+  const { t } = useTranslation()
   const [draft, setDraft] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(null)
 
@@ -134,7 +136,8 @@ function RenameField({
         else if (e.key === 'Escape') revert()
       }}
       error={error ?? undefined}
-      className="flex-1"
+      aria-label={t('common.renameNamed', { name: entry.name })}
+      wrapperClassName="flex-1"
     />
   )
 }

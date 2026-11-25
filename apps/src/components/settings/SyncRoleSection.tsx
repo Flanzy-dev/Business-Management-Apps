@@ -65,13 +65,14 @@ export function SyncRoleSection({
     <>
       {isElectron && (
         <div>
-          <p className="text-2xs uppercase font-semibold tracking-wide text-fg-3 mb-1.5">{t('sync.roleLabel')}</p>
-          <div className="flex items-center gap-2 text-text-secondary">
-            <Wifi size={18} />
-            <Button variant={hostRole === 'main' ? 'primary' : 'secondary'} size="sm" onClick={onBecomeMain}>
+          <p id="sync-role-label" className="text-2xs uppercase font-semibold tracking-wide text-fg-3 mb-1.5">{t('sync.roleLabel')}</p>
+          {/* aria-pressed: which one is chosen was shown by colour alone. */}
+          <div role="group" aria-labelledby="sync-role-label" className="flex items-center gap-2 text-text-secondary">
+            <Wifi size={18} aria-hidden="true" />
+            <Button variant={hostRole === 'main' ? 'primary' : 'secondary'} size="sm" aria-pressed={hostRole === 'main'} onClick={onBecomeMain}>
               {t('sync.roleMain')}
             </Button>
-            <Button variant={hostRole === 'follower' ? 'primary' : 'secondary'} size="sm" onClick={onSelectFollower}>
+            <Button variant={hostRole === 'follower' ? 'primary' : 'secondary'} size="sm" aria-pressed={hostRole === 'follower'} onClick={onSelectFollower}>
               {t('sync.roleFollower')}
             </Button>
           </div>

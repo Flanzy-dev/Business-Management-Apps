@@ -1,5 +1,23 @@
 import { describe, it, expect } from 'vitest'
-import { buildHeatmapGrid } from '../reports/heatmap'
+import { buildHeatmapGrid, busiestDay } from '../reports/heatmap'
+
+describe('busiestDay', () => {
+  it('is null when nothing was counted', () => {
+    expect(busiestDay(buildHeatmapGrid([], 2025))).toBeNull()
+  })
+
+  it('picks the highest count, the earliest on a tie', () => {
+    const grid = buildHeatmapGrid(
+      [
+        { date: '2025-03-02', count: 4 },
+        { date: '2025-05-10', count: 9 },
+        { date: '2025-08-01', count: 9 },
+      ],
+      2025
+    )
+    expect(busiestDay(grid)).toMatchObject({ date: '2025-05-10', count: 9 })
+  })
+})
 
 describe('buildHeatmapGrid', () => {
   it('shows the full year, Jan 1 - Dec 31, all real (no clipping)', () => {

@@ -84,12 +84,12 @@ export function SecurityCard() {
 
           {/* LAN sync token */}
           <div className="pt-4 border-t border-border-1">
-            <label className="block text-2xs uppercase font-semibold tracking-wide text-fg-3 mb-1.5">
+            <p id="lan-token-label" className="block text-2xs uppercase font-semibold tracking-wide text-fg-3 mb-1.5">
               {t('auth.security.lanTokenLabel')}
-            </label>
-            <p className="text-xs text-fg-3 mb-2">{t('auth.security.lanTokenHint')}</p>
+            </p>
+            <p id="lan-token-hint" className="text-xs text-fg-3 mb-2">{t('auth.security.lanTokenHint')}</p>
             <div className="flex flex-wrap items-center gap-2">
-              <Input mono readOnly value={security.lanToken ?? ''} placeholder={t('auth.security.noTokenPlaceholder')} className="max-w-[220px]" />
+              <Input mono readOnly aria-labelledby="lan-token-label" aria-describedby="lan-token-hint" value={security.lanToken ?? ''} placeholder={t('auth.security.noTokenPlaceholder')} wrapperClassName="max-w-[220px]" />
               <Button variant="secondary" size="sm" icon={Copy} onClick={handleCopyToken} disabled={!security.lanToken}>
                 {tokenCopyState === 'copied' ? t('common.copied') : t('auth.security.copyButton')}
               </Button>

@@ -45,10 +45,10 @@ export function ProductFilterDialog({
   return (
     <Dialog open={open} onClose={onClose} title={t('inventory.filterDialogTitle')} size="lg">
       <div className="space-y-4">
-        <div>
-          <label className="block text-2xs uppercase font-semibold tracking-wide text-fg-3 mb-1.5">
+        <fieldset>
+          <legend className="block text-2xs uppercase font-semibold tracking-wide text-fg-3 mb-1.5">
             {t('inventory.categoriesLabel')}
-          </label>
+          </legend>
           {/* Ticks, not a select: "all the engine oils" is three categories,
               and a single-choice dropdown can't express it. None ticked =
               every category, so the list starts unfiltered. */}
@@ -59,26 +59,28 @@ export function ProductFilterDialog({
               </Checkbox>
             ))}
           </div>
-        </div>
+        </fieldset>
 
-        <div>
-          <label className="block text-2xs uppercase font-semibold tracking-wide text-fg-3 mb-1.5">
+        <fieldset>
+          <legend className="block text-2xs uppercase font-semibold tracking-wide text-fg-3 mb-1.5">
             {t('inventory.priceRangeLabel')}
-          </label>
+          </legend>
           <div className="flex items-center gap-2">
             <MoneyInput
+              aria-label={t('inventory.minPricePlaceholder')}
               placeholder={t('inventory.minPricePlaceholder')}
               value={filters.minPrice === null ? '' : String(filters.minPrice)}
               onValueChange={(digits) => setFilter('minPrice', digits === '' ? null : Number(digits))}
             />
-            <span className="text-fg-3">–</span>
+            <span aria-hidden="true" className="text-fg-3">–</span>
             <MoneyInput
+              aria-label={t('inventory.maxPricePlaceholder')}
               placeholder={t('inventory.maxPricePlaceholder')}
               value={filters.maxPrice === null ? '' : String(filters.maxPrice)}
               onValueChange={(digits) => setFilter('maxPrice', digits === '' ? null : Number(digits))}
             />
           </div>
-        </div>
+        </fieldset>
 
         <div className="grid grid-cols-2 gap-4">
           <Select label={t('inventory.stockStatusLabel')} value={filters.stockStatus} onChange={(e) => setFilter('stockStatus', e.target.value as StockStatus)}>

@@ -44,15 +44,20 @@ export function BayStatusBoard({ bays, compact = false, className = '', onSelect
               key={bay.id}
               type={onSelectBay ? 'button' : undefined}
               onClick={onSelectBay ? () => onSelectBay(bay.id) : undefined}
-              className={`flex flex-col items-center p-3 bg-surface-sunken rounded-radius-sm min-h-[44px] min-w-[44px] transition-colors ${
+              className={`flex flex-col items-center min-w-0 p-3 bg-surface-sunken rounded-radius-sm min-h-[44px] min-w-[44px] transition-colors ${
                 onSelectBay ? 'cursor-pointer hover:bg-surface-card focus-ring' : ''
               }`}
-              title={`${bay.name}: ${label}`}
+              title={[bay.name, label, bay.vehicleInfo, bay.workerName].filter(Boolean).join(' · ')}
             >
               <div className={`w-8 h-8 rounded-radius-sm ${config.tint} flex items-center justify-center mb-1`}>
-                <Icon size={16} className={config.textColor} />
+                <Icon size={16} aria-hidden="true" className={config.textColor} />
               </div>
+              {/* Status, car and technician as text: they used to live only in
+                  `title`, which a tablet can't hover and a reader skips. */}
               <span className="text-xs text-text-secondary">{bay.name}</span>
+              <span className={`text-2xs font-medium leading-tight text-center ${config.textColor}`}>{label}</span>
+              {bay.vehicleInfo && <span className="max-w-full truncate text-2xs text-fg-2">{bay.vehicleInfo}</span>}
+              {bay.workerName && <span className="max-w-full truncate text-2xs text-fg-3">{bay.workerName}</span>}
             </Tile>
           )
         })}

@@ -24,16 +24,19 @@ export function DriverPicker({
   const { t } = useTranslation()
   return (
     <div>
-      <label className="block text-2xs uppercase font-semibold tracking-wide text-fg-3 mb-1.5">{t('workOrders.driverOptionalLabel')}</label>
       {drivers.length === 0 ? (
+        <>
+        <p className="block text-2xs uppercase font-semibold tracking-wide text-fg-3 mb-1.5">{t('workOrders.driverOptionalLabel')}</p>
         <div className="flex items-center gap-3">
           <p className="text-text-secondary text-sm">{t('workOrders.noDriversForCompany')}</p>
           <Button variant="link" size="inline" onClick={onAddNew}>
             {t('workOrders.addNewDriver')}
           </Button>
         </div>
+        </>
       ) : (
         <Select
+          label={t('workOrders.driverOptionalLabel')}
           value={driverId}
           onChange={(e) => {
             const v = e.target.value

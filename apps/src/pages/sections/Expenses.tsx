@@ -104,13 +104,13 @@ export default function Expenses() {
 
       <div className="flex flex-wrap gap-4 mb-4">
         <div className="w-48">
-          <Select value={filterCategory} onChange={e => setFilterCategory(e.target.value)}>
+          <Select aria-label={t('expenses.categoryFilterLabel')} value={filterCategory} onChange={e => setFilterCategory(e.target.value)}>
             <option value="">{t('expenses.allCategories')}</option>
             {EXPENSE_CATEGORIES.map(c => <option key={c} value={c}>{expenseCategoryLabel(c)}</option>)}
           </Select>
         </div>
         <div className="w-48">
-          <Select value={filterMonth} onChange={e => setFilterMonth(e.target.value)}>
+          <Select aria-label={t('expenses.monthFilterLabel')} value={filterMonth} onChange={e => setFilterMonth(e.target.value)}>
             <option value="">{t('expenses.allTime')}</option>
             {months.map(m => (
               <option key={m} value={m}>
