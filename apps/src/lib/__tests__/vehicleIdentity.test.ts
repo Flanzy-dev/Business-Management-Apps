@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { plateKey, formatPlate, plateMatches, findVehicleByPlate, duplicatePlateGroups } from '../vehicles/vehicleIdentity'
+import { plateKey, formatPlate, plateMatches, findVehicleByPlate, duplicatePlateGroups, looksLikePlate } from '../vehicles/vehicleIdentity'
 import { vehicle } from './helpers/vehicleFixtures'
 
 describe('plateKey', () => {
@@ -31,6 +31,21 @@ describe('plateMatches', () => {
 
   it('never matches an empty query', () => {
     expect(plateMatches('H 4321 AB', ' ')).toBe(false)
+  })
+})
+
+describe('looksLikePlate', () => {
+  it('accepts plate-shaped queries in any spacing or case', () => {
+    expect(looksLikePlate('B 1234 XYZ')).toBe(true)
+    expect(looksLikePlate('h4321ab')).toBe(true)
+    expect(looksLikePlate(' H-4321-AB ')).toBe(true)
+  })
+  it('rejects names, bare numbers and punctuation', () => {
+    expect(looksLikePlate('Budi')).toBe(false)
+    expect(looksLikePlate('4321')).toBe(false)
+    expect(looksLikePlate('B1')).toBe(false)
+    expect(looksLikePlate('Toyota, Avanza')).toBe(false)
+    expect(looksLikePlate('')).toBe(false)
   })
 })
 

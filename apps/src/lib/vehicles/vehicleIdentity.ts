@@ -43,6 +43,19 @@ export function plateMatches(plate: string | null | undefined, query: string): b
 }
 
 /**
+ * Could this search query be a licence plate? Letters, digits, spaces and
+ * dashes only, with at least one digit and one letter ("B 1234 XYZ", "h4321"
+ * no: "4321" alone is a fragment, "Budi" a name). Vehicles' empty state uses
+ * it to offer "Add vehicle {plate}" only when that makes sense.
+ */
+export function looksLikePlate(query: string): boolean {
+  const q = query.trim()
+  if (!/^[A-Za-z0-9 -]+$/.test(q)) return false
+  const key = plateKey(q)
+  return key.length >= 3 && key.length <= 10 && /[0-9]/.test(key) && /[A-Z]/.test(key)
+}
+
+/**
  * The vehicle already carrying this plate, ignoring `excludeId` (the vehicle
  * being edited, which may of course keep its own plate). Undefined for an
  * empty plate.

@@ -17,7 +17,8 @@ import { WorkOrderRow } from './WorkOrderRow'
 import { DeleteOrderDialog } from './DeleteOrderDialog'
 import { workerName, vehiclePlate } from '../../lib/format/entities'
 import { orderVehicleLabel } from '../../lib/orders/orderOwner'
-import { ClipboardList, Search } from 'lucide-react'
+import { useNavigate } from 'react-router-dom'
+import { ClipboardList, Plus, Search } from 'lucide-react'
 import { useToastStore } from '../../store/uiStores'
 import { EmptyState } from '../ui/EmptyState'
 import { Button } from '../ui/Button'
@@ -32,6 +33,7 @@ export function WorkOrderList({ onEdit }: { onEdit: (id: string) => void }) {
   const workers = useWorkerStore(s => s.workers)
   const settings = useSettingsStore(s => s.settings)
   const showToast = useToastStore(s => s.show)
+  const navigate = useNavigate()
 
   // Opens on Open: the counter's job is the cars in the shop now, not the
   // full history.
@@ -129,7 +131,13 @@ export function WorkOrderList({ onEdit }: { onEdit: (id: string) => void }) {
             )}
           />
         ) : filter === 'open' ? (
-          <EmptyState icon={ClipboardList} title={t('workOrders.noOpenOrdersTitle')} message={t('workOrders.noOpenOrdersMessage')} />
+          <EmptyState
+            icon={ClipboardList}
+            title={t('workOrders.noOpenOrdersTitle')}
+            message={t('workOrders.noOpenOrdersMessage')}
+            // The same ?new=1 entry the topbar button uses (Layout.tsx).
+            action={<Button variant="primary" icon={Plus} onClick={() => navigate('/work-orders?new=1')}>{t('layout.newOrderButton')}</Button>}
+          />
         ) : (
           <EmptyState icon={ClipboardList} title={t('workOrders.noOrdersFound')} />
         )
@@ -141,7 +149,6 @@ export function WorkOrderList({ onEdit }: { onEdit: (id: string) => void }) {
               order={wo}
               ownerName={getOwnerName(wo)}
               vehicleDisplay={getVehicleDisplay(wo)}
-              vehiclePlate={getVehiclePlate(wo.vehicleId)}
               workerName={getWorkerName(wo.workerId)}
               receivable={receivableByOrderId.get(wo.id)}
               canVoid={canVoid}

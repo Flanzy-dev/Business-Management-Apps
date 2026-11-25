@@ -62,7 +62,7 @@ export function SalesReportTab({
                   <span className="ml-3 text-text-primary">{getOwnerName(wo)}</span>
                 </div>
                 <div className="text-right">
-                  <span className="font-medium text-text-primary tabular-nums">{formatCurrency(wo.total)}</span>
+                  <span className="font-mono font-medium text-text-primary tabular-nums">{formatCurrency(wo.total)}</span>
                   <span className="ml-3 text-caption tabular-nums">{formatDate(wo.completedAt || wo.createdAt)}</span>
                 </div>
               </div>

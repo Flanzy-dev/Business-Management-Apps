@@ -97,7 +97,7 @@ export function ActivityLogCard() {
         {rows.length === 0 ? (
           <EmptyState as="h3" icon={History} title={t('settings.activityLogEmpty')} />
         ) : (
-          <div className="max-h-[360px] overflow-auto space-y-1">
+          <div role="region" aria-label={t('settings.activityLogTitle')} tabIndex={0} className="max-h-[360px] overflow-auto space-y-1 focus-ring rounded-radius-sm">
             {rows.map((row) => {
               const isThisDevice = row.deviceId === getDeviceId()
               return (

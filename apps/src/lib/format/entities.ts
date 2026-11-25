@@ -15,7 +15,7 @@ import { roundQty } from '../inventory/quantity'
 
 /** "2021 Toyota Avanza" — vehicle year/make/model, no plate. */
 export function vehicleLabel(v?: Vehicle | null): string {
-  if (!v) return 'Unknown vehicle'
+  if (!v) return translate('common.unknownVehicle')
   return `${v.year || ''} ${v.make} ${v.model}`.trim()
 }
 
@@ -28,7 +28,7 @@ export function vehicleLabel(v?: Vehicle | null): string {
 export function vehicleLabelWithPlate(
   v?: Pick<Vehicle, 'year' | 'make' | 'model' | 'licensePlate'> | null
 ): string {
-  if (!v) return 'Unknown vehicle'
+  if (!v) return translate('common.unknownVehicle')
   return `${v.year || ''} ${v.make} ${v.model} - ${v.licensePlate}`.trim()
 }
 
@@ -105,10 +105,10 @@ export function ownerName(
   customers: Pick<Customer, 'id' | 'name'>[],
   companies: Pick<Company, 'id' | 'companyName'>[],
 ): string {
-  if (!v) return 'Unknown'
+  if (!v) return translate('common.unknown')
   const ref = ownerOf(v)
-  if (!ref) return 'No owner'
-  return findOwner(ref, { customers, companies })?.name || 'Unknown'
+  if (!ref) return translate('common.noOwner')
+  return findOwner(ref, { customers, companies })?.name || translate('common.unknown')
 }
 
 /**
@@ -117,9 +117,7 @@ export function ownerName(
  * appointment (which may carry a customerId/companyId directly, for a
  * walk-in with no vehicle on file yet, not just a vehicleId), and its
  * fallback text is translated (`appointments.unknownCustomer`/
- * `walkInOwner`) rather than ownerName's hardcoded "Unknown"/"No owner" —
- * this is shown as the actual label, not used as a match key the way
- * globalSearch.ts's rawOwnerName needs an untranslated one to be.
+ * `walkInOwner`) rather than ownerName's generic "Unknown"/"No owner".
  */
 export function appointmentOwnerName(
   a: { vehicleId: string | null; customerId?: string | null; companyId?: string | null },
@@ -146,7 +144,7 @@ export function ownerContact(
 /** Worker name, "-" when unassigned, "Unknown" when the id no longer resolves. */
 export function workerName(workerId: string | null, workers: Worker[]): string {
   if (!workerId) return '-'
-  return workers.find(w => w.id === workerId)?.name || 'Unknown'
+  return workers.find(w => w.id === workerId)?.name || translate('common.unknown')
 }
 
 /** License plate, "-" when absent. */

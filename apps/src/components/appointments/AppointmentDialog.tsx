@@ -1,9 +1,10 @@
 import { useEffect, useMemo, useState, type FormEvent } from 'react'
+import { useNavigate } from 'react-router-dom'
 import { useAppointmentStore } from '../../store/appointmentStore'
 import { useCustomerStore } from '../../store/customerStore'
 import { useCompanyStore } from '../../store/companyStore'
 import { useVehicleStore } from '../../store/vehicleStore'
-import { useToastStore } from '../../store/uiStores'
+import { useConfirmStore, useToastStore } from '../../store/uiStores'
 import { initialAppointmentDraft, validateAppointmentDraft, appointmentDraftToData, type AppointmentDraft } from '../../lib/customers/appointmentForm'
 import { useTranslation } from '../../lib/i18n'
 import { Dialog, DialogFooter } from '../ui/Dialog'
@@ -39,6 +40,8 @@ export function AppointmentDialog({
   const companies = useCompanyStore((s) => s.companies)
   const vehicles = useVehicleStore((s) => s.vehicles)
   const showToast = useToastStore((s) => s.show)
+  const requestConfirm = useConfirmStore((s) => s.request)
+  const navigate = useNavigate()
 
   const [draft, setDraft] = useState<AppointmentDraft>(() => initialAppointmentDraft(walkInDefault))
   const patch = (fields: Partial<AppointmentDraft>) => setDraft((d) => ({ ...d, ...fields }))
@@ -60,6 +63,25 @@ export function AppointmentDialog({
       vehiclesOf(vehicles, { type: draft.ownerType, id: draft.ownerId }),
     [vehicles, draft.ownerType, draft.ownerId],
   )
+
+  // Off to the Vehicles page's add form, under the owner already picked. It
+  // used to be a plain link that dropped the booking without a word.
+  const handleAddVehicle = () => {
+    const go = () => {
+      onClose()
+      const params = new URLSearchParams({ new: '1', ownerType: draft.ownerType, ownerId: draft.ownerId })
+      navigate(`/vehicles?${params.toString()}`)
+    }
+    if (!isDirty(draft)) return go()
+    requestConfirm(
+      {
+        title: t('common.discardChangesTitle'),
+        message: t('common.discardChangesMessage'),
+        confirmLabel: t('common.discardChangesConfirm'),
+      },
+      go,
+    )
+  }
 
   const handleCreate = (e: FormEvent) => {
     e.preventDefault()
@@ -111,6 +133,7 @@ export function AppointmentDialog({
           onVehicleIdChange={(id) => { patch({ vehicleId: id }); clear('vehicle') }}
           ownerError={errors.owner}
           vehicleError={errors.vehicle}
+          onAddVehicle={handleAddVehicle}
         />
 
         {!draft.isWalkIn && (

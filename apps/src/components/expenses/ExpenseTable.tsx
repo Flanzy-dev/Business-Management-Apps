@@ -1,11 +1,12 @@
 import type { Expense } from '../../store/expenseStore'
-import { formatCurrency } from '../../lib/format/numbers'
+import { formatCurrency, formatNumber } from '../../lib/format/numbers'
 import { formatDate } from '../../lib/format/dates'
 import { expenseCategoryLabel } from '../../lib/format/entities'
 import { rowEditOnDoubleClick } from '../../lib/app/rowInteraction'
 import { useTranslation } from '../../lib/i18n'
 import { useIncrementalList } from '../../hooks/useIncrementalList'
 import { RowActions } from '../ui/RowActions'
+import { Badge } from '../ui/Badge'
 import { ShowMoreFooter } from '../ui/ShowMoreFooter'
 
 /** The expense list table — double-click a row (or use its row actions) to edit. */
@@ -31,7 +32,7 @@ export function ExpenseTable({
             <th className="text-left p-3 font-medium text-text-secondary">{t('expenses.colDate')}</th>
             <th className="text-left p-3 font-medium text-text-secondary">{t('expenses.colCategory')}</th>
             <th className="text-left p-3 font-medium text-text-secondary">{t('expenses.colDescription')}</th>
-            <th className="text-center p-3 font-medium text-text-secondary">{t('expenses.colQuantity')}</th>
+            <th className="text-right p-3 font-medium text-text-secondary">{t('expenses.colQuantity')}</th>
             <th className="text-left p-3 font-medium text-text-secondary">{t('expenses.colVendor')}</th>
             <th className="text-right p-3 font-medium text-text-secondary">{t('expenses.colAmount')}</th>
             <th className="text-right p-3 font-medium text-text-secondary">{t('expenses.colActions')}</th>
@@ -42,10 +43,10 @@ export function ExpenseTable({
             <tr key={e.id} {...rowEditOnDoubleClick(() => onEdit(e))} className="border-t border-border-subtle hover:bg-surface-sunken">
               <td className="p-3 font-mono text-sm text-text-secondary tabular-nums">{formatDate(e.date)}</td>
               <td className="p-3">
-                <span className="px-2 py-1 bg-surface-sunken rounded-radius-sm text-sm text-text-secondary">{expenseCategoryLabel(e.category)}</span>
+                <Badge>{expenseCategoryLabel(e.category)}</Badge>
               </td>
               <td className="p-3 text-text-primary">{e.description}</td>
-              <td className="p-3 text-center font-mono text-text-secondary tabular-nums">{e.quantityAffected ?? '-'}</td>
+              <td className="p-3 text-right font-mono text-text-secondary tabular-nums">{e.quantityAffected != null ? formatNumber(e.quantityAffected) : '-'}</td>
               <td className="p-3 text-text-secondary">{e.vendor || '-'}</td>
               <td className="p-3 text-right font-mono font-medium text-text-primary tabular-nums">{formatCurrency(e.amount)}</td>
               <td className="p-3 text-right">

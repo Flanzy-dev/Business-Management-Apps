@@ -4,6 +4,7 @@ import { chartTheme } from '../../lib/app/chartTheme'
 import { useTranslation } from '../../lib/i18n'
 import { RankedBarChart } from './RankedBarChart'
 import { Card } from '../ui/Card'
+import { Badge } from '../ui/Badge'
 
 /** Reports.tsx's Workers tab: revenue/jobs bar charts plus the ranked list. */
 export function WorkersReportTab({ workerStats, periodLabel }: { workerStats: WorkerPerformanceEntry[]; periodLabel: string }) {
@@ -36,12 +37,12 @@ export function WorkersReportTab({ workerStats, periodLabel }: { workerStats: Wo
                   <div>
                     <span className="font-medium text-text-primary">{w.name}</span>
                     {!w.isActive && (
-                      <span className="ml-2 text-xs bg-surface-canvas text-text-secondary px-2 py-0.5 rounded-radius-full">{t('reports.inactiveBadge')}</span>
+                      <Badge className="ml-2">{t('reports.inactiveBadge')}</Badge>
                     )}
                   </div>
                 </div>
                 <div className="text-right">
-                  <span className="font-medium text-text-primary tabular-nums">{formatCurrency(w.revenue)}</span>
+                  <span className="font-mono font-medium text-text-primary tabular-nums">{formatCurrency(w.revenue)}</span>
                   <span className="ml-3 text-text-secondary text-sm tabular-nums">{t('reports.servicesSuffix', { count: w.jobCount })}</span>
                 </div>
               </div>

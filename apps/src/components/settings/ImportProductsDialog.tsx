@@ -69,7 +69,7 @@ export function ImportProductsDialog({ plan, onClose }: { plan: ImportPlan; onCl
             </Checkbox>
             {/* Every price this would move, spelled out — a price change is
                 the one part of an import that touches what a customer pays. */}
-            <ul className="mt-2 max-h-40 overflow-y-auto space-y-0.5 text-2xs text-fg-3 font-mono tabular-nums">
+            <ul aria-label={t('settings.importPriceChangesLabel')} tabIndex={0} className="mt-2 max-h-40 overflow-y-auto space-y-0.5 text-2xs text-fg-3 font-mono tabular-nums focus-ring rounded-radius-sm">
               {plan.updatePrice.map(({ product, from, to }) => (
                 <li key={product.id}>
                   {t('settings.importPriceChangeLine', {
@@ -86,7 +86,7 @@ export function ImportProductsDialog({ plan, onClose }: { plan: ImportPlan; onCl
         {plan.errors.length > 0 && (
           <div>
             <p className="text-caption text-warning">{t('settings.importErrorsTitle')}</p>
-            <ul className="mt-1 max-h-32 overflow-y-auto space-y-0.5 text-2xs text-fg-3">
+            <ul aria-label={t('settings.importErrorsTitle')} tabIndex={0} className="mt-1 max-h-32 overflow-y-auto space-y-0.5 text-2xs text-fg-3 focus-ring rounded-radius-sm">
               {plan.errors.map((err) => (
                 <li key={err.line}>{t('settings.importErrorLine', { line: err.line, message: err.message })}</li>
               ))}

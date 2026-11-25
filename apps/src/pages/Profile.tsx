@@ -2,6 +2,7 @@ import { useNavigate } from 'react-router-dom'
 import { User, Phone, Mail, MapPin, Settings } from 'lucide-react'
 import { Card, CardHeader, CardTitle, CardContent } from '../components/ui/Card'
 import { Button } from '../components/ui/Button'
+import { Badge } from '../components/ui/Badge'
 import { PageHeader } from '../components/ui/PageHeader'
 import { useTranslation } from '../lib/i18n'
 import { useIsAdmin, useMode } from '../store/authStore'
@@ -71,9 +72,7 @@ export default function Profile() {
                 <h3 className={`text-lg font-semibold break-words ${account.name ? 'text-text-primary' : 'text-fg-3'}`}>
                   {account.name ?? t('profile.noAccountName')}
                 </h3>
-                <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-radius-full bg-accent-muted text-accent text-sm">
-                  {roleLabel}
-                </span>
+                <Badge tone="accent">{roleLabel}</Badge>
               </div>
             </div>
           </CardContent>

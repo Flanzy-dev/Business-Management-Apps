@@ -18,6 +18,8 @@ interface LineItemDialogProps {
   /** 'custom' adds a new manual line; 'edit' edits `item`. */
   mode: 'custom' | 'edit'
   item?: WorkOrderItem
+  /** A new custom line's starting description (the catalog search that missed). */
+  initialDescription?: string
   onSave: (draft: LineItemDraft) => void
   onRemove?: () => void
   onClose: () => void
@@ -34,7 +36,7 @@ interface LineItemDialogProps {
  * to whichever line was added next. Tagging per line means a tap-to-add catalog
  * can stay a single tap.
  */
-export function LineItemDialog({ open, mode, item, onSave, onRemove, onClose, getLiveIntervalKm }: LineItemDialogProps) {
+export function LineItemDialog({ open, mode, item, initialDescription, onSave, onRemove, onClose, getLiveIntervalKm }: LineItemDialogProps) {
   const { t } = useTranslation()
   const serviceItemTypes = useServiceItemTypeStore(s => s.serviceItemTypes)
 
@@ -51,7 +53,7 @@ export function LineItemDialog({ open, mode, item, onSave, onRemove, onClose, ge
   useEffect(() => {
     if (!open) return
     const seed = {
-      description: item?.description ?? '',
+      description: item?.description ?? initialDescription ?? '',
       quantity: String(item?.quantity ?? 1),
       unitPrice: item ? String(item.unitPrice) : '',
       // A fresh custom item defaults to Service (today's only option before

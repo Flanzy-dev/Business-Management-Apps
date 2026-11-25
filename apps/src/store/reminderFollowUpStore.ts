@@ -30,6 +30,8 @@ interface ReminderFollowUpStore {
    *  src/lib/ops/orderOps.ts's completeOrder), since a prior "contacted about
    *  being overdue" note no longer applies once the schedule has moved on. */
   clear: (vehicleId: string) => void
+  /** Put both fields back to what they were — the Reminders page's Undo. */
+  restore: (vehicleId: string, prev: Pick<ReminderFollowUp, 'contactedAt' | 'snoozeUntil'>) => void
   getForVehicle: (vehicleId: string) => ReminderFollowUp | undefined
   /** Drop the rows for every one of `vehicleIds` and put `keep` (already keyed
    *  to the vehicle it belongs to) in their place, in one set(). With `keep`
@@ -50,6 +52,8 @@ export const useReminderFollowUpStore = create<ReminderFollowUpStore>()(
       snooze: (vehicleId, untilDate) => set((state) => ({ followUps: upsert(state.followUps, vehicleId, { snoozeUntil: untilDate }) })),
       clearSnooze: (vehicleId) => set((state) => ({ followUps: upsert(state.followUps, vehicleId, { snoozeUntil: null }) })),
       clear: (vehicleId) => set((state) => ({ followUps: upsert(state.followUps, vehicleId, { contactedAt: null, snoozeUntil: null }) })),
+      restore: (vehicleId, prev) =>
+        set((state) => ({ followUps: upsert(state.followUps, vehicleId, { contactedAt: prev.contactedAt, snoozeUntil: prev.snoozeUntil }) })),
 
       getForVehicle: (vehicleId) => get().followUps.find((f) => f.id === vehicleId),
 

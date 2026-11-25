@@ -85,6 +85,7 @@ export function WorkOrderEditor({
 
   const [editingLine, setEditingLine] = useState<WorkOrderItem | null>(null)
   const [customItemOpen, setCustomItemOpen] = useState(false)
+  const [customItemSeed, setCustomItemSeed] = useState('')
   const [showPayment, setShowPayment] = useState(false)
   const [showRecordPayment, setShowRecordPayment] = useState(false)
   // Double-clicking a sold-out tile in CheckoutCatalog opens this — see
@@ -325,7 +326,10 @@ export function WorkOrderEditor({
             productUsage={productUsage}
             onAddProduct={handleAddProduct}
             onAddService={handleAddService}
-            onCustomItem={() => setCustomItemOpen(true)}
+            onCustomItem={(description = '') => {
+              setCustomItemSeed(description)
+              setCustomItemOpen(true)
+            }}
             onRestockProduct={setRestockingProduct}
           />
           {ticket}
@@ -336,6 +340,7 @@ export function WorkOrderEditor({
         open={customItemOpen || !!editingLine}
         mode={customItemOpen ? 'custom' : 'edit'}
         item={editingLine ?? undefined}
+        initialDescription={customItemOpen ? customItemSeed : undefined}
         onSave={handleSaveLine}
         getLiveIntervalKm={getLiveIntervalKm}
         onRemove={

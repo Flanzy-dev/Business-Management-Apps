@@ -143,8 +143,10 @@ export default function Customers() {
         <EmptyState
           icon={Users}
           title={customers.length === 0 ? t('customers.emptyNone') : t('customers.emptySearch')}
-          action={customers.length === 0 && (
+          action={customers.length === 0 ? (
             <Button variant="primary" icon={Plus} onClick={handleAdd}>{t('customers.addCustomer')}</Button>
+          ) : (
+            <Button variant="secondary" onClick={() => setSearch('')}>{t('common.clearSearch')}</Button>
           )}
         />
       ) : (

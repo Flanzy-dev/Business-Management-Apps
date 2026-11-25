@@ -108,16 +108,16 @@ export function Sidebar({
   // toast/dialog doesn't open over a highlighted word.
   return (
     <aside
-      className={`${expanded ? 'w-56' : 'w-16'} flex-shrink-0 bg-bg-0 border-r border-border-1 flex flex-col transition-[width] duration-med ease-out`}
+      className={`${expanded ? 'w-56' : 'w-16'} flex-shrink-0 bg-bg-0 border-r border-border-1 flex flex-col transition-[width] duration-med ease-out motion-reduce:transition-none`}
     >
       {/* Header — plain-type wordmark, no logo mark (DESIGN_SYSTEM.md §3/§6) */}
       <div className={`p-4 border-b border-border-1 flex items-center ${expanded ? 'gap-3' : 'justify-center'}`}>
         {expanded ? (
-          <p className="font-display font-semibold text-[15px] tracking-wide text-fg-1 whitespace-nowrap overflow-hidden">
+          <p className="font-display font-semibold text-md tracking-wide text-fg-1 whitespace-nowrap overflow-hidden">
             SURYA<span className="text-accent">BARU</span>
           </p>
         ) : (
-          <span className="font-display font-semibold text-[15px] tracking-wide text-accent">SB</span>
+          <span className="font-display font-semibold text-md tracking-wide text-accent">SB</span>
         )}
       </div>
 
@@ -205,7 +205,7 @@ export function Sidebar({
               }`}
             >
               <div className="w-7 h-7 rounded-full bg-bg-3 border border-border-2 flex items-center justify-center flex-shrink-0">
-                <span className="text-[11px] font-semibold text-fg-2">{isAdmin ? 'AD' : 'WK'}</span>
+                <span aria-hidden="true" className="text-2xs font-semibold text-fg-2">{isAdmin ? t('auth.mode.adminInitials') : t('auth.mode.workerInitials')}</span>
               </div>
               {expanded && (
                 <>

@@ -9,6 +9,7 @@ import { useWorkerStore } from '../../store/workerStore'
 import { useWorkOrderStore, WorkOrder } from '../../store/workOrderStore'
 import { useSettingsStore } from '../../store/settingsStore'
 import { useReminderFollowUpStore } from '../../store/reminderFollowUpStore'
+import { useToastStore } from '../../store/uiStores'
 import { getReminderGroups } from '../../lib/schedule/reminders'
 import { dayKeyLocal } from '../../lib/format/dateKeys'
 import { useReminderOptions } from '../../hooks/useReminderOptions'
@@ -52,6 +53,25 @@ export default function Reminders() {
   const markContacted = useReminderFollowUpStore((s) => s.markContacted)
   const snooze = useReminderFollowUpStore((s) => s.snooze)
   const clearSnooze = useReminderFollowUpStore((s) => s.clearSnooze)
+  const restoreFollowUp = useReminderFollowUpStore((s) => s.restore)
+  const showToast = useToastStore((s) => s.show)
+
+  // Contacted and Snooze move the row (or hide it) on one tap, so each says
+  // what it did and offers Undo, putting back whatever was there before.
+  const withUndo = (vehicleId: string, title: string, apply: () => void) => {
+    const before = useReminderFollowUpStore.getState().getForVehicle(vehicleId)
+    const prev = { contactedAt: before?.contactedAt ?? null, snoozeUntil: before?.snoozeUntil ?? null }
+    apply()
+    showToast({
+      tone: 'success',
+      title,
+      action: { label: t('workOrders.undoAction'), onClick: () => restoreFollowUp(vehicleId, prev) },
+    })
+  }
+  const handleMarkContacted = (vehicleId: string) =>
+    withUndo(vehicleId, t('reminders.contactedToast'), () => markContacted(vehicleId, new Date().toISOString()))
+  const handleSnooze = (vehicleId: string, untilDate: string) =>
+    withUndo(vehicleId, t('reminders.snoozedUntilLabel', { date: formatDate(untilDate) }), () => snooze(vehicleId, untilDate))
   const navigate = useNavigate()
   const recordPaymentWithToast = useRecordPayment()
   const [payingOrderId, setPayingOrderId] = useState<string | null>(null)
@@ -143,8 +163,8 @@ export default function Reminders() {
                     companies={companies}
                     itemTypeName={itemTypeName}
                     onStartWorkOrder={(v) => startWorkOrder(v, true)}
-                    onMarkContacted={(vehicleId) => markContacted(vehicleId, new Date().toISOString())}
-                    onSnooze={snooze}
+                    onMarkContacted={handleMarkContacted}
+                    onSnooze={handleSnooze}
                     onShowHistory={setHistoryVehicle}
                   />
                 ))}
@@ -163,8 +183,8 @@ export default function Reminders() {
                     companies={companies}
                     itemTypeName={itemTypeName}
                     onStartWorkOrder={(v) => startWorkOrder(v, false)}
-                    onMarkContacted={(vehicleId) => markContacted(vehicleId, new Date().toISOString())}
-                    onSnooze={snooze}
+                    onMarkContacted={handleMarkContacted}
+                    onSnooze={handleSnooze}
                     onShowHistory={setHistoryVehicle}
                   />
                 ))}

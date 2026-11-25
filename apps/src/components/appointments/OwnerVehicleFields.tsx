@@ -3,6 +3,7 @@ import type { Company } from '../../store/companyStore'
 import type { Vehicle } from '../../store/vehicleStore'
 import { useTranslation } from '../../lib/i18n'
 import { Select } from '../ui/Input'
+import { Button } from '../ui/Button'
 
 /**
  * Owner picker + the vehicle picker it drives (or a "no vehicles on file"
@@ -21,6 +22,7 @@ export function OwnerVehicleFields({
   onVehicleIdChange,
   ownerError,
   vehicleError,
+  onAddVehicle,
 }: {
   ownerType: 'customer' | 'company'
   ownerId: string
@@ -33,6 +35,9 @@ export function OwnerVehicleFields({
   /** Inline messages under each picker, e.g. from useRequiredFields. */
   ownerError?: string
   vehicleError?: string
+  /** "No vehicles on file": leave for the Vehicles page's add form. The caller
+   *  owns this so it can ask before discarding what's been typed. */
+  onAddVehicle: () => void
 }) {
   const { t } = useTranslation()
 
@@ -58,7 +63,7 @@ export function OwnerVehicleFields({
           <div>
             <p className="text-sm text-text-secondary">
               {t('appointments.ownerHasNoVehicles')}{' '}
-              <a href="#/vehicles" className="text-accent hover:underline">{t('appointments.goToVehicles')}</a>
+              <Button variant="link" size="inline" onClick={onAddVehicle}>{t('appointments.goToVehicles')}</Button>
             </p>
             {vehicleError && <p role="alert" className="mt-1 text-xs text-danger">{vehicleError}</p>}
           </div>

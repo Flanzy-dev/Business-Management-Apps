@@ -36,7 +36,8 @@ interface CheckoutCatalogProps {
   productUsage: Map<string, number>
   onAddProduct: (product: ProductWithStock) => void
   onAddService: (service: ServiceCatalogItem) => void
-  onCustomItem: () => void
+  /** Opens the custom-line dialog, prefilled with `description` when given. */
+  onCustomItem: (description?: string) => void
   /** Double-clicking a sold-out tile calls this instead of onAddProduct — see ProductTile. */
   onRestockProduct: (product: ProductWithStock) => void
 }
@@ -150,7 +151,7 @@ export function CheckoutCatalog({
           view (Services, or one product category) is unambiguous without them. */}
       <div className="flex-1 min-h-0 overflow-y-auto mt-3 space-y-4">
         {noResultsAtAll ? (
-          <CatalogEmptyState showingServicesOnly={showingServicesOnly} hasQuery={!!query} />
+          <CatalogEmptyState showingServicesOnly={showingServicesOnly} query={query} onAddCustom={onCustomItem} />
         ) : (
           <>
             {showServices && visibleServices.length > 0 && (
@@ -184,7 +185,7 @@ export function CheckoutCatalog({
       </div>
 
       <div className="shrink-0 pt-4 mt-1 border-t border-border-1 flex justify-end">
-        <Button variant="secondary" size="touch" icon={Plus} onClick={onCustomItem}>
+        <Button variant="secondary" size="touch" icon={Plus} onClick={() => onCustomItem()}>
           {t('workOrders.customItem')}
         </Button>
       </div>

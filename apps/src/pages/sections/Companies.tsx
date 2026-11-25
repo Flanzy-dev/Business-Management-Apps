@@ -177,7 +177,13 @@ export default function Companies() {
 
       <div className="space-y-4">
         {filteredCompanies.length === 0 ? (
-          <EmptyState icon={Building2} title={companies.length === 0 ? t('companies.emptyNone') : t('companies.emptySearch')} />
+          <EmptyState
+            icon={Building2}
+            title={companies.length === 0 ? t('companies.emptyNone') : t('companies.emptySearch')}
+            action={companies.length > 0 && (
+              <Button variant="secondary" onClick={() => setSearch('')}>{t('common.clearSearch')}</Button>
+            )}
+          />
         ) : (
           filteredCompanies.map((company) => (
             <CompanyRow

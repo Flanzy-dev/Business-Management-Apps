@@ -37,6 +37,9 @@ export const en = {
       'Changes made on this device can no longer be saved here. Download a backup, then finish work on the shop PC or a device with the app installed.',
   },
   common: {
+    clearSearch: 'Clear search',
+    unknownVehicle: 'Unknown vehicle',
+    noOwner: 'No owner',
     deleteNamed: 'Delete {{name}}',
     renameNamed: 'Name of {{name}}',
     cancel: 'Cancel',
@@ -149,6 +152,8 @@ export const en = {
     mode: {
       adminLabel: 'Admin',
       workerLabel: 'Worker',
+      adminInitials: 'AD',
+      workerInitials: 'WK',
     },
     session: {
       elevateTitle: 'Switch to Admin',
@@ -452,6 +457,8 @@ export const en = {
   },
 
   settings: {
+    importPreviewListLabel: 'Records to import',
+    importPriceChangesLabel: 'Price changes',
     tabShop: 'Shop',
     tabAccounts: 'Accounts & security',
     tabTechnicians: 'Technicians',
@@ -594,12 +601,6 @@ export const en = {
     importServicesDoneTitle: 'Import complete',
     importServicesDoneDescription: '{{created}} services added, {{updated}} prices updated',
     keyboardShortcutsTitle: 'Keyboard shortcuts',
-    shortcutNewWorkOrder: 'New service order',
-    shortcutGoToDashboard: 'Go to dashboard',
-    shortcutSearchQuickFind: 'Search / quick find',
-    shortcutGoToCustomers: 'Go to customers',
-    shortcutGoToVehicles: 'Go to vehicles',
-    shortcutGoToWorkOrders: 'Go to service orders',
     dangerZoneTitle: 'Danger zone',
     dangerZoneDescription: 'This will permanently delete all data. Make sure to create a backup first.',
     clearAllDataButton: 'Clear all data',
@@ -793,6 +794,7 @@ export const en = {
   },
 
   vehicles: {
+    addVehicleWithPlate: 'Add vehicle {{plate}}',
     title: 'Vehicles',
     addVehicle: 'Add vehicle',
     newOrderAction: 'New order',
@@ -910,6 +912,7 @@ export const en = {
   },
 
   reminders: {
+    contactedToast: 'Marked as contacted',
     messageSignature: '— {{shop}}',
     thankYouMessage: 'Hi {{owner}}, thank you for servicing your {{vehicle}} at {{shop}}. See you next time!',
     thankYouMessageWithNext: 'Hi {{owner}}, thank you for servicing your {{vehicle}} at {{shop}}. Next service: {{next}}. See you then!',
@@ -963,6 +966,7 @@ export const en = {
   },
 
   workOrders: {
+    addQueryAsCustom: 'Add “{{query}}” as a custom item',
     orderTypeLabel: 'Order type',
     orderTypeService: 'Vehicle service',
     orderTypeSale: 'Parts only',
@@ -1077,7 +1081,7 @@ export const en = {
     colTotal: 'Total',
     colStatus: 'Status',
     printAction: 'Print',
-    backLink: '← Back',
+    backLink: 'Back',
     odometerAtServiceLabel: 'Odometer at service',
     odometerAtServicePlaceholder: 'Confirm or adjust odometer',
     odometerAtServiceField: 'Odometer at service:',

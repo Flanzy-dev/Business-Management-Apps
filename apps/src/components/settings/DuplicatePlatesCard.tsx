@@ -78,7 +78,7 @@ export function DuplicatePlatesCard() {
             <Button variant="secondary" onClick={mergeAll}>
               {t('settings.duplicatePlatesMergeAll', { count: groups.length })}
             </Button>
-            <ul className="max-h-80 overflow-y-auto space-y-3">
+            <ul aria-label={t('settings.duplicatePlatesTitle')} tabIndex={0} className="max-h-80 overflow-y-auto space-y-3 focus-ring rounded-radius-sm">
               {groups.map(({ group, survivor }) => (
                 <li key={survivor.id} className="rounded-radius-md border border-border-2 p-3">
                   <div className="flex items-center justify-between gap-2">

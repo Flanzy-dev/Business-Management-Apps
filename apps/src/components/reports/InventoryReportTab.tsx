@@ -51,7 +51,7 @@ export function InventoryReportTab({
                 </div>
                 <div className="text-right">
                   <span className="text-warning font-bold font-mono tabular-nums">{formatNumber(p.qtyOnHand)}</span>
-                  <span className="text-text-secondary text-sm ml-1">
+                  <span className="text-text-secondary text-sm ml-1 font-mono tabular-nums">
                     / {formatQty(p.reorderPoint, p.unit)}
                   </span>
                 </div>
@@ -87,11 +87,11 @@ export function InventoryReportTab({
                 <div key={p.id} className="flex justify-between items-center p-3 bg-surface-sunken rounded-radius-sm">
                   <div>
                     <span className="font-medium text-text-primary">{p.name}</span>
-                    <span className="ml-2 text-text-secondary text-sm">
+                    <span className="ml-2 text-text-secondary text-sm font-mono tabular-nums">
                       {formatQty(p.qtyOnHand, p.unit)}
                     </span>
                   </div>
-                  <span className="font-medium text-text-primary tabular-nums">{formatCurrency(productInventoryValue(p, valueByProductId))}</span>
+                  <span className="font-mono font-medium text-text-primary tabular-nums">{formatCurrency(productInventoryValue(p, valueByProductId))}</span>
                 </div>
               ))}
           </div>

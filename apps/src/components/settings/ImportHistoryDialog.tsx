@@ -76,7 +76,7 @@ export function ImportHistoryDialog({ plan, onClose }: { plan: CustomerHistoryPl
         {/* Every owner this creates, by name — the one list worth scanning
             before committing a few thousand records. */}
         {!nothingToDo && (
-          <ul className="max-h-48 overflow-y-auto space-y-0.5 text-2xs text-fg-3 font-mono tabular-nums">
+          <ul aria-label={t('settings.importPreviewListLabel')} tabIndex={0} className="max-h-48 overflow-y-auto space-y-0.5 text-2xs text-fg-3 font-mono tabular-nums focus-ring rounded-radius-sm">
             {plan.create.map((owner) => (
               <li key={owner.sourceFile || owner.name}>
                 {t('customers.importPreviewOwnerLine', {
@@ -92,7 +92,7 @@ export function ImportHistoryDialog({ plan, onClose }: { plan: CustomerHistoryPl
         {plan.errors.length > 0 && (
           <div>
             <p className="text-caption text-warning">{t('settings.importErrorsTitle')}</p>
-            <ul className="mt-1 max-h-32 overflow-y-auto space-y-0.5 text-2xs text-fg-3">
+            <ul aria-label={t('settings.importErrorsTitle')} tabIndex={0} className="mt-1 max-h-32 overflow-y-auto space-y-0.5 text-2xs text-fg-3 focus-ring rounded-radius-sm">
               {plan.errors.map((err, i) => (
                 <li key={`${err.line}-${i}`}>{t('settings.importErrorLine', { line: err.line, message: err.message })}</li>
               ))}

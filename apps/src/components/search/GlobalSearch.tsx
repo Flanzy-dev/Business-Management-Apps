@@ -145,9 +145,17 @@ export default function GlobalSearch({ open, onClose }: GlobalSearchProps) {
               <X size={18} />
             </button>
           )}
-          <kbd className="text-xs bg-surface-sunken px-2 py-0.5 rounded border border-border-subtle text-text-secondary">
+          <kbd className="text-xs bg-surface-sunken px-2 py-0.5 rounded border border-border-subtle text-text-secondary coarse:hidden">
             ESC
           </kbd>
+          {/* A tablet has no Esc key: a real close button instead of the hint. */}
+          <button
+            type="button"
+            onClick={onClose}
+            className="hidden coarse:inline-flex items-center justify-center min-h-[44px] px-2 text-sm text-text-secondary hover:text-text-primary rounded-radius-xs focus-ring"
+          >
+            {t('common.close')}
+          </button>
         </div>
 
         {/* Results */}
@@ -162,8 +170,8 @@ export default function GlobalSearch({ open, onClose }: GlobalSearchProps) {
           />
         </div>
 
-        {/* Footer */}
-        <div className="px-4 py-2 border-t border-border-subtle flex items-center gap-4 text-caption">
+        {/* Footer: keyboard hints, so not on a touch screen */}
+        <div className="px-4 py-2 border-t border-border-subtle flex items-center gap-4 text-caption coarse:hidden">
           <span className="flex items-center gap-1">
             <kbd className="px-1.5 py-0.5 bg-surface-sunken rounded border border-border-subtle">↑</kbd>
             <kbd className="px-1.5 py-0.5 bg-surface-sunken rounded border border-border-subtle">↓</kbd>

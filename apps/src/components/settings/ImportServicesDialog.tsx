@@ -81,7 +81,7 @@ export function ImportServicesDialog({ plan, onClose }: { plan: ServiceImportPla
             </Checkbox>
             {/* Every price this would move, spelled out — same transparency
                 as the product importer's price-change list. */}
-            <ul className="mt-2 max-h-40 overflow-y-auto space-y-0.5 text-2xs text-fg-3 font-mono tabular-nums">
+            <ul aria-label={t('settings.importPriceChangesLabel')} tabIndex={0} className="mt-2 max-h-40 overflow-y-auto space-y-0.5 text-2xs text-fg-3 font-mono tabular-nums focus-ring rounded-radius-sm">
               {plan.updatePrice.map(({ service, from, to }) => (
                 <li key={service.id}>
                   {t('settings.importPriceChangeLine', {
@@ -98,7 +98,7 @@ export function ImportServicesDialog({ plan, onClose }: { plan: ServiceImportPla
         {plan.errors.length > 0 && (
           <div>
             <p className="text-caption text-warning">{t('settings.importErrorsTitle')}</p>
-            <ul className="mt-1 max-h-32 overflow-y-auto space-y-0.5 text-2xs text-fg-3">
+            <ul aria-label={t('settings.importErrorsTitle')} tabIndex={0} className="mt-1 max-h-32 overflow-y-auto space-y-0.5 text-2xs text-fg-3 focus-ring rounded-radius-sm">
               {plan.errors.map((err) => (
                 <li key={err.line}>{t('settings.importErrorLine', { line: err.line, message: err.message })}</li>
               ))}

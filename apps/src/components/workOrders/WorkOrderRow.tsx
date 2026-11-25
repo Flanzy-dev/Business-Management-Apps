@@ -19,7 +19,6 @@ export function WorkOrderRow({
   order,
   ownerName,
   vehicleDisplay,
-  vehiclePlate,
   workerName,
   receivable,
   canVoid,
@@ -30,8 +29,8 @@ export function WorkOrderRow({
 }: {
   order: WorkOrder
   ownerName: string
+  /** Already carries the plate (orderVehicleLabel), so it isn't printed twice. */
   vehicleDisplay: string
-  vehiclePlate: string
   workerName: string
   receivable: Receivable | undefined
   canVoid: boolean
@@ -58,6 +57,8 @@ export function WorkOrderRow({
         : []),
   ]
 
+  const summary = [ownerName, vehicleDisplay, workerName].join(' • ')
+
   return (
     <div className="bg-surface-card border border-border-2 rounded-radius-md overflow-hidden flex items-center hover:bg-surface-sunken transition-colors">
       {/* One real button for the whole summary: a single click, tap or Enter
@@ -78,18 +79,21 @@ export function WorkOrderRow({
             )}
             <span className="text-xs text-fg-3 tabular-nums">{formatDate(order.date)}</span>
           </div>
-          <p className="text-sm text-text-secondary truncate">
+          <p className="text-sm text-text-secondary truncate" title={summary}>
             <span className="text-text-primary">{ownerName}</span>
             {' • '}{vehicleDisplay}
-            {' • '}<span className="font-mono">{vehiclePlate}</span>
             {' • '}{workerName}
           </p>
         </div>
         <span className="font-mono font-semibold text-text-primary tabular-nums shrink-0">{formatCurrency(order.total)}</span>
       </button>
-      <div className="pr-3">
-        <DropdownMenu items={menuItems} />
-      </div>
+      {/* A worker on a tablet can have nothing to do with a completed order
+          (no Print, no Void): no menu rather than an empty one. */}
+      {menuItems.length > 0 && (
+        <div className="pr-3">
+          <DropdownMenu items={menuItems} />
+        </div>
+      )}
     </div>
   )
 }

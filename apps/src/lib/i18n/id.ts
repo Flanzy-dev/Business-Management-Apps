@@ -39,6 +39,9 @@ export const id: typeof en = {
       'Perubahan di perangkat ini tidak bisa disimpan lagi di sini. Unduh cadangan, lalu lanjutkan di PC bengkel atau perangkat yang sudah terpasang aplikasinya.',
   },
   common: {
+    clearSearch: 'Hapus pencarian',
+    unknownVehicle: 'Kendaraan tidak diketahui',
+    noOwner: 'Tanpa pemilik',
     deleteNamed: 'Hapus {{name}}',
     renameNamed: 'Nama {{name}}',
     cancel: 'Batal',
@@ -147,6 +150,8 @@ export const id: typeof en = {
     mode: {
       adminLabel: 'Admin',
       workerLabel: 'Pekerja',
+      adminInitials: 'AD',
+      workerInitials: 'PK',
     },
     session: {
       elevateTitle: 'Beralih ke Admin',
@@ -449,6 +454,8 @@ export const id: typeof en = {
   },
 
   settings: {
+    importPreviewListLabel: 'Data yang akan diimpor',
+    importPriceChangesLabel: 'Perubahan harga',
     tabShop: 'Bengkel',
     tabAccounts: 'Akun & keamanan',
     tabTechnicians: 'Teknisi',
@@ -591,12 +598,6 @@ export const id: typeof en = {
     importServicesDoneTitle: 'Impor selesai',
     importServicesDoneDescription: '{{created}} layanan ditambahkan, {{updated}} harga diperbarui',
     keyboardShortcutsTitle: 'Pintasan keyboard',
-    shortcutNewWorkOrder: 'Pesanan servis baru',
-    shortcutGoToDashboard: 'Ke dasbor',
-    shortcutSearchQuickFind: 'Cari / temukan cepat',
-    shortcutGoToCustomers: 'Ke pelanggan',
-    shortcutGoToVehicles: 'Ke kendaraan',
-    shortcutGoToWorkOrders: 'Ke pesanan servis',
     dangerZoneTitle: 'Zona berbahaya',
     dangerZoneDescription: 'Ini akan menghapus semua data secara permanen. Pastikan untuk membuat cadangan terlebih dahulu.',
     clearAllDataButton: 'Hapus semua data',
@@ -790,6 +791,7 @@ export const id: typeof en = {
   },
 
   vehicles: {
+    addVehicleWithPlate: 'Tambah kendaraan {{plate}}',
     title: 'Kendaraan',
     addVehicle: 'Tambah kendaraan',
     newOrderAction: 'Pesanan baru',
@@ -907,6 +909,7 @@ export const id: typeof en = {
   },
 
   reminders: {
+    contactedToast: 'Ditandai sudah dihubungi',
     messageSignature: '— {{shop}}',
     thankYouMessage: 'Halo {{owner}}, terima kasih sudah servis {{vehicle}} di {{shop}}. Sampai jumpa lagi!',
     thankYouMessageWithNext: 'Halo {{owner}}, terima kasih sudah servis {{vehicle}} di {{shop}}. Servis berikutnya: {{next}}. Sampai jumpa!',
@@ -960,6 +963,7 @@ export const id: typeof en = {
   },
 
   workOrders: {
+    addQueryAsCustom: 'Tambahkan “{{query}}” sebagai item manual',
     orderTypeLabel: 'Jenis pesanan',
     orderTypeService: 'Servis kendaraan',
     orderTypeSale: 'Beli barang saja',
@@ -1074,7 +1078,7 @@ export const id: typeof en = {
     colTotal: 'Total',
     colStatus: 'Status',
     printAction: 'Cetak',
-    backLink: '← Kembali',
+    backLink: 'Kembali',
     odometerAtServiceLabel: 'Odometer saat Servis',
     odometerAtServicePlaceholder: 'Konfirmasi atau sesuaikan odometer',
     odometerAtServiceField: 'Odometer saat Servis:',

@@ -1,3 +1,4 @@
+import { ArrowLeft } from 'lucide-react'
 import type { WorkOrder } from '../../store/workOrderStore'
 import type { Bay } from '../../store/bayStore'
 import type { Vehicle } from '../../store/vehicleStore'
@@ -42,7 +43,7 @@ export function WorkOrderHeader({
   const { t } = useTranslation()
   return (
     <div className="shrink-0 flex flex-wrap items-center gap-x-4 gap-y-2 mb-4">
-      <Button variant="ghost" size="sm" onClick={onBack}>
+      <Button variant="ghost" size="sm" icon={ArrowLeft} onClick={onBack}>
         {t('workOrders.backLink')}
       </Button>
       <h1 className="text-page-title text-text-primary">{t('workOrders.orderTitle', { order: orderLabel(order.orderNumber, order.orderNumberSuffix) })}</h1>

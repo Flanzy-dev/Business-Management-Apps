@@ -9,6 +9,7 @@ import { useToastStore, useConfirmStore } from '../store/uiStores'
 import { createVehicleWithSchedule, updateVehicleLogged, deleteVehicleChecked } from '../lib/ops/entityOps'
 import { scheduleSeedOutcome, scheduleSeedToast, type ScheduleChoice } from '../lib/vehicles/vehicleForm'
 import { filterVehiclesBySearch } from '../lib/format/entitySearch'
+import { looksLikePlate, formatPlate } from '../lib/vehicles/vehicleIdentity'
 import { parseNewEntityRequest, workOrderReturnPath } from '../lib/orders/returnTrip'
 import { deleteOutcomeToast } from '../lib/ops/deletion'
 import { getVehicleDueStatus } from '../lib/vehicles/vehicleDueSummary'
@@ -51,6 +52,8 @@ export default function Vehicles() {
   const [returnToOrder, setReturnToOrder] = useState(false)
   const [newOwnerType, setNewOwnerType] = useState<'customer' | 'company' | null>(null)
   const [newOwnerId, setNewOwnerId] = useState('')
+  // A plate typed into search that matched nothing, carried into the add form.
+  const [newPlate, setNewPlate] = useState('')
 
   // ~1,000 vehicles after the history import: filter on the deferred search
   // text and mount only the first batch of matches, so typing stays instant
@@ -84,8 +87,9 @@ export default function Vehicles() {
 
   const getOwnerName = (vehicle: Vehicle) => ownerName(vehicle, customers, companies)
 
-  const handleAdd = () => {
+  const handleAdd = (plate = '') => {
     setEditingVehicle(null)
+    setNewPlate(plate)
     setIsModalOpen(true)
   }
 
@@ -173,7 +177,7 @@ export default function Vehicles() {
       <PageHeader
         title={t('vehicles.title')}
         action={
-          <Button variant="primary" icon={Plus} onClick={handleAdd}>
+          <Button variant="primary" icon={Plus} onClick={() => handleAdd()}>
             {t('vehicles.addVehicle')}
           </Button>
         }
@@ -190,7 +194,21 @@ export default function Vehicles() {
 
       <div className="space-y-3">
         {filteredVehicles.length === 0 ? (
-          <EmptyState icon={Car} title={vehicles.length === 0 ? t('vehicles.emptyNone') : t('vehicles.emptySearch')} />
+          <EmptyState
+            icon={Car}
+            title={vehicles.length === 0 ? t('vehicles.emptyNone') : t('vehicles.emptySearch')}
+            action={
+              vehicles.length === 0 ? (
+                <Button variant="primary" icon={Plus} onClick={() => handleAdd()}>{t('vehicles.addVehicle')}</Button>
+              ) : looksLikePlate(search) ? (
+                <Button variant="primary" icon={Plus} onClick={() => handleAdd(search)}>
+                  {t('vehicles.addVehicleWithPlate', { plate: formatPlate(search) })}
+                </Button>
+              ) : (
+                <Button variant="secondary" onClick={() => setSearch('')}>{t('common.clearSearch')}</Button>
+              )
+            }
+          />
         ) : (
           list.visible.map((vehicle) => (
             <VehicleRow
@@ -225,6 +243,7 @@ export default function Vehicles() {
           initialOwnerType={newOwnerType ?? undefined}
           initialCustomerId={newOwnerType === 'customer' ? newOwnerId : ''}
           initialCompanyId={newOwnerType === 'company' ? newOwnerId : ''}
+          initialPlate={editingVehicle ? undefined : newPlate || undefined}
           onSave={handleSave}
           onClose={() => setIsModalOpen(false)}
           onOpenExisting={handleEdit}
