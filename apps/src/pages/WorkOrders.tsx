@@ -13,7 +13,7 @@ export default function WorkOrders() {
   return (
     <>
       {editingId ? (
-        <WorkOrderEditor orderId={editingId} onBack={() => setEditingId(null)} />
+        <WorkOrderEditor orderId={editingId} onBack={() => setEditingId(null)} onOpenOrder={setEditingId} />
       ) : (
         <WorkOrderList onEdit={setEditingId} />
       )}

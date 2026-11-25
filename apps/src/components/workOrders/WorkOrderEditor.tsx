@@ -56,7 +56,17 @@ const DEFAULT_BAY_MINUTES = 60
  * owns which dialog is open and the toasts. The two panes are presentational.
  * A completed/cancelled order renders the ticket alone.
  */
-export function WorkOrderEditor({ orderId, onBack }: { orderId: string; onBack: () => void }) {
+export function WorkOrderEditor({
+  orderId,
+  onBack,
+  onOpenOrder,
+}: {
+  orderId: string
+  onBack: () => void
+  /** Opens an order in this editor: the completion toast's "View order" uses
+   *  it to get back to the receipt and the WhatsApp thank-you. */
+  onOpenOrder?: (id: string) => void
+}) {
   const { t } = useTranslation()
   const workOrders = useWorkOrderStore(s => s.workOrders)
   const order = workOrders.find(wo => wo.id === orderId)
@@ -247,7 +257,14 @@ export function WorkOrderEditor({ orderId, onBack }: { orderId: string; onBack: 
       return
     }
     printReceipt(result.order, receiptShopInfo)
-    showToast({ tone: 'success', ...completionToastText(result.order) })
+    // The completed order leaves the Open tab; the toast is the one-tap way
+    // back to it (reprint, or the WhatsApp thank-you on a tablet that can't print).
+    const completedId = result.order.id
+    showToast({
+      tone: 'success',
+      ...completionToastText(result.order),
+      ...(onOpenOrder ? { action: { label: t('workOrders.viewOrderAction'), onClick: () => onOpenOrder(completedId) } } : {}),
+    })
     onBack()
   }
 

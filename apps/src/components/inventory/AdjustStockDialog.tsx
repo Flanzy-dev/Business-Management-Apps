@@ -5,8 +5,10 @@ import { useSupplierStore } from '../../store/supplierStore'
 import { useMode } from '../../store/authStore'
 import { canSeeCostAndProfit } from '../../lib/auth/permissions'
 import { restockProduct } from '../../lib/ops/inventoryOps'
-import { parseQty } from '../../lib/inventory/quantity'
-import { restockPurchase, supplierNameById, type AdjustType } from '../../lib/inventory/restockForm'
+import { parseQty, roundQty } from '../../lib/inventory/quantity'
+import { adjustQtyError, restockPurchase, supplierNameById, type AdjustType } from '../../lib/inventory/restockForm'
+import { formatNumber } from '../../lib/format/numbers'
+import { useRequiredFields } from '../../hooks/useRequiredFields'
 import { unitLabel } from '../../lib/format/entities'
 import { useToastStore } from '../../store/uiStores'
 import { useTranslation } from '../../lib/i18n'
@@ -44,9 +46,11 @@ export function AdjustStockDialog({
   const [costEdited, setCostEdited] = useState(false)
   const [vendor, setVendor] = useState('')
   const [vendorMode, setVendorMode] = useState<'select' | 'other'>('select')
+  const { errors, flag, clear, reset } = useRequiredFields<'qty'>()
 
   useEffect(() => {
     if (!open) return
+    reset()
     setAdjustQty('')
     setAdjustType('add')
     setRecordExpense(canSeeCost)
@@ -61,16 +65,26 @@ export function AdjustStockDialog({
   const qty = parseQty(adjustQty)
 
   const handleAdjust = () => {
-    if (!product || !adjustQty) return
-    const parsedQty = qty
-    if (parsedQty <= 0) return showToast({ tone: 'danger', title: t('inventory.validQuantityRequired') })
-
+    if (!product) return
     // Without canSeeCost the Subtract toggle and expense block are never
     // rendered, so adjustType/recordExpense can't have drifted from
     // 'add'/false — this just makes that invariant explicit at the write.
     const type = canSeeCost ? adjustType : 'add'
-    const purchase = restockPurchase(type, canSeeCost && recordExpense, parsedQty, costEdited, expenseCost, product.costPrice, vendor, product.name)
-    restockProduct(product.id, type === 'add' ? parsedQty : -parsedQty, purchase)
+    const problem = adjustQtyError(adjustQty, qty, type, product.qtyOnHand)
+    if (problem) {
+      flag({
+        qty:
+          problem === 'required' ? t('common.requiredField')
+          : problem === 'notPositive' ? t('inventory.validQuantityRequired')
+          : t('inventory.removeExceedsStockError', { qty: formatNumber(product.qtyOnHand), unit: unitLabel(product.unit) }),
+      })
+      return
+    }
+
+    const purchase = restockPurchase(type, canSeeCost && recordExpense, qty, costEdited, expenseCost, product.costPrice, vendor, product.name)
+    restockProduct(product.id, type === 'add' ? qty : -qty, purchase)
+    const after = roundQty(product.qtyOnHand + (type === 'add' ? qty : -qty))
+    showToast({ tone: 'success', title: t('inventory.stockAddedToast', { name: product.name, qty: formatNumber(after), unit: unitLabel(product.unit) }) })
     onClose()
   }
 
@@ -94,7 +108,19 @@ export function AdjustStockDialog({
       </p>
       <div className="space-y-4">
         {canSeeCost && <AdjustTypeToggle value={adjustType} onChange={setAdjustType} />}
-        <Input label={t('inventory.quantityLabel')} type="number" mono value={adjustQty} onChange={e => setAdjustQty(e.target.value)} min="0" step="any" autoFocus />
+        <Input
+          label={t('inventory.quantityLabel')}
+          // Text, not number: a number field drops "2,5" (the shop's decimal
+          // comma) to '' before parseQty ever sees it.
+          type="text"
+          inputMode="decimal"
+          mono
+          value={adjustQty}
+          onChange={e => { setAdjustQty(e.target.value); clear('qty') }}
+          error={errors.qty}
+          aria-required="true"
+          autoFocus
+        />
         {canSeeCost && adjustType === 'add' && (
           <RestockExpenseSection
             product={product}

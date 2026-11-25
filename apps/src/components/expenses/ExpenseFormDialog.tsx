@@ -14,6 +14,7 @@ import {
   autoFillFromQuantity,
   type ExpenseDraft,
 } from '../../lib/reports/expenseForm'
+import { stashExpenseDraft } from '../../lib/reports/expenseDraftStash'
 import { expenseCategoryLabel } from '../../lib/format/entities'
 import { useToastStore } from '../../store/uiStores'
 import { useTranslation } from '../../lib/i18n'
@@ -37,6 +38,7 @@ export function ExpenseFormDialog({
   onClose,
   onUpdate,
   prefillVendor,
+  restoredDraft,
 }: {
   open: boolean
   /** The expense being edited, or null for a brand-new one. */
@@ -50,6 +52,9 @@ export function ExpenseFormDialog({
   ) => ExpenseUpdateResult
   /** Arrival from Suppliers after "+ Add new supplier…" — see Expenses.tsx's round-trip effect. */
   prefillVendor?: string
+  /** What was typed before the "+ Add new supplier…" detour, to reopen with
+   *  (see expenseDraftStash.ts). Wins over `editing` and `prefillVendor`. */
+  restoredDraft?: ExpenseDraft | null
 }) {
   const { t } = useTranslation()
   const { products } = useInventoryStore()
@@ -62,7 +67,9 @@ export function ExpenseFormDialog({
   useEffect(() => {
     if (!open) return
     reset()
-    if (editing) {
+    if (restoredDraft) {
+      setDraft(restoredDraft)
+    } else if (editing) {
       setDraft(expenseDraftFrom(editing, suppliers))
     } else {
       const fresh = initialExpenseDraft()
@@ -193,6 +200,9 @@ export function ExpenseFormDialog({
               onChange={(e) => {
                 const val = e.target.value
                 if (val === ADD_NEW_SUPPLIER_VALUE) {
+                  // Leaving the page unmounts this form: park what's typed so
+                  // the trip back can restore it.
+                  stashExpenseDraft({ draft, editingId: editing?.id ?? null })
                   navigate('/inventory?tab=suppliers&new=1&fromExpense=1')
                   return
                 }

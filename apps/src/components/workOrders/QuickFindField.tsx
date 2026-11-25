@@ -23,6 +23,7 @@ export function QuickFindField({
   companies,
   onSelect,
   onAddNew,
+  autoFocus = false,
 }: {
   vehicles: Vehicle[]
   customers: Customer[]
@@ -31,6 +32,8 @@ export function QuickFindField({
   /** Nothing on file matches — start a new customer and vehicle, carrying
    *  what was typed (usually the plate) into the vehicle form. */
   onAddNew?: (query: string) => void
+  /** Take focus on mount, so a cashier can type the plate straight away. */
+  autoFocus?: boolean
 }) {
   const { t } = useTranslation()
   const [query, setQuery] = useState('')
@@ -63,6 +66,7 @@ export function QuickFindField({
         label={t('workOrders.quickFindLabel')}
         type="text"
         leadingIcon={Search}
+        autoFocus={autoFocus}
         role="combobox"
         aria-expanded={results.length > 0}
         aria-controls={listId}

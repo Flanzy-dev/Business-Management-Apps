@@ -5,6 +5,7 @@ import { whatsAppUrl } from '../../lib/schedule/reminders'
 import { openExternalLink } from '../../lib/app/files'
 import { rowEditOnDoubleClick } from '../../lib/app/rowInteraction'
 import { useTranslation } from '../../lib/i18n'
+import { copyText } from '../../hooks/useCopyToClipboard'
 import { Card } from '../ui/Card'
 import { Button } from '../ui/Button'
 
@@ -41,12 +42,9 @@ export function ContactRow({
   const showToast = useToastStore((s) => s.show)
 
   const copyToClipboard = async () => {
-    try {
-      await navigator.clipboard.writeText(message)
-      showToast({ tone: 'success', title: t('reminders.messageCopied') })
-    } catch {
-      showToast({ tone: 'danger', title: t('reminders.messageCopyFailed') })
-    }
+    // copyText also works on a LAN tablet over http, where navigator.clipboard is missing.
+    if (await copyText(message)) showToast({ tone: 'success', title: t('reminders.messageCopied') })
+    else showToast({ tone: 'danger', title: t('reminders.messageCopyFailed') })
   }
 
   return (

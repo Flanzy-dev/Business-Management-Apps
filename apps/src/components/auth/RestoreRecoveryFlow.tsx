@@ -94,7 +94,7 @@ export function RestoreRecoveryFlow({ onBack }: { onBack: () => void }) {
       {phase === 'pickFile' && (
         <>
           <p className="text-xs text-fg-3 mb-1">{t('auth.lockScreen.restoreHint')}</p>
-          {error && <p className="text-xs text-danger">{error}</p>}
+          {error && <p role="alert" className="text-xs text-danger">{error}</p>}
           <Button type="button" className="w-full" onClick={handlePickFile}>
             {t('auth.lockScreen.restorePickFileButton')}
           </Button>
@@ -121,6 +121,9 @@ export function RestoreRecoveryFlow({ onBack }: { onBack: () => void }) {
       {phase === 'confirm' && !success && (
         <>
           <p className="text-xs text-danger mb-1 leading-relaxed">{t('auth.lockScreen.restoreConfirmWarning')}</p>
+          {/* Why the restore was refused (restoreBlocked, noDataFoundInBackup):
+              without it, pressing Restore looked like it did nothing. */}
+          {error && <p role="alert" className="text-xs text-danger font-medium">{error}</p>}
           <Button type="button" variant="danger" className="w-full" onClick={handleConfirm}>
             {t('auth.lockScreen.restoreConfirmButton')}
           </Button>

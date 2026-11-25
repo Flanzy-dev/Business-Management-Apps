@@ -1,4 +1,4 @@
-import { ReactNode, useEffect, useId, useRef } from 'react'
+import { ReactNode, useEffect, useId, useMemo, useRef } from 'react'
 import { X } from 'lucide-react'
 import { IconButton } from './IconButton'
 import { Button } from './Button'
@@ -45,19 +45,28 @@ export function Dialog({ open, onClose, children, title, size = 'md', animate = 
   // would re-steal focus to the first field (see Dialog.tsx bug notes).
   const onCloseRef = useRef(onClose)
   onCloseRef.current = onClose
+  // The element focused just before opening, read while rendering: by the time
+  // the effect below runs, a field with `autoFocus` inside the dialog has
+  // already taken focus, and reading it there would make that field the
+  // "opener" and lose the real one.
+  const opener = useMemo(() => (open ? (document.activeElement as HTMLElement | null) : null), [open])
 
   useEffect(() => {
     if (!open) return
 
     // Remember the opener so focus can return to it on close.
-    openerRef.current = document.activeElement as HTMLElement | null
+    openerRef.current = opener
     // Move focus into the dialog body (not the header): first focusable
     // control there, else the panel itself. Scoped to the body so the header
     // close (✕) button — which sits before the body in DOM order — never
-    // steals initial focus from the first form field.
+    // steals initial focus from the first form field. A field that asked for
+    // focus itself (`autoFocus`: Quick Find, the amount received) already has
+    // it, and keeps it.
     const panel = panelRef.current
-    const first = bodyRef.current?.querySelector<HTMLElement>(FOCUSABLE)
-    ;(first ?? panel)?.focus()
+    if (!panel?.contains(document.activeElement)) {
+      const first = bodyRef.current?.querySelector<HTMLElement>(FOCUSABLE)
+      ;(first ?? panel)?.focus()
+    }
 
     // Only the topmost dialog answers Escape and the Tab trap (see dialogStack.ts).
     const token = stackToken.current
@@ -96,10 +105,14 @@ export function Dialog({ open, onClose, children, title, size = 'md', animate = 
       removeDialog(token)
       // Keep the page scroll-locked while another dialog is still open beneath.
       if (!hasOpenDialog()) document.body.style.overflow = ''
-      openerRef.current?.focus()
+      // Hand focus back only if it went nowhere (the panel is gone, so focus
+      // fell to <body>). When closing opened something that took focus on
+      // purpose, such as the checkout catalog search after New order, leave it.
+      const active = document.activeElement
+      if (!active || active === document.body || panel?.contains(active)) openerRef.current?.focus()
     }
     // onClose is read through onCloseRef, so this only re-runs on open/close, not on every parent render.
-  }, [open])
+  }, [open, opener])
 
   if (!open) return null
 

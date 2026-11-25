@@ -1,4 +1,3 @@
-import { useState } from 'react'
 import { Copy, RefreshCw } from 'lucide-react'
 import { useSecurityStore } from '../../store/securityStore'
 import { useToastStore, useConfirmStore } from '../../store/uiStores'
@@ -12,6 +11,7 @@ import { AdminPasswordSection } from './AdminPasswordSection'
 import { WorkerAccountSection } from './WorkerAccountSection'
 import { RecoveryCodeSection } from './RecoveryCodeSection'
 import { Checkbox } from '../ui/Checkbox'
+import { useCopyToClipboard } from '../../hooks/useCopyToClipboard'
 
 /**
  * Admin/Worker mode's password and the LAN sync token (src/store/authStore.ts,
@@ -27,7 +27,7 @@ export function SecurityCard() {
   const showToast = useToastStore((s) => s.show)
   const requestConfirm = useConfirmStore((s) => s.request)
 
-  const [tokenCopied, setTokenCopied] = useState(false)
+  const { state: tokenCopyState, copy: copyToken } = useCopyToClipboard()
 
   const handleGenerateToken = async () => {
     const reason = security.lanToken ? t('auth.reauth.reasonRegenerateToken') : t('auth.reauth.reasonGenerateToken')
@@ -37,10 +37,7 @@ export function SecurityCard() {
   }
 
   const handleCopyToken = () => {
-    if (!security.lanToken) return
-    navigator.clipboard?.writeText(security.lanToken)
-    setTokenCopied(true)
-    setTimeout(() => setTokenCopied(false), 1500)
+    if (security.lanToken) void copyToken(security.lanToken)
   }
 
   const handleToggleRequireToken = (checked: boolean) => {
@@ -94,12 +91,13 @@ export function SecurityCard() {
             <div className="flex flex-wrap items-center gap-2">
               <Input mono readOnly value={security.lanToken ?? ''} placeholder={t('auth.security.noTokenPlaceholder')} className="max-w-[220px]" />
               <Button variant="secondary" size="sm" icon={Copy} onClick={handleCopyToken} disabled={!security.lanToken}>
-                {tokenCopied ? t('common.done') : t('auth.security.copyButton')}
+                {tokenCopyState === 'copied' ? t('common.copied') : t('auth.security.copyButton')}
               </Button>
               <Button variant="secondary" size="sm" icon={RefreshCw} onClick={handleGenerateToken}>
                 {security.lanToken ? t('auth.security.regenerateButton') : t('auth.security.generateButton')}
               </Button>
             </div>
+            {tokenCopyState === 'failed' && <p role="alert" className="mt-2 text-xs text-warning">{t('common.copyFailed')}</p>}
             <Checkbox className="mt-3 w-fit" checked={security.lanTokenRequired} onChange={handleToggleRequireToken}>
               {t('auth.security.requireTokenLabel')}
             </Checkbox>

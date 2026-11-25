@@ -23,6 +23,7 @@ import { VehicleModal } from '../vehicles/VehicleModal'
 import { OrderDetailsFields } from './OrderDetailsFields'
 import { OwnerTypeRadios } from '../owners/OwnerTypeRadios'
 import { QuickFindField } from './QuickFindField'
+import { isTouchPrimary } from '../../lib/app/environment'
 import { OwnerSelect } from './OwnerSelect'
 import { OwnerVehiclePicker } from './OwnerVehiclePicker'
 import { OdometerAtArrivalField } from './OdometerAtArrivalField'
@@ -277,6 +278,8 @@ export function NewWorkOrderDialog({ onCreated }: { onCreated: (workOrderId: str
             companies={companies}
             onSelect={selectQuickFindResult}
             onAddNew={startNewCustomerFromQuickFind}
+            // Not on a tablet: focusing would pop the on-screen keyboard over the form.
+            autoFocus={!isTouchPrimary()}
           />
         )}
 

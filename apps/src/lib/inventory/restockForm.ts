@@ -9,6 +9,22 @@ import type { Supplier } from '../../store/supplierStore'
 
 export type AdjustType = 'add' | 'subtract'
 
+/** Why an Add/Remove stock quantity can't be applied, or null when it can. */
+export type AdjustQtyError = 'required' | 'notPositive' | 'exceedsStock'
+
+/**
+ * Checks the typed quantity before it moves stock. `qty` is `parseQty(raw)`.
+ * Removing more than is on hand is refused rather than booked: it would
+ * silently make the product Oversold, and correcting a miscounted shelf is
+ * what Reconcile is for.
+ */
+export function adjustQtyError(raw: string, qty: number, type: AdjustType, qtyOnHand: number): AdjustQtyError | null {
+  if (!raw.trim()) return 'required'
+  if (qty <= 0) return 'notPositive'
+  if (type === 'subtract' && qty > qtyOnHand) return 'exceedsStock'
+  return null
+}
+
 /** The vendor name to prefill from a product's own supplierId, or '' with
  *  none on file — the dialog resets to this every time it opens. */
 export function supplierNameById(suppliers: Supplier[], id: string | null): string {

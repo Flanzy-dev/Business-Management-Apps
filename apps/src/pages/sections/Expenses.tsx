@@ -15,6 +15,8 @@ import { Button } from '../../components/ui/Button'
 import { PageHeader } from '../../components/ui/PageHeader'
 import { Select } from '../../components/ui/Input'
 import { ExpenseFormDialog } from '../../components/expenses/ExpenseFormDialog'
+import { restoreWithVendor, takeExpenseDraft } from '../../lib/reports/expenseDraftStash'
+import type { ExpenseDraft } from '../../lib/reports/expenseForm'
 import { ExpenseTable } from '../../components/expenses/ExpenseTable'
 import { keepOnlyTab } from '../../lib/app/navigation'
 
@@ -27,6 +29,7 @@ export default function Expenses() {
   const [showModal, setShowModal] = useState(false)
   const [editing, setEditing] = useState<Expense | null>(null)
   const [pendingVendor, setPendingVendor] = useState<string | undefined>(undefined)
+  const [restoredDraft, setRestoredDraft] = useState<ExpenseDraft | null>(null)
   const [filterCategory, setFilterCategory] = useState('')
   const [filterMonth, setFilterMonth] = useState('')
 
@@ -37,11 +40,13 @@ export default function Expenses() {
   const openCreate = () => {
     setEditing(null)
     setPendingVendor(undefined)
+    setRestoredDraft(null)
     setShowModal(true)
   }
 
   const openEdit = (e: Expense) => {
     setEditing(e)
+    setRestoredDraft(null)
     setShowModal(true)
   }
 
@@ -50,8 +55,12 @@ export default function Expenses() {
   // existing Work Order <-> Companies "add new driver" round trip.
   useEffect(() => {
     if (parseNewEntityRequest(searchParams).open) {
-      setEditing(null)
-      setPendingVendor(searchParams.get('vendor') || undefined)
+      // Reopen whatever was being typed before the detour, edit or new.
+      const vendor = searchParams.get('vendor') || undefined
+      const stashed = takeExpenseDraft()
+      setEditing(stashed?.editingId ? (expenses.find((e) => e.id === stashed.editingId) ?? null) : null)
+      setRestoredDraft(restoreWithVendor(stashed, vendor))
+      setPendingVendor(vendor)
       setShowModal(true)
       setSearchParams((prev) => keepOnlyTab(prev), { replace: true })
     }
@@ -121,6 +130,7 @@ export default function Expenses() {
         open={showModal}
         editing={editing}
         prefillVendor={pendingVendor}
+        restoredDraft={restoredDraft}
         onClose={() => setShowModal(false)}
         onUpdate={updateExpenseWithStockReversal}
       />

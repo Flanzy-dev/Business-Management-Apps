@@ -23,9 +23,12 @@ interface DropdownMenuProps {
    *  "..." button right-aligns (matches a row's trailing action icon); a
    *  wider labeled trigger usually reads better left-aligned. */
   align?: 'left' | 'right'
+  /** The default "..." button's accessible name. Name the row it acts on
+   *  ("Actions for Budi") where a list has many identical buttons. */
+  label?: string
 }
 
-export function DropdownMenu({ items, trigger, align = 'right' }: DropdownMenuProps) {
+export function DropdownMenu({ items, trigger, align = 'right', label }: DropdownMenuProps) {
   const { t } = useTranslation()
   const [isOpen, setIsOpen] = useState(false)
   const [openUpward, setOpenUpward] = useState(false)
@@ -158,7 +161,7 @@ export function DropdownMenu({ items, trigger, align = 'right' }: DropdownMenuPr
           className="relative before:absolute before:content-[''] before:-inset-[7px] p-1.5 rounded-radius-sm text-text-secondary hover:text-text-primary hover:bg-surface-sunken transition-colors focus-ring"
           aria-haspopup="menu"
           aria-expanded={isOpen}
-          aria-label={t('common.actions')}
+          aria-label={label ?? t('common.actions')}
         >
           <MoreVertical size={18} />
         </button>

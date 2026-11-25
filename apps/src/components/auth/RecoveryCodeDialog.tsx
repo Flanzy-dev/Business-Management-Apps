@@ -1,9 +1,9 @@
-import { useState } from 'react'
 import { Copy, KeyRound } from 'lucide-react'
 import { Dialog } from '../ui/Dialog'
 import { Button } from '../ui/Button'
 import { useRecoveryCodeStore } from '../../store/uiStores'
 import { useTranslation } from '../../lib/i18n'
+import { useCopyToClipboard } from '../../hooks/useCopyToClipboard'
 
 /**
  * The one and only place a plaintext admin recovery code
@@ -28,17 +28,14 @@ export function RecoveryCodeDialog() {
   const { t } = useTranslation()
   const pendingCode = useRecoveryCodeStore((s) => s.pendingCode)
   const dismiss = useRecoveryCodeStore((s) => s.dismiss)
-  const [copied, setCopied] = useState(false)
+  const { state: copyState, copy, reset: resetCopy } = useCopyToClipboard()
 
   const handleCopy = () => {
-    if (!pendingCode) return
-    navigator.clipboard?.writeText(pendingCode)
-    setCopied(true)
-    setTimeout(() => setCopied(false), 1500)
+    if (pendingCode) void copy(pendingCode)
   }
 
   const handleDismiss = () => {
-    setCopied(false)
+    resetCopy()
     dismiss()
   }
 
@@ -56,8 +53,11 @@ export function RecoveryCodeDialog() {
         </p>
 
         <Button variant="secondary" size="sm" icon={Copy} onClick={handleCopy} className="w-full">
-          {copied ? t('common.done') : t('auth.recoveryCode.copyButton')}
+          {copyState === 'copied' ? t('common.copied') : t('auth.recoveryCode.copyButton')}
         </Button>
+        {copyState === 'failed' && (
+          <p role="alert" className="text-xs text-warning leading-relaxed">{t('common.copyFailed')}</p>
+        )}
 
         <p className="text-xs text-danger leading-relaxed">{t('auth.recoveryCode.warning')}</p>
 

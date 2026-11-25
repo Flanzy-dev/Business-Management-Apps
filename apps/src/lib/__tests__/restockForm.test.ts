@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest'
-import { purchaseAmount, newAverageCostAfterPurchase, restockPurchase, supplierNameById } from '../inventory/restockForm'
+import { purchaseAmount, newAverageCostAfterPurchase, restockPurchase, supplierNameById, adjustQtyError } from '../inventory/restockForm'
+import { parseQty } from '../inventory/quantity'
 import type { Supplier } from '../../store/supplierStore'
 
 describe('purchaseAmount', () => {
@@ -78,5 +79,27 @@ describe('supplierNameById', () => {
 
   it('finds the matching supplier by id', () => {
     expect(supplierNameById([supplier({ id: 's-1', name: 'Acme' })], 's-1')).toBe('Acme')
+  })
+})
+
+describe('adjustQtyError', () => {
+  const check = (raw: string, type: 'add' | 'subtract', onHand: number) => adjustQtyError(raw, parseQty(raw), type, onHand)
+
+  it('asks for a quantity instead of doing nothing on a blank one', () => {
+    expect(check('', 'add', 5)).toBe('required')
+    expect(check('  ', 'subtract', 5)).toBe('required')
+  })
+
+  it('refuses zero and junk, but takes a decimal comma', () => {
+    expect(check('0', 'add', 5)).toBe('notPositive')
+    expect(check('abc', 'add', 5)).toBe('notPositive')
+    expect(check('2,5', 'add', 5)).toBeNull()
+  })
+
+  it('refuses removing more than is on hand rather than overselling', () => {
+    expect(check('5', 'subtract', 5)).toBeNull()
+    expect(check('5,5', 'subtract', 5)).toBe('exceedsStock')
+    expect(check('1', 'subtract', -2)).toBe('exceedsStock')
+    expect(check('50', 'add', 5)).toBeNull()
   })
 })

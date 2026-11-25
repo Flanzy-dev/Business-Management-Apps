@@ -1,9 +1,12 @@
 import { useMemo, useState } from 'react'
-import { Calendar, Clock, Plus, User, Car, ChevronLeft, ChevronRight } from 'lucide-react'
+import { useNavigate } from 'react-router-dom'
+import { Calendar, Clock, Plus, User, Car, ChevronLeft, ChevronRight, ClipboardList, UserCheck, CheckCircle2, UserX, XCircle, Trash2, type LucideIcon } from 'lucide-react'
 import { Button } from '../../components/ui/Button'
 import { IconButton } from '../../components/ui/IconButton'
 import { Tabs } from '../../components/ui/Tabs'
 import { PageHeader } from '../../components/ui/PageHeader'
+import { DropdownMenu, type DropdownMenuItem } from '../../components/ui/DropdownMenu'
+import { useConfirmStore, useToastStore } from '../../store/uiStores'
 import { AppointmentDialog } from '../../components/appointments/AppointmentDialog'
 import { useAppointmentStore } from '../../store/appointmentStore'
 import { useCustomerStore } from '../../store/customerStore'
@@ -15,8 +18,23 @@ import { StatusBadge } from '../../components/ui/Badge'
 import { formatTime, formatDateLong, startOfWeek } from '../../lib/format/dates'
 import { vehicleLabel } from '../../lib/format/entities'
 import { useTranslation } from '../../lib/i18n'
+import {
+  appointmentActions,
+  isActiveAppointment,
+  startOrderPath,
+  statusAfter,
+  APPOINTMENT_ACTION_KEYS,
+  APPOINTMENT_STATUS_KEYS,
+  type AppointmentAction,
+} from '../../lib/customers/appointmentStatus'
 
-const ACTIVE = (s: string) => s !== 'completed' && s !== 'cancelled' && s !== 'no-show'
+const ACTION_ICONS: Record<AppointmentAction, LucideIcon> = {
+  arrive: UserCheck,
+  start: ClipboardList,
+  complete: CheckCircle2,
+  noShow: UserX,
+  cancel: XCircle,
+}
 
 function sameDay(iso: string, day: Date): boolean {
   return new Date(iso).toDateString() === day.toDateString()
@@ -37,6 +55,11 @@ export default function Appointments() {
   const customers = useCustomerStore((s) => s.customers)
   const companies = useCompanyStore((s) => s.companies)
   const vehicles = useVehicleStore((s) => s.vehicles)
+  const setStatus = useAppointmentStore((s) => s.setStatus)
+  const deleteAppointment = useAppointmentStore((s) => s.deleteAppointment)
+  const requestConfirm = useConfirmStore((s) => s.request)
+  const showToast = useToastStore((s) => s.show)
+  const navigate = useNavigate()
   const [viewMode, setViewMode] = useState<'day' | 'week'>('day')
   const [selectedDate, setSelectedDate] = useState(() => new Date())
   const [dialog, setDialog] = useState<{ open: boolean; walkIn: boolean }>({ open: false, walkIn: false })
@@ -46,7 +69,7 @@ export default function Appointments() {
   const scheduled = useMemo(
     () =>
       appointments
-        .filter((a) => !a.isWalkIn && ACTIVE(a.status))
+        .filter((a) => !a.isWalkIn && isActiveAppointment(a.status))
         .filter((a) => (viewMode === 'week' ? inWeekOf(a.scheduledAt, selectedDate) : sameDay(a.scheduledAt, selectedDate)))
         .sort((a, b) => new Date(a.scheduledAt).getTime() - new Date(b.scheduledAt).getTime()),
     [appointments, viewMode, selectedDate],
@@ -55,7 +78,7 @@ export default function Appointments() {
   // Walk-ins are a live "who is waiting" list, not a calendar — never scoped
   // to the selected date.
   const walkIns = useMemo(
-    () => appointments.filter((a) => a.isWalkIn && ACTIVE(a.status)),
+    () => appointments.filter((a) => a.isWalkIn && isActiveAppointment(a.status)),
     [appointments],
   )
 
@@ -68,6 +91,40 @@ export default function Appointments() {
   }
   const getVehicleDisplay = (vehicleId: string | null) =>
     vehicleId ? vehicleLabel(vehicles.find((v) => v.id === vehicleId)) : t('appointments.noVehicle')
+
+  const statusLabel = (apt: Appointment) => t(`appointments.${APPOINTMENT_STATUS_KEYS[apt.status]}`)
+
+  const runAction = (apt: Appointment, action: AppointmentAction) => {
+    const status = statusAfter(action)
+    setStatus(apt.id, status)
+    if (action === 'start') {
+      navigate(startOrderPath(apt))
+      return
+    }
+    showToast({
+      tone: 'success',
+      title: t('appointments.statusChangedToast', { owner: getOwnerName(apt), status: t(`appointments.${APPOINTMENT_STATUS_KEYS[status]}`) }),
+    })
+  }
+
+  const handleDelete = (apt: Appointment) => {
+    requestConfirm(
+      { title: t('appointments.deleteConfirmTitle'), message: t('appointments.deleteConfirmMessage', { owner: getOwnerName(apt) }) },
+      () => {
+        deleteAppointment(apt.id)
+        showToast({ tone: 'success', title: t('appointments.deletedToast') })
+      },
+    )
+  }
+
+  const menuItems = (apt: Appointment): DropdownMenuItem[] => [
+    ...appointmentActions(apt).map((action) => ({
+      label: t(`appointments.${APPOINTMENT_ACTION_KEYS[action]}`),
+      icon: ACTION_ICONS[action],
+      onClick: () => runAction(apt, action),
+    })),
+    { label: t('common.delete'), icon: Trash2, variant: 'danger' as const, onClick: () => handleDelete(apt) },
+  ]
 
   const navigateDate = (direction: number) => {
     const d = new Date(selectedDate)
@@ -158,7 +215,8 @@ export default function Appointments() {
                       </div>
                       {apt.serviceType && <div className="text-caption mt-1">{apt.serviceType}</div>}
                     </div>
-                    <StatusBadge status={apt.status} />
+                    <StatusBadge status={apt.status} label={statusLabel(apt)} />
+                    <DropdownMenu items={menuItems(apt)} label={t('appointments.actionsLabel', { owner: getOwnerName(apt) })} />
                   </div>
                 ))}
               </div>
@@ -189,7 +247,8 @@ export default function Appointments() {
                       <div className="text-text-primary text-sm font-medium truncate" title={getOwnerName(apt)}>{getOwnerName(apt)}</div>
                       <div className="text-caption truncate" title={getVehicleDisplay(apt.vehicleId)}>{getVehicleDisplay(apt.vehicleId)}</div>
                     </div>
-                    <StatusBadge status={apt.status} />
+                    <StatusBadge status={apt.status} label={statusLabel(apt)} />
+                    <DropdownMenu items={menuItems(apt)} label={t('appointments.actionsLabel', { owner: getOwnerName(apt) })} />
                   </div>
                 ))}
               </div>
